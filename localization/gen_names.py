@@ -78,6 +78,33 @@ WORDS = {
     'graphics hack': '图形修改版', 'speedup hack': '加速修改版', 'title screen hack': '标题修改版', 'unk': '未知',
     'bios': 'BIOS', 'cocktail version': '桌式机台', 'upright version': '立式机台', 'vertical version': '纵版',
     'horizontal version': '横版', 'japanese version': '日版', 'no protection': '无保护', 'top loader': '顶部装载',
+    
+    '50 bonus': '50 奖金', 'banking address hack': '分页地址修改版', 'compact': '紧凑版', 'backdoor': '后门版', 'patent': '专利版',
+    'original program': '原版程序', 'bad': '坏档', 'bad?': '可能坏档', 'older pcb': '较旧基板', 'newer pcb': '较新基板', 'single pcb': '单基板',
+    'changed version text': '改版本文字', 'mini arcade': '迷你街机', 'mini-arcade': '迷你街机', 'alt question rom': '替换题库 ROM',
+    'earlier code base': '较早代码', 'blue tab board': '蓝色 TAB 基板', 'enhanced': '增强版', 'dual game': '双游戏',
+    'dual screen with demux adapter': '双屏带分离转接板', 'dual screen': '双屏', 'dual program': '双程序', '8" floppy': '8 英寸软盘',
+    '5.25" floppy': '5.25 英寸软盘', 'analog controls': '模拟量操控', 'terminal': '终端', 'prototype? with adult pictures': '原型版？带成人图片',
+    'alternate rom format': '替换 ROM 格式', 'mask rom sprites': '掩膜 ROM 图块', 'interleaved gfx': '交错图形',
+    'custom encrypted cpu block': '定制加密 CPU 模块', 'revised code': '修订代码', 'deluxe sitdown': '豪华坐式机台', 'single board': '单基板',
+    "1987 'shot-in-the-corner' bug fix": '1987 修正角落射击错误', 'alternate rom board': '替换 ROM 基板', 'buggy': '有错误', 'level select': '可选关',
+    'host': '主机', 'green board': '绿色基板', 'red board': '红色基板', 'blue board': '蓝色基板', 'redemption': '奖票版', 'green version': '绿色版',
+    'larger roms': '较大 ROM', 'bigger roms': '较大 ROM', 'smaller roms': '较小 ROM', 'bugfixed': '修正版', 'with nudity': '带裸露内容',
+    'blue-green-red dots': '蓝绿红点', '8-way joystick': '8 方向摇杆', 'license expired': '授权过期', 'main screens': '主画面',
+    'fast deal': '快速发牌', 'yellow case': '黄色外壳', 'orange/white case': '橙白外壳', 'yellow/white case': '黄白外壳', 'all cash': '全现金',
+    'no girls hack': '无美女修改版', 'no girls': '无美女', 'type 02 program': '02 型程序', 'type 01 program': '01 型程序',
+    'alternate gfx roms': '替换图形 ROM', 'alt gfx': '替换图形', 'extension': '扩展版', 'usa long pcb': '美版长基板', 'bet stops all': '下注键停止全部',
+    'take stops all': '收取键停止全部', '3 board stack': '三层基板', 'earliest': '最早版', 'dedicated': '专用机台', '7 digits': '7 位数',
+    'sex questions': '两性题目', 'alt protection': '替换保护', 'ride-on': '骑乘机台', 'mini ride-on': '迷你骑乘机台', 'adjustable prize': '奖品可调',
+    'lower %': '较低返奖率', 'new style stick': '新式摇杆', '3x3 deal': '3x3 发牌', 'different colors': '不同配色', 'alt rom fill': '替换 ROM 填充',
+    'alt board': '替换基板', 'non-encrypted program': '未加密程序', 'not protected': '无保护版', 'bingo/fever': '宾果/狂热',
+    'coin dropper': '出币机', 'low program': '低赔率程序', 'high program': '高赔率程序', '8bit board': '8 位基板', 'z80 sound cpu': 'Z80 声音 CPU',
+    'mint/pink': '薄荷绿/粉红', 'purple': '紫色', 'pink': '粉红色', 'blue': '蓝色', 'red': '红色', 'green': '绿色', 'yellow': '黄色', 'white': '白色', 'black': '黑色',
+    'non-cartridge': '非卡带版', 'stand-alone': '单机版', 'dedicated twin cabinet': '专用双人机台', 'protocol': '协议版', '32 voice': '32 音色',
+    'satellite board': '卫星基板', 'pneumatic buttons': '气动按键', 'sound': '声音', 'sound & backup': '声音与备份', 'live': '现场版',
+    'without title': '无标题', 'cards selector': '纸牌选择', 'sasi hard disk': 'SASI 硬盘', 'unknown rev': '未知修订版', 'remake': '重制版',
+    'tv part': '电视部分', 'newer sound program': '较新声音程序', 'older sound program': '较旧声音程序', 'gfx': '图形', 'program': '程序',
+    'two pair or better': '两对以上', 'aces or better': '对 A 以上', 'jacks or better': '对 J 以上', 'tens or better': '对 10 以上', 'fewer lives': '生命较少', 'more lives': '生命较多', 'two players': '双人', 'four players': '四人',
     'full': '完整版', 'fully': '完全', 'first': '首版', 'second': '第二版', 'newest': '最新版', 'oldest': '最旧版', 'and': '与',
 }
 UNITS = {'players': '人游戏', 'player': '人游戏', 'p': '人游戏', 'line': '线', 'lines': '线', 'cards': '张牌', 'card': '张牌',
@@ -103,12 +130,26 @@ BEHIND = {'club': '俱乐部版', 'casino': '赌场版', 'classic': '经典版',
 BEFORE = {'prize': '奖品版', 'club': '俱乐部版', 'casino': '赌场版', 'showcase': '展示版', 'classic': '经典版'}
 
 
-POKER = [("Faces 'n' Deuces", '人头与 2'), ('Deuces Joker Wild', '小丑与 2 百搭'), ('Deuces Wild', '2 百搭'), ('Royal Deuces', '皇家 2'),
-         ('Standard Draw', '标准换牌'), ('Double Double Bonus', '双倍双倍奖金'), ('Double Bonus', '双倍奖金'), ('Triple Bonus', '三倍奖金'),
-         ('4 of a Kind Bonus', '四条奖金'), ('Ace$ Bonus', 'A 奖金'), ('Bonus Poker Deluxe', '奖金扑克豪华版'), ('Bonus', '奖金'),
-         ('Joker Poker', '小丑扑克'), ('Tens or Better', '对 10 以上'), ('Jacks or Better', '对 J 以上'), ('Multi-Game', '合集'),
-         ('Blackjack', '二十一点'), ('Keno', '基诺'), ('4th of July Slots', '国庆日老虎机'), ('Slots', '老虎机'), ('Poker', '扑克'),
-         ('Deluxe', '豪华版'), ('Plus', '加强版'), ('Super', '超级'), ('Double', '双倍'), ('Triple', '三倍')]
+POKER = [
+    ('5-in-1', '5 合 1'), ('Multi-Poker', '多重扑克'), ('Earth Quake', '地震'), ('Hurricane', '飓风'), ('Patriot', '爱国者'),
+    ('International', '国际版'), ('with 3 Jacks', '附三张 J'), ('Silver', '白银'), ('River', '河流'), ("10's or Better", '对 10 以上'), ("9's or Better", '对 9 以上'), ("8's or Better", '对 8 以上'), ('10s or Better', '对 10 以上'),
+    ('One Eyed Jacks', '独眼 J'), ('Full House', '葫芦'), ('Black Jack', '二十一点'), ('French', '法语版'), ('Spanish', '西班牙语版'),
+    ('4 of a Kind', '四条'), ("featuring 'Your Property' Royals", '附自选场馆皇家同花顺'), ('Spades Sequential Royal', '黑桃顺序皇家同花顺'),
+    ('Seq Royal Flush', '顺序皇家同花顺'), ('No Faces Pay the', '无人头牌赔付'), ("Joker's Revenge", '小丑的复仇'),
+    ('Operator selectable special', '经营者可选特别版'), ('Standard Draw with', '标准换牌 附'),
+    ("Faces 'n' Deuces", '人头与 2'), ('Deuces Joker Wild', '小丑与 2 百搭'), ('Barbaric Decues Wild', '野蛮 2 百搭'), ('Loose Deuce', '宽松 2'),
+    ('Deuces Wild', '2 百搭'), ('Royal Deuces', '皇家 2'), ('Standard Draw Poker', '标准换牌扑克'), ('Draw Poker', '换牌扑克'),
+    ('Double Down Stud', '加倍梭哈'), ('Double Double Bonus', '双倍双倍奖金'), ('Double Bonus', '双倍奖金'), ('Triple Bonus', '三倍奖金'),
+    ('4 of a Kind Bonus', '四条奖金'), ('Ace$ Bonus', 'A 奖金'), ('Bonus Poker Deluxe', '奖金扑克豪华版'), ('Joker Poker', '小丑扑克'),
+    ('Two Pair or Better', '两对以上'), ('Tens or Better', '对 10 以上'), ('Jacks or Better', '对 J 以上'), ('Aces or Better', '对 A 以上'),
+    ('Aces and Faces', 'A 与人头'), ('White Hot Aces', '白热 A'), ('Super Aces', '超级 A'), ('Wild Sevens', '百搭 7'), ('Lucky Deal', '幸运发牌'),
+    ('Treasure Chest', '宝箱'), ('Shockwave', '冲击波'), ('Double Double', '双倍双倍'), ('Double Jackpot', '双倍大奖'), ('Double Diamond', '双钻石'),
+    ('Wild Star Red White & Blue', '百搭星 红白蓝'), ('Red White & Blue', '红白蓝'), ('Wild Cherry', '百搭樱桃'), ('Super Joker', '超级小丑'),
+    ('Spin Til You Win', '转到赢为止'), ('Sizzling Sevens', '火热七'), ('Jackpot Jungle', '大奖丛林'), ('Five Times Pay', '五倍奖金'),
+    ('Haywire', '失控'), ('Gambler', '赌徒'), ('Diamond', '钻石'), ('Jackpot', '大奖'), ('Wild', '百搭'), ('Deuces', '2'),
+    ('Multi-Game', '合集'), ('4 in 1', '4 合 1'), ('Blackjack', '二十一点'), ('Keno', '基诺'), ('4th of July Slots', '国庆日老虎机'), ('Slots', '老虎机'),
+    ('Set Chip', '设定芯片'), ('Wingboard', '扩展板'), ('Skyline Casino', '天际线赌场'), ('Nevada', '内华达'), ('Poker', '扑克'), ('Bonus', '奖金'),
+    ('Super', '超级'), ('Double', '双倍'), ('Triple', '三倍'), ('Aces', 'A'), ('Ace', 'A'), ('Deluxe', '豪华版'), ('Plus', '加强版')]
 
 
 def split(name):
@@ -144,19 +185,19 @@ class Names:
 
     def title(self, en):
         """a Chinese title, or None"""
+        m = re.fullmatch(r"(Player's Edge(?: Plus)?|Montana Choice) \((.*?)\) (.*)", en)
+        if m:
+            kind = re.sub(r'\s*\?\?$', '', m[3])
+            for a, b in POKER:
+                kind = re.sub(r'(?<![\w])%s(?![\w])' % re.escape(a), b, kind)
+            maker = {"Player's Edge": '游戏者的利刃', "Player's Edge Plus": '游戏者的利刃 加强版', 'Montana Choice': '蒙大拿之选'}[m[1]]
+            return '%s（%s）%s' % (maker, m[2], re.sub(r'(?<=[\u3400-\u9fff]) (?=[\u3400-\u9fff])', '', kind))
         if fold(en) in self.titles:
             return self.titles[fold(en)]
         if ' / ' in en:
             parts = [self.title(x) for x in en.split(' / ')]
             found = list(dict.fromkeys(x for x in parts if x))
             return ' / '.join(found) if found else None
-        m = re.fullmatch(r"(Player's Edge(?: Plus)?|Montana Choice) \((.*?)\) (.*)", en)
-        if m:
-            kind = m[3].replace('??', '')
-            for a, b in POKER:
-                kind = re.sub(r'(?<![\w])%s(?![\w])' % re.escape(a), b, kind)
-            maker = {"Player's Edge": '玩家优势', "Player's Edge Plus": '玩家优势加强版', 'Montana Choice': '蒙大拿之选'}[m[1]]
-            return '%s（%s）%s' % (maker, m[2], re.sub(r'(?<=[\u3400-\u9fff]) (?=[\u3400-\u9fff])', '', kind))
         m = re.fullmatch(r'Multi-Action (\S+)', en)
         if m:
             return '多重行动 ' + m[1]
@@ -218,6 +259,27 @@ class Names:
         if low in WORDS:
             return WORDS[low]
         rules = (
+            (r'display ([A-Z]*\d[\w.]*)', lambda m: '显示程序 ' + m[1]),
+            (r'(?:Mod ?(\d) )?type (\w+)', lambda m: ('改 %s ' % m[1] if m[1] else '') + '类型 ' + m[2]),
+            (r'([£\d/p]+) stake', lambda m: '赌注 ' + m[1]),
+            (r'([£\d/p]+) stake (.*jackpot)', lambda m: '赌注 %s，%s' % (m[1], self.part(m[2]))),
+            (r'([£$\d/p]+) (token )?jackpots?', lambda m: ('代币' if m[2] else '') + '大奖 ' + m[1]),
+            (r'(\d+) jackpot points?', lambda m: '大奖 %s 分' % m[1]),
+            (r'(?:payout percentage )(\d+)', lambda m: '返奖率 %s%%' % m[1]),
+            (r'([\d%-]+) payout', lambda m: '返奖率 ' + m[1]),
+            (r'checksum (\w+)', lambda m: '校验和 ' + m[1]),
+            (r'model (\S+)', lambda m: '型号 ' + m[1]),
+            (r'(\S.*) chipset', lambda m: m[1] + ' 芯片组'),
+            (r'(\S+) motor', lambda m: m[1] + ' 马达'),
+            (r'(\S.*) video board', lambda m: m[1] + ' 显示基板'),
+            (r'(\S.*) sound board', lambda m: m[1] + ' 声音基板'),
+            (r'(\S.*) label (V\d+)', lambda m: '%s 标签 %s' % (m[1], m[2])),
+            (r'(\S+) protected', lambda m: m[1] + ' 保护'),
+            (r'(\S+) based', lambda m: '基于 ' + m[1]),
+            (r'(\d{4}) copy(?:right|ryight)', lambda m: m[1] + ' 年版权'),
+            (r'(?:includes|with) (\d+) songs', lambda m: '含 %s 首歌' % m[1]),
+            (r'parts ([\d &]+)', lambda m: '部分 ' + m[1].replace('&', '与')),
+            (r'(\d+) (?:board|pcb) set', lambda m: m[1] + ' 块基板'),
             (r'(\S.*?) \((.*)\)', lambda m: '%s（%s）' % (self.part(m[1]), self.note(m[2]))),
             (r'(\S.*) (?:license|licence)', lambda m: WORDS.get(m[1].lower(), m[1]) + ' 授权'),
             (r'licensed (?:to|from|by) (\S.*)', lambda m: WORDS.get(m[1].lower(), m[1]) + ' 授权'),
@@ -308,18 +370,28 @@ def main(old_xml, new_xml):
             base[fields[0]] = fields[1].strip()
     names = Names(old, base)
     names.add(os.path.join(HERE, 'names_more.txt'))
+    fixes = [line.rstrip('\n').split(' => ') for line in open(os.path.join(HERE, 'names_fix.txt'), encoding='utf-8')
+             if ' => ' in line and not line.startswith('#')]
     out, done = [], 0
     for short, (en, parent) in new.items():
         parent_en = new[parent][0] if parent in new else None
         parent_zh = names.full(parent_en)[0] if parent_en else None
         title, notes = split(en)
         # the player's own title for this very set, unless the set changed
-        if short in base and short in old and fold(split(old[short][0])[0]) == fold(title) and HAN.search(base[short]):
+        if short in base and short in old and fold(split(old[short][0])[0]) == fold(title) and HAN.search(base[short]) \
+                and not re.match(r"Player's Edge|Montana Choice", en):
             zh_title = split(base[short])[0]
             zh, ok = zh_title + ''.join('（%s）' % names.note(n) for n in notes), True
         else:
             zh, ok = names.full(en, parent_en, parent_zh)
         done += ok
+        if ok:                                  # the English that is left in a title
+            zh_title, more = re.fullmatch(r'([^（]*)(.*)', zh).groups()
+            if re.search('[A-Za-z]{2}', zh_title):
+                for a, b in fixes:
+                    zh_title = zh_title.replace(a, b)
+                zh_title = re.sub(r'\((?=[^()]*）)', '（', zh_title)
+            zh = zh_title.replace(' （', '（') + more
         if zh != en:
             out.append('%s\t%s\t%s\n' % (short, zh, pinyin(zh)))
     sys.stdout.buffer.write('\ufeff'.encode() + ''.join(sorted(out)).encode())
