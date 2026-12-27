@@ -131,6 +131,9 @@ BEFORE = {'prize': '奖品版', 'club': '俱乐部版', 'casino': '赌场版', '
 
 
 POKER = [
+    ('Black Cherry', '黑樱桃'), ('Chaos', '混沌'), ('Clear EEPROM Chip', '清除 EEPROM 芯片'), ('Gold, Silver & Bronze', '金银铜'),
+    ('Hearts Sequential Royal', '红桃顺序皇家同花顺'), ('Red, White & Blue', '红白蓝'), ('Cherry Bar', '樱桃 BAR'), ('Hot Peppers', '辣椒'),
+    ('with 3 Aces', '附三张 A'), ('Jewels', '珠宝'), ("Jake's Jacks", '杰克的 J'), ('5 decks', '五副牌'),
     ('5-in-1', '5 合 1'), ('Multi-Poker', '多重扑克'), ('Earth Quake', '地震'), ('Hurricane', '飓风'), ('Patriot', '爱国者'),
     ('International', '国际版'), ('with 3 Jacks', '附三张 J'), ('Silver', '白银'), ('River', '河流'), ("10's or Better", '对 10 以上'), ("9's or Better", '对 9 以上'), ("8's or Better", '对 8 以上'), ('10s or Better', '对 10 以上'),
     ('One Eyed Jacks', '独眼 J'), ('Full House', '葫芦'), ('Black Jack', '二十一点'), ('French', '法语版'), ('Spanish', '西班牙语版'),

@@ -102,17 +102,17 @@
 3cdpoker	三张扑克96（V1.6）	Sanzhangpuke96 (V1.6)
 3cdpokera	三张扑克96（V1.0）	Sanzhangpuke96 (V1.0)
 3countb	火线摔跤（NGM-043 ~ NGH-043）	Huoxianshuaijiao (NGM-043 ~ NGH-043)
-3do_fc1	3DO FC-1 Interactive Multiplayer（美版）	3DO FC-1 Interactive Multiplayer (Meiban)
-3do_fc2	3DO FC-2 Interactive Multiplayer（dev kit）	3DO FC-2 Interactive Multiplayer (dev kit)
-3do_fz1	3DO FZ-1 R.E.A.L. Interactive Multiplayer（美版）	3DO FZ-1 R.E.A.L. Interactive Multiplayer (Meiban)
-3do_fz10	3DO FZ-10 R.E.A.L. Interactive Multiplayer（美版）	3DO FZ-10 R.E.A.L. Interactive Multiplayer (Meiban)
-3do_fz10e	3DO FZ-10 R.E.A.L. Interactive Multiplayer（美版）（欧版，Anvil 芯片组）	3DO FZ-10 R.E.A.L. Interactive Multiplayer (Meiban) (Ouban,Anvil Xinpianzu)
-3do_fz10j	3DO FZ-10 R.E.A.L. Interactive Multiplayer（美版）（日版）	3DO FZ-10 R.E.A.L. Interactive Multiplayer (Meiban) (Riban)
-3do_fz1e	3DO FZ-1 R.E.A.L. Interactive Multiplayer（美版）（欧版）	3DO FZ-1 R.E.A.L. Interactive Multiplayer (Meiban) (Ouban)
-3do_fz1j	3DO FZ-1 R.E.A.L. Interactive Multiplayer（美版）（日版）	3DO FZ-1 R.E.A.L. Interactive Multiplayer (Meiban) (Riban)
-3do_gdo101	3DO GDO-101M Interactive Multiplayer（美版？）	3DO GDO-101M Interactive Multiplayer (Meiban?)
-3do_hc21	3DO HC-21 Interactive Multiplayer（美版，原型版）	3DO HC-21 Interactive Multiplayer (Meiban,Yuanxingban)
-3do_try	3DO IMP-21J TRY Interactive Multiplayer（日版）	3DO IMP-21J TRY Interactive Multiplayer (Riban)
+3do_fc1	3DO 互动多媒体游戏机（FC-1）（美版）	3DO Hudongduomeitiyouxiji (FC-1) (Meiban)
+3do_fc2	3DO 互动多媒体游戏机（FC-2）（dev kit）	3DO Hudongduomeitiyouxiji (FC-2) (dev kit)
+3do_fz1	3DO R.E.A.L. 互动多媒体游戏机（FZ-1）（美版）	3DO R.E.A.L. Hudongduomeitiyouxiji (FZ-1) (Meiban)
+3do_fz10	3DO R.E.A.L. 互动多媒体游戏机（FZ-10）（美版）	3DO R.E.A.L. Hudongduomeitiyouxiji (FZ-10) (Meiban)
+3do_fz10e	3DO R.E.A.L. 互动多媒体游戏机（FZ-10）（欧版，Anvil 芯片组）	3DO R.E.A.L. Hudongduomeitiyouxiji (FZ-10) (Ouban,Anvil Xinpianzu)
+3do_fz10j	3DO R.E.A.L. 互动多媒体游戏机（FZ-10）（日版）	3DO R.E.A.L. Hudongduomeitiyouxiji (FZ-10) (Riban)
+3do_fz1e	3DO R.E.A.L. 互动多媒体游戏机（FZ-1）（欧版）	3DO R.E.A.L. Hudongduomeitiyouxiji (FZ-1) (Ouban)
+3do_fz1j	3DO R.E.A.L. 互动多媒体游戏机（FZ-1）（日版）	3DO R.E.A.L. Hudongduomeitiyouxiji (FZ-1) (Riban)
+3do_gdo101	3DO 互动多媒体游戏机（GDO-101M）（美版？）	3DO Hudongduomeitiyouxiji (GDO-101M) (Meiban?)
+3do_hc21	3DO 互动多媒体游戏机（HC-21）（美版，原型版）	3DO Hudongduomeitiyouxiji (HC-21) (Meiban,Yuanxingban)
+3do_try	3DO TRY 互动多媒体游戏机（IMP-21J）（日版）	3DO TRY Hudongduomeitiyouxiji (IMP-21J) (Riban)
 3in1mbc	火枪英雄 / 响尾蛇摇滚（Conny Mega Drive versions 的盗版）	Huoqiangyingxiong / Xiangweisheyaogun (Conny Mega Drive versions Dedaoban)
 3in1semi	新超男（3-in-1 with Cookie & Bibi & HyperMan）（第 1 套）	Xinchaonan (3-in-1 with Cookie & Bibi & HyperMan) (Di 1 Tao)
 3in1semia	新超男（3-in-1 with Cookie & Bibi & HyperMan）（第 2 套）	Xinchaonan (3-in-1 with Cookie & Bibi & HyperMan) (Di 2 Tao)
@@ -201,6 +201,7 @@
 8ballact2	抢 8 撞球（DKJr 改装版）	Qiang 8 Zhuangqiu (DKJr Gaizhuangban)
 8bpm	抢 8 撞球（吃豆人 改装版）	Qiang 8 Zhuangqiu (Chidouren Gaizhuangban)
 98best44	'98 NeoPri 最佳 44（日版）（T4i 3.07）	'98 NeoPri Zuijia 44 (Riban) (T4i 3.07)
+990189	TM 990/189 大学教学板微型电脑	TM 990/189 Daxuejiaoxuebanweixingdiannao
 99bottles	99 瓶啤酒	99 Pingpijiu
 99lstwar	99 最后之战（第 1 套）	99 Zuihouzhizhan (Di 1 Tao)
 99lstwara	99 最后之战（第 2 套）	99 Zuihouzhizhan (Di 2 Tao)
@@ -681,6 +682,7 @@ adpoker	Amstar 换牌扑克	Amstar Huanpaipuke
 adults	未成年限制（乌克兰版，版本 43.23）	Weichengnianxianzhi (Wukelanban,Banben 43.23)
 adultsa	未成年限制（乌克兰版，版本 43.17）	Weichengnianxianzhi (Wukelanban,Banben 43.17)
 aduskcm	非洲暮色-现金先生（20006711，NSW/ACT）	Feizhoumuse-Xianjinxiansheng (20006711,NSW/ACT)
+advision	冒险视界	Maoxianshijie
 advsnha	指导员家用大型电玩	Zhidaoyuanjiayongdaxingdianwan
 aerfboo2	四国战机（盗版，第 2 套）	Siguozhanji (Daoban,Di 2 Tao)
 aerfboot	四国战机（盗版，第 1 套）	Siguozhanji (Daoban,Di 1 Tao)
@@ -736,7 +738,7 @@ agentx3	斗篷与匕首（原型版，修订版 3）	Doupengyubishou (Yuanxingba
 agentx4	斗篷与匕首（原型版，修订版 4）	Doupengyubishou (Yuanxingban,Xiudingban 4)
 agress	阿古雷司 - 导弹大战略（日版）	Aguleisi - Daodandazhanlve (Riban)
 agressb	阿古雷司 - 导弹大战略（英文版盗版）	Aguleisi - Daodandazhanlve (Yingwenbandaoban)
-agro	Agro's Fantastic Video Game（版本 2）	Agro's Fantastic Video Game (Banben 2)
+agro	阿格罗的奇妙电子游戏（版本 2）	Ageluodeqimiaodianziyouxi (Banben 2)
 agsoccer	A.G.足球 弹珠台（修订版 18u，2.5L 音效）	A.G.Zuqiu Danzhutai (Xiudingban 18u,2.5L Yinxiao)
 agsoccer07	A.G.足球 弹珠台（修订版 07u）	A.G.Zuqiu Danzhutai (Xiudingban 07u)
 agsoccera	A.G.足球 弹珠台（修订版 18u，2.1 音效）	A.G.Zuqiu Danzhutai (Xiudingban 18u,2.1 Yinxiao)
@@ -965,6 +967,7 @@ ampkr2jspa	美式扑克II - 头奖（西班牙版，第 2 套）	MeishipukeII - 
 ampkr2jspb	美式扑克II - 头奖（西班牙版，第 3 套）	MeishipukeII - Toujiang (Xibanyaban,Di 3 Tao)
 ampkr95	美式扑克 95	Meishipuke 95
 ampoker2	美式扑克 II	Meishipuke II
+ampscarp	AMPS 车载电话	AMPS Chezaidianhua
 amspdwy	环绕赛车 - 美国竞技场（第 1 套）	Huanraosaiche - Meiguojingjichang (Di 1 Tao)
 amspdwya	环绕赛车 - 美国竞技场（第 2 套）	Huanraosaiche - Meiguojingjichang (Di 2 Tao)
 amsterd	墨菲斯托国际象棋 阿姆斯特丹	Mofeisituoguojixiangqi Amusitedan
@@ -1039,6 +1042,7 @@ anpanman	麵包超人的爆米花工厂（修订版 B）	Mianbaochaorendebaomihu
 anpanman2	麵包超人的爆米花工厂2（修订版 C）	Mianbaochaorendebaomihuagongchang2 (Xiudingban C)
 anpanman2a	麵包超人的爆米花工厂2（修订版 A）	Mianbaochaorendebaomihuagongchang2 (Xiudingban A)
 anpanmana	麵包超人的爆米花工厂（修订版 A）	Mianbaochaorendebaomihuagongchang (Xiudingban A)
+anpanmct	面包超人 互动触摸机	Mianbaochaoren Hudongchumoji
 anpanmdx	面包超人 全家一起! 益智垫 豪华版（日版）	Mianbaochaoren Quanjiayiqi! Yizhidian Haohuaban (Riban)
 anpantv	面包超人 电视版（日版）	Mianbaochaoren Dianshiban (Riban)
 anpncp17	面包超人 彩色平板 加强版（Pink Color 版本）（日版）	Mianbaochaoren Caisepingban Jiaqiangban (Pink Color Banben) (Riban)
@@ -1076,6 +1080,7 @@ apb6	APB - 全国大搜查（修订版 6）	APB - Quanguodasoucha (Xiudingban 6)
 apbf	APB - 全国大搜查（法版）	APB - Quanguodasoucha (Faban)
 apbg	APB - 全国大搜查（德版）	APB - Quanguodasoucha (Deban)
 apexc	All Purpose Electronic X-ray Computer（as described in 1957）	All Purpose Electronic X-ray Computer (as described in 1957)
+apfimag	APF 想象力机器	APF Xiangxianglijiqi
 aplan	A计划	AJihua
 aplannb	Apricot LANstation（Novell Remote Boot）	Apricot LANstation (Novell Remote Boot)
 aplanst	Apricot LANstation（Krypton Motherboard）	Apricot LANstation (Krypton Motherboard)
@@ -1618,7 +1623,7 @@ atlantisb	亚特兰提斯大作战（盗版）	Yatelantisidazuozhan (Daoban)
 atlantol	科乐美运动会 - 雅典奥运（意大利版盗版）	Kelemeiyundonghui - Yadianaoyun (Yidalibandaoban)
 atleta	运动家 弹珠台	Yundongjia Danzhutai
 atm	ATM-Turbo（ATM-CP）	ATM-Turbo (ATM-CP)
-atm18mcc	ATM18 Mini Chess Computer（英文版）	ATM18 Mini Chess Computer (Yingwenban)
+atm18mcc	ATM18 迷你国际象棋电脑（英文版）	ATM18 Miniguojixiangqidiannao (Yingwenban)
 atom	原子人	Yuanziren
 atombjt	原子人（炸弹杰克 的盗版）	Yuanziren (Zhadanjieke Dedaoban)
 atomboy	原子男孩（修订版 B）	Yuanzinanhai (Xiudingban B)
@@ -2046,6 +2051,7 @@ bbbxing	世界拳击 - 挑战（版本 1.3）	Shijiequanji - Tiaozhan (Banben 1.
 bbcb_de	BBC Micro Model B（德版）	BBC Micro Model B (Deban)
 bbcb_no	BBC Micro Model B（挪威版）	BBC Micro Model B (Nuoweiban)
 bbcb_us	BBC Micro Model B（美版）	BBC Micro Model B (Meiban)
+bbcbc	BBC 桥牌伙伴	BBC Qiaopaihuoban
 bbchall	婴儿潮挑战	Yingerchaotiaozhan
 bbcmarm	BBC Master（ARM Evaluation）	BBC Master (ARM Evaluation)
 bbcmc_ar	BBC Master Compact（阿拉伯语版）	BBC Master Compact (Alaboyuban)
@@ -2134,6 +2140,7 @@ beebopc	蜜蜂波普（第 4 套）	Mifengbopu (Di 4 Tao)
 beebopd	蜜蜂波普（第 5 套）	Mifengbopu (Di 5 Tao)
 beebope	蜜蜂波普（第 6 套）	Mifengbopu (Di 6 Tao)
 beeline	直线（39-360-075）	Zhixian (39-360-075)
+beena	世嘉 Advanced Pico BEENA	Shijia Advanced Pico BEENA
 beetlem	甲虫狂热（第 1 套）	Jiachongkuangre (Di 1 Tao)
 beetlema	甲虫狂热（第 2 套）	Jiachongkuangre (Di 2 Tao)
 beetlemb	甲虫狂热（第 3 套）	Jiachongkuangre (Di 3 Tao)
@@ -2180,7 +2187,7 @@ berzerks	迷宫射击（西班牙语语音，修订版 RC32）	Migongsheji (Xiba
 bestbest	霸中霸	Bazhongba
 bestleag	大联盟足球（大联盟足球 的盗版，Italian Serie A）	Dalianmengzuqiu (Dalianmengzuqiu Dedaoban,Italian Serie A)
 bestleaw	大联盟足球（大联盟足球 的盗版，World Cup）	Dalianmengzuqiu (Dalianmengzuqiu Dedaoban,World Cup)
-bestnudg	Best of Nudge（版本 1.01）	Best of Nudge (Banben 1.01)
+bestnudg	推动精选（版本 1.01）	Tuidongjingxuan (Banben 1.01)
 bestri	打星星（韩版，第 1 套）	Daxingxing (Hanban,Di 1 Tao)
 bestria	打星星（韩版，第 2 套）	Daxingxing (Hanban,Di 2 Tao)
 betafrce	贝塔部队	Beitabudui
@@ -2329,7 +2336,8 @@ bionicc2	希特勒复活（美版第 2 套）	Xiteleifuhuo (Meibandi 2 Tao)
 bioniccbl	生化突击队（盗版，第 1 套）	Shenghuatujidui (Daoban,Di 1 Tao)
 bioniccbl2	生化突击队（盗版，第 2 套）	Shenghuatujidui (Daoban,Di 2 Tao)
 bioplayc	生物玩具警察（版本 1.0.1823，校验和 cd960fc9，原型版）	Shengwuwanjujingcha (Banben 1.0.1823,Jiaoyanhe cd960fc9,Yuanxingban)
-biortmfp	Biorhythm（For-Play）	Biorhythm (For-Play)
+biorhthm	生物节律计算器	Shengwujielvjisuanqi
+biortmfp	生物节律计算器（For-Play）	Shengwujielvjisuanqi (For-Play)
 bioship	生化战舰 - 圣骑士	Shenghuazhanjian - Shengqishi
 biplane	双翼机	Shuangyiji
 biplane4	双翼飞机4 [TTL]	Shuangyifeiji4 [TTL]
@@ -2369,7 +2377,7 @@ bkarastb	卡拉 OK 站（日版，第 3 套）	Kala OK Zhan (Riban,Di 3 Tao)
 bkarastc	卡拉 OK 站（日版，第 4 套）	Kala OK Zhan (Riban,Di 4 Tao)
 bkarastd	卡拉 OK 站（日版，第 5 套）	Kala OK Zhan (Riban,Di 5 Tao)
 bkaraste	卡拉 OK 站（日版，第 6 套）	Kala OK Zhan (Riban,Di 6 Tao)
-bkarastf	Karaoke Station 'For Girls'（日版）	Karaoke Station 'For Girls' (Riban)
+bkarastf	卡拉 OK 站“女孩版”（日版）	Kala OK Zhan"Nvhaiban" (Riban)
 bkid218	掌上游戏机 BC-19-218合1	Zhangshangyouxiji BC-19-218He1
 bking	小鸟球之王	Xiaoniaoqiuzhiwang
 bking2	小鸟球之王 2	Xiaoniaoqiuzhiwang 2
@@ -2780,6 +2788,7 @@ brickzn	打砖块区域战（v6.0，摇杆版）	Dazhuankuaiquyuzhan (v6.0,Yaoga
 brickzn11	打砖块区域战（v1.1，旋钮版）	Dazhuankuaiquyuzhan (v1.1,Xuanniuban)
 brickznv4	打砖块区域战（v4.0，旋钮版）	Dazhuankuaiquyuzhan (v4.0,Xuanniuban)
 brickznv5	打砖块区域战（v5.0，摇杆版）	Dazhuankuaiquyuzhan (v5.0,Yaoganban)
+bridgeb	桥牌叫牌机	Qiaopaijiaopaiji
 bridgec	桥牌挑战者	Qiaopaitiaozhanzhe
 bridgec3	桥牌挑战者 III	Qiaopaitiaozhanzhe III
 bridgeca	高级桥牌挑战者	Gaojiqiaopaitiaozhanzhe
@@ -2811,7 +2820,7 @@ brvbladej	勇气之刃（日版）	Yongqizhiren (Riban)
 brvbladeu	勇气之刃（美版）	Yongqizhiren (Meiban)
 brvteam	勇敢小队	Yongganxiaodui
 bs4thmix	节拍舞台 4th MIX（版本 KA-A）	Jiepaiwutai 4th MIX (Banben KA-A)
-bs9009cx	BrainStation 9009 CXL（德版）	BrainStation 9009 CXL (Deban)
+bs9009cx	智慧站 9009 CXL（德版）	Zhihuizhan 9009 CXL (Deban)
 bs94	幸运奖分 '94	Xingyunjiangfen '94
 bs_gradius	宇宙巡航机（Bubble System）	Yuzhouxunhangji (Bubble System)
 bs_gwarrior	银河战士（Bubble System）	Yinhezhanshi (Bubble System)
@@ -3063,10 +3072,10 @@ c64c	康懋达 64C（NTSC）	Kangmaoda 64C (NTSC)
 c64c_es	康懋达 64C（西班牙版）	Kangmaoda 64C (Xibanyaban)
 c64c_se	康懋达 64C（瑞典版/芬兰版）	Kangmaoda 64C (Ruidianban/Fenlanban)
 c64cp	康懋达 64C（PAL）	Kangmaoda 64C (PAL)
-c64dtv	Commodore 64 Direct-to-TV（版本 2 050711）（PAL）	Commodore 64 Direct-to-TV (Banben 2 050711) (PAL)
+c64dtv	康懋达 64 电视直连版（版本 2 050711）（PAL）	Kangmaoda 64 Dianshizhilianban (Banben 2 050711) (PAL)
 c64dx	Commodore 64DX Development System（原型版，PAL，德版）	Commodore 64DX Development System (Yuanxingban,PAL,Deban)
 c64g	Commodore 64G（PAL）	Commodore 64G (PAL)
-c64gs	Commodore 64 Games System（PAL）	Commodore 64 Games System (PAL)
+c64gs	康懋达 64 游戏系统（PAL）	Kangmaoda 64 Youxixitong (PAL)
 c64p	康懋达 64（C64）（PAL）	Kangmaoda 64 (C64) (PAL)
 c65	Commodore 65 Development System（原型版，NTSC）	Commodore 65 Development System (Yuanxingban,NTSC)
 cabal	勇士们（世界版，摇杆版）	Yongshimen (Shijieban,Yaoganban)
@@ -3181,6 +3190,7 @@ caractn2	金龟跳车（第 2 套）	Jinguitiaoche (Di 2 Tao)
 caramball	卡拉姆球	Kalamuqiu
 carb2002	马车奖分 2002（盗版）	Machejiangfen 2002 (Daoban)
 carb2003	马车奖分 2003（盗版）	Machejiangfen 2003 (Daoban)
+carbeena	世嘉 Car Beena	Shijia Car Beena
 carboule	加勒比滚球（M1 Satellite board）	Jialeibigunqiu (M1 Satellite board)
 cardline	卡片诗句	Kapianshiju
 carhntds	狩猎车手 / 深水炸弹（法版）	Shouliecheshou / Shenshuizhadan (Faban)
@@ -3365,8 +3375,8 @@ cclimbrrod	疯狂爬梯者（西班牙版，Rodmar 盗版）	Fengkuangpatizhe (X
 cclownz	戏弄小丑（版本 1.0）	Xinongxiaochou (Banben 1.0)
 ccly	虫虫乐园（V100CN）	Chongchongleyuan (V100CN)
 ccmk1	国际象棋冠军 MK I	Guojixiangqiguanjun MK I
-ccmk2	Chess Champion: MK II（第 1 套）	Chess Champion: MK II (Di 1 Tao)
-ccmk2a	Chess Champion: MK II（第 2 套）	Chess Champion: MK II (Di 2 Tao)
+ccmk2	国际象棋冠军 MK II（第 1 套）	Guojixiangqiguanjun MK II (Di 1 Tao)
+ccmk2a	国际象棋冠军 MK II（第 2 套）	Guojixiangqiguanjun MK II (Di 2 Tao)
 ccmk5	国际象棋冠军 Mark V	Guojixiangqiguanjun Mark V
 ccmk6	国际象棋冠军 Mark VI / Philidor	Guojixiangqiguanjun Mark VI / Philidor
 ccorsario	海盗船（Cirsa slot machine，V6.0D）	Haidaochuan (Cirsa slot machine,V6.0D)
@@ -3408,6 +3418,7 @@ centurion	卡斯帕罗夫 百夫长	Kasipaluofu Baifuzhang
 cerberup	防卫卫星（弹球）	Fangweiweixing (Danqiu)
 cerberus	防卫卫星	Fangweiweixing
 ceres1	穀神星-1	Gushenxing-1
+cexpert	星座 专家版	Xingzuo Zhuanjiaban
 cexplore	探险家（DECO Cassette）（美版）	Tanxianjia (DECO Cassette) (Meiban)
 cf1200	CF-1200（MSX1，日版）	CF-1200 (MSX1,Riban)
 cf2000	CF-2000（MSX1，日版）	CF-2000 (MSX1,Riban)
@@ -3484,14 +3495,14 @@ ch4spi	4SPI（SiS 85C496/85C497 芯片组）	4SPI (SiS 85C496/85C497 Xinpianzu)
 chainrec	魔法方块（世界版，主机版 2.2，1995.09.25）	Mofafangkuai (Shijieban,Zhujiban 2.2,1995.09.25)
 chaknpop	小鸡大作战	Xiaojidazuozhan
 chakumel	来电铃声合集	Laidianlingshengheji
-chalgear	Challenge Gear（日版）	Challenge Gear (Riban)
+chalgear	挑战装备（日版）	Tiaozhanzhuangbei (Riban)
 chalgirl	挑战女孩（Falcon 盗版）	Tiaozhannvhai (Falcon Daoban)
 chalgolf	挑战高尔夫（J 990326 V1.000）	Tiaozhangaoerfu (J 990326 V1.000)
 challeng	挑战者号	Tiaozhanzhehao
 cham24	变色龙 24	Bianselong 24
 chamburger	汉堡时代（DECO Cassette）（日版）	Hanbaoshidai (DECO Cassette) (Riban)
 chameleo	变色龙	Bianselong
-champ2	Countertop Champion 2（版本 2.11）	Countertop Champion 2 (Banben 2.11)
+champ2	台面冠军 2（版本 2.11）	Taimianguanjun 2 (Banben 2.11)
 champbas	冠军棒球	Guanjunbangqiu
 champbasj	冠军棒球（日版第 1 套）	Guanjunbangqiu (Ribandi 1 Tao)
 champbasja	冠军棒球（日版第 2 套）	Guanjunbangqiu (Ribandi 2 Tao)
@@ -3512,6 +3523,8 @@ changela	变换车道	Bianhuanchedao
 changes	毛毛虫 - 变幻	Maomaochong - Bianhuan
 changesa	毛毛虫 - 变幻（EME 授权）	Maomaochong - Bianhuan (EME Shouquan)
 changyu	摩耶二十一点	Moyeershiyidian
+channelf	仙童 Channel F	Xiantong Channel F
+channlf2	仙童 Channel F II	Xiantong Channel F II
 chaosbrk	混沌破坏者（v2.02J）	Hundunpohuaizhe (v2.02J)
 chaoshea	激烈大混乱（V2.09O 1998/10/02 17:00）	Jiliedahunluan (V2.09O 1998/10/02 17:00)
 chaosheaj	激烈大混乱（V2.08J 1998/09/25 17:00）	Jiliedahunluan (V2.08J 1998/09/25 17:00)
@@ -3550,8 +3563,9 @@ cherry98a	新樱桃 '98（v4.3 1998/09/07，Gamemax 盗版，第 2 套）	Xinyin
 chessac	卡斯帕罗夫 国际象棋学院	Kasipaluofu Guojixiangqixueyuan
 chessc2	象棋挑战赛2（版本 1445A）	Xiangqitiaozhansai2 (Banben 1445A)
 chesskng	棋王（型号 ET-6）	Qiwang (Xinghao ET-6)
-chessmst	Chess-Master（型号 G-5003-501）	Chess-Master (Xinghao G-5003-501)
-chessmsta	Chess-Master（型号 G-5003-501）（型号 G-5003-500）	Chess-Master (Xinghao G-5003-501) (Xinghao G-5003-500)
+chessmst	国际象棋大师（型号 G-5003-501）	Guojixiangqidashi (Xinghao G-5003-501)
+chessmsta	国际象棋大师（型号 G-5003-500）	Guojixiangqidashi (Xinghao G-5003-500)
+chessmstdm	国际象棋大师 钻石版	Guojixiangqidashi Zuanshiban
 chesstea	国际象棋老师	Guojixiangqilaoshi
 chesster	切斯斯特挑战者（v1.3）	Qiesisitetiaozhanzhe (v1.3)
 chesstera	切斯斯特挑战者	Qiesisitetiaozhanzhe
@@ -3593,6 +3607,7 @@ chleague	冠军扑克（v220I，扑克）	Guanjunpuke (v220I,Puke)
 chleaguel	冠军扑克（v220I，Lattine）	Guanjunpuke (v220I,Lattine)
 chleaguexa	冠军扑克（v220I，双程序，第 1 套）	Guanjunpuke (v220I,Shuangchengxu,Di 1 Tao)
 chleaguexb	冠军扑克（v220I，双程序，第 2 套）	Guanjunpuke (v220I,Shuangchengxu,Di 2 Tao)
+chmate	棋友	Qiyou
 chmpnum	数字冠军（V0.74）	Shuziguanjun (V0.74)
 chmpnuma	数字冠军（V0.67）	Shuziguanjun (V0.67)
 chmppool	冠军台球（v1.0）	Guanjuntaiqiu (v1.0)
@@ -3676,19 +3691,19 @@ cjdh2d	超级大亨 2（V311CN，替换图形 ROM）	Chaojidaheng 2 (V311CN,Tihu
 cjdh6th	超级大亨 6（第 1 套）	Chaojidaheng 6 (Di 1 Tao)
 cjdh6tha	超级大亨 6（第 2 套）	Chaojidaheng 6 (Di 2 Tao)
 cjdlz	超级大连庄（版本 1.1）	Chaojidalianzhuang (Banben 1.1)
-cjdn	Chao Ji Dou Niu（V305CN）	Chao Ji Dou Niu (V305CN)
+cjdn	超级斗牛（V305CN）	Chaojidouniu (V305CN)
 cjffruit	好笑水果 连连乐（版本 1.13）	Haoxiaoshuiguo Lianlianle (Banben 1.13)
 cjgdy	超级干瞪眼（V110CN）	Chaojigandengyan (V110CN)
 cjjl	超级接龙（V100CN）	Chaojijielong (V100CN)
-cjlddz	Chao Ji Laizi Dou Dizhu（V109CN）	Chao Ji Laizi Dou Dizhu (V109CN)
+cjlddz	超级癞子斗地主（V109CN）	Chaojilaizidoudizhu (V109CN)
 cjmx	超级明星	Chaojimingxing
 cjplus	新! 樱桃加强版（版本 3.10）	Xin! Yingtaojiaqiangban (Banben 3.10)
-cjsjh	Chao Ji Sai Jin Hua（V201CN）	Chao Ji Sai Jin Hua (V201CN)
+cjsjh	超级赛金花（V201CN）	Chaojisaijinhua (V201CN)
 cjslh	彩金神龙（联机版，主机）	Caijinshenlong (Lianjiban,Zhuji)
 cjsll	彩金神龙（联机版，扩展版，S111CN）	Caijinshenlong (Lianjiban,Kuozhanban,S111CN)
 cjsxp	皇牌足球加强版 / 超级双星加强版（V103CN）	Huangpaizuqiujiaqiangban / Chaojishuangxingjiaqiangban (V103CN)
 cjtljp	超级拖拉机 加强版（V206CN）	Chaojituolaji Jiaqiangban (V206CN)
-ckidpers	Computer Kid Personal（意大利版）	Computer Kid Personal (Yidaliban)
+ckidpers	电脑小子（意大利版）	Diannaoxiaozi (Yidaliban)
 ckidzo	测验 [TTL]	Ceyan [TTL]
 ckong	疯狂大金刚	Fengkuangdajingang
 ckongalc	疯狂大金刚（Alca 盗版）	Fengkuangdajingang (Alca Daoban)
@@ -3831,6 +3846,7 @@ cmasterl	樱桃水果盘 I（版本 1.01，第 12 套）	Yingtaoshuiguopan I (Ba
 cmasterm	樱桃水果盘 I（版本 1.01，第 13 套，下注键停止全部）	Yingtaoshuiguopan I (Banben 1.01,Di 13 Tao,Xiazhujiantingzhiquanbu)
 cmastern	樱桃水果盘 I（版本 1.01，第 14 套，收取键停止全部）	Yingtaoshuiguopan I (Banben 1.01,Di 14 Tao,Shouqujiantingzhiquanbu)
 cmasteroid	爆破彗星 1981（Tetris + Cherry Master with space graphics）	Baopohuixing 1981 (Tetris + Cherry Master with space graphics)
+cmcwa	樱桃小丸子 来玩套圈!!	Yingtaoxiaowanzi Laiwantaoquan!!
 cmehyou	麻将巡回女豹（日版）	Majiangxunhuinvbao (Riban)
 cmezspin	樱桃水果盘 I（E-Z Spin 盗版 / 修改版）	Yingtaoshuiguopan I (E-Z Spin Daoban / Xiugaiban)
 cmezspina	樱桃水果盘 I（E-Z Spin Hands Count 盗版 / 修改版，第 1 套）	Yingtaoshuiguopan I (E-Z Spin Hands Count Daoban / Xiugaiban,Di 1 Tao)
@@ -3846,6 +3862,8 @@ cmpacman	超级吃豆人 (v1.2) + Cherry Master（Corsica，v8.31，未加密版
 cmpacmana	超级吃豆人 (v1.2) + Cherry Master（Corsica，v8.31，未加密版，第 2 套）	Chaojichidouren (v1.2) + Cherry Master (Corsica,v8.31,Weijiamiban,Di 2 Tao)
 cmpacmanb	超级吃豆人 (v1.2) + Cherry Master（Corsica，v8.31，加密版）	Chaojichidouren (v1.2) + Cherry Master (Corsica,v8.31,Jiamiban)
 cmpap	樱桃水果盘（ED-98，Pick-A-Party）	Yingtaoshuiguopan (ED-98,Pick-A-Party)
+cmpchess	电脑国际象棋	Diannaoguojixiangqi
+cmpchess2	电脑国际象棋 第二版	Diannaoguojixiangqi Dierban
 cmpmx10	Classic Max Pocket Mx-10 12 合 1（纵版）	Classic Max Pocket Mx-10 12 He 1 (Zongban)
 cmpmx11	Classic Max Pocket PCMX11 彩色游戏机 12 合 1（横版，法版）	Classic Max Pocket PCMX11 Caiseyouxiji 12 He 1 (Hengban,Faban)
 cmrltv75	金币大师轮盘 P497 V75（Y2K，西班牙版）	Jinbidashilunpan P497 V75 (Y2K,Xibanyaban)
@@ -3935,9 +3953,9 @@ coh1002t	太东 G NET 基板（COH-1002T）	Taidong G NET Jiban (COH-1002T)
 coh1002v	Video System ZN-1 基板	Video System ZN-1 Jiban
 coh3002c	卡普空 ZN-2 基板	Kapukong ZN-2 Jiban
 coh3002t	太东 G NET 基板（COH-3002T）	Taidong G NET Jiban (COH-3002T)
-coleco	ColecoVision（NTSC）	ColecoVision (NTSC)
+coleco	ColecoVision 游戏机（NTSC）	ColecoVision Youxiji (NTSC)
 colecofl	ColecoVision 怀旧机	ColecoVision Huaijiuji
-colecop	ColecoVision（NTSC）（PAL）	ColecoVision (NTSC) (PAL)
+colecop	ColecoVision 游戏机（PAL）	ColecoVision Youxiji (PAL)
 colision	碰撞（赛车精灵 的盗版）	Pengzhuang (Saichejingling Dedaoban)
 colmns97	魔法宝石 '97（JET 961209 V1.000）	Mofabaoshi '97 (JET 961209 V1.000)
 colony7	殖民地 7 - 星球保卫战（第 1 套）	Zhimindi 7 - Xingqiubaoweizhan (Di 1 Tao)
@@ -4188,6 +4206,7 @@ cpc6128f	Amstrad CPC6128（法版，AZERTY Keyboard）	Amstrad CPC6128 (Faban,AZ
 cpc6128s	Amstrad CPC6128（瑞典版/芬兰版）	Amstrad CPC6128 (Ruidianban/Fenlanban)
 cpc6128sp	Amstrad CPC6128（西班牙版）	Amstrad CPC6128 (Xibanyaban)
 cpc88	CPC-88（MSX1，韩版）	CPC-88 (MSX1,Hanban)
+cpchess2	电脑国际象棋 II	Diannaoguojixiangqi II
 cpg120	Zemmix CPG-120 Normal（MSX2，韩版）	Zemmix CPG-120 Normal (MSX2,Hanban)
 cphantom	棋手魅影（型号 6126）	Qishoumeiying (Xinghao 6126)
 cpoker	扑克冠军（v220I）	Pukeguanjun (v220I)
@@ -4385,6 +4404,7 @@ crzybugs202us	疯狂虫子（V202US）	Fengkuangchongzi (V202US)
 crzyddz	疯狂斗地主	Fengkuangdoudizhu
 crzytaxi	疯狂出租车	Fengkuangchuzuche
 cs10_sps	纸牌机 X（扑克版，Sony LD 用）	Zhipaiji X (Pukeban,Sony LD Yong)
+cs113	教学机械臂 CS-113	Jiaoxuejixiebi CS-113
 cs11_sps	纸牌机 XI（扑克版，Sony LD 用，第 1 套）	Zhipaiji XI (Pukeban,Sony LD Yong,Di 1 Tao)
 cs11_sps2	纸牌机 XI（扑克版，Sony LD 用，第 2 套）	Zhipaiji XI (Pukeban,Sony LD Yong,Di 2 Tao)
 cs11_ssp	纸牌机 XI（Shooting Game 版本，Pioneer LD 用）	Zhipaiji XI (Shooting Game Banben,Pioneer LD Yong)
@@ -4404,6 +4424,7 @@ cs8_ssp	纸牌机 VIII（Shooting Game 版本，Pioneer LD 用）	Zhipaiji VIII 
 cs9_qps	纸牌机 IX（扑克版，Sony LD 用）	Zhipaiji IX (Pukeban,Sony LD Yong)
 cs9_spp	纸牌机 IX（扑克版，Pioneer LD 用）	Zhipaiji IX (Pukeban,Pioneer LD Yong)
 csc	冠军感官国际象棋挑战者	Guanjunganguanguojixiangqitiaozhanzhe
+cscaoysd	蜡笔小新 呼风唤雨! 抢寿司大合战	Labixiaoxin Hufenghuanyu! Qiangshousidahezhan
 csce	国际象棋 精英冠军挑战者	Guojixiangqi Jingyingguanjuntiaozhanzhe
 cscet	国际象棋 精英冠军挑战者（WMCCC 1981 Travemünde TM）	Guojixiangqi Jingyingguanjuntiaozhanzhe (WMCCC 1981 Travemünde TM)
 csclub	卡普空运动俱乐部（欧版 971017）	Kapukongyundongjulebu (Ouban 971017)
@@ -4680,6 +4701,7 @@ daisyari	麻将 - 大车轮 [博彩]（日版）	Majiang - Dachelun [Bocai] (Rib
 daitorid	大牌砦（日版）	Dapaizhai (Riban)
 daitorida	大牌砦（日版，YMF278B 版本）	Dapaizhai (Riban,YMF278B Banben)
 daiyogen	麻将大预言 - 女子占卜师（日版）	Majiangdayuyan - Nvzizhanbushi (Riban)
+dajiaddz	大家斗地主	Dajiadoudizhu
 dakar	达喀尔	Dakaer
 dakkochn	脱子雀庄（MC-8123B，317-5014）	Tuoziquezhuang (MC-8123B,317-5014)
 dalejr	小戴尔·恩哈特（CPU 5.00，显示程序 J5.00）	Xiaodaier Enhate (CPU 5.00,Xianshichengxu J5.00)
@@ -4754,6 +4776,7 @@ dassault	沙漠风暴（美版）	Shamofengbao (Meiban)
 dassault4	沙漠风暴（美版 4 人游戏）	Shamofengbao (Meiban 4 Renyouxi)
 datacast	Datacast Controller（The Stock Exchange）	Datacast Controller (The Stock Exchange)
 dataman	数字人	Shuziren
+dawg	狗狗乐趣	Gougoulequ
 dayto2pe	梦游美国 2 动力版	Mengyoumeiguo 2 Dongliban
 daytona	梦游美国（修订版 A）	Mengyoumeiguo (Xiudingban A)
 daytona2	梦游美国 2（修订版 A）	Mengyoumeiguo 2 (Xiudingban A)
@@ -4802,7 +4825,7 @@ dbz2	龙珠 Z 2 - 超级战斗	Longzhu Z 2 - Chaojizhandou
 dbz2bl	龙珠 Z 2 - 超级战斗（盗版）	Longzhu Z 2 - Chaojizhandou (Daoban)
 dbza	龙珠 Z（修订版 A）	Longzhu Z (Xiudingban A)
 dbzbgck	龙珠 Z - 压倒性的超决战	Longzhu Z - Yadaoxingdechaojuezhan
-dbzonep	Dragon Ball Z x One Piece: Battle Taikan Gum-Gum no Kamehameha: Omee no Koe de Ora o Yobu（日版）	Dragon Ball Z x One Piece: Battle Taikan Gum-Gum no Kamehameha: Omee no Koe de Ora o Yobu (Riban)
+dbzonep	龙珠 Z × 海贼王 对战体感 橡胶龟派气功 用你的声音呼唤我（日版）	Longzhu Z × Haizeiwang Duizhantigan Xiangjiaoguipaiqigong Yongnideshengyinhuhuanwo (Riban)
 dbzscout	龙珠 Z - 战斗力探测器对战 体感龟派气功 我和你和探测器（日版）	Longzhu Z - Zhandoulitanceqiduizhan Tiganguipaiqigong Wohenihetanceqi (Riban)
 dbzvrvs	龙珠 Z - VRVS（日版，修订版 A）	Longzhu Z - VRVS (Riban,Xiudingban A)
 dc	Dreamcast（美版，NTSC）	Dreamcast (Meiban,NTSC)
@@ -5203,7 +5226,7 @@ digicolr	数码宝贝 彩色版	Shumabaobei Caiseban
 digimon	数码宝贝（日版）	Shumabaobei (Riban)
 digimonv2	数码宝贝 第 2 版（日版）	Shumabaobei Di 2 Ban (Riban)
 digimonv3	数码宝贝 第 3 版（日版）	Shumabaobei Di 3 Ban (Riban)
-digixar	Digimon X Arena（日版）	Digimon X Arena (Riban)
+digixar	数码宝贝 X 竞技场（日版）	Shumabaobei X Jingjichang (Riban)
 digsid	挖金子（manufactured by Sidam）	Wajinzi (manufactured by Sidam)
 dimahoo	超级魔法大作战（欧版 000121）	Chaojimofadazuozhan (Ouban 000121)
 dimahoou	超级魔法大作战（美版 000121）	Chaojimofadazuozhan (Meiban 000121)
@@ -5334,8 +5357,8 @@ dkongo	大金刚（美版第 2 套）	Dajingang (Meibandi 2 Tao)
 dkongpe	大金刚 - 波林第 5 版（2013-04-22）	Dajingang - Bolindi 5 Ban (2013-04-22)
 dkongx	大金刚II - 玛利回归（修改版，V1.2）	DajingangII - Malihuigui (Xiugaiban,V1.2)
 dkongx11	大金刚II - 玛利回归（修改版，V1.1）	DajingangII - Malihuigui (Xiugaiban,V1.1)
-dks7000c	Disney Classic Handheld Karaoke Player（DKS7000-C）	Disney Classic Handheld Karaoke Player (DKS7000-C)
-dks7000p	Disney Princess Handheld Karaoke Player（DKS7000-P）	Disney Princess Handheld Karaoke Player (DKS7000-P)
+dks7000c	迪士尼经典 手持卡拉 OK 机（DKS7000-C）	Dishinijingdian Shouchikala OK Ji (DKS7000-C)
+dks7000p	迪士尼公主 手持卡拉 OK 机（DKS7000-P）	Dishinigongzhu Shouchikala OK Ji (DKS7000-P)
 dlair	龙穴历险记（美版修订版 F2）	Longxuelixianji (Meibanxiudingban F2)
 dlair2	龙穴历险记2 - 时空扭曲（美版 v3.19）	Longxuelixianji2 - Shikongniuqu (Meiban v3.19)
 dlair2_200	龙穴历险记2 - 时空扭曲（美版 v2.00，AMOA 原型版）	Longxuelixianji2 - Shikongniuqu (Meiban v2.00,AMOA Yuanxingban)
@@ -5808,7 +5831,7 @@ dynajacku	炸药杰克连连乐（CHG1562，美版）	Zhayaojiekelianlianle (CHG
 dynamcop	爆裂刑事 2（出口版，型号 2A）	Baoliexingshi 2 (Chukouban,Xinghao 2A)
 dynamcopb	爆裂刑事 2（出口版，型号 2B）	Baoliexingshi 2 (Chukouban,Xinghao 2B)
 dynamcopc	爆裂刑事 2（美版，型号 2C）	Baoliexingshi 2 (Meiban,Xinghao 2C)
-dynamj	unknown Dyna mahjong game（V1.60）	unknown Dyna mahjong game (V1.60)
+dynamj	未知的 Dyna 麻将游戏（V1.60）	Weizhide Dyna Majiangyouxi (V1.60)
 dynamoah	空气曲棍球（6.12？，加密版）	Kongqiqugunqiu (6.12?,Jiamiban)
 dynamoaha	空气曲棍球（6.03，加密版）	Kongqiqugunqiu (6.03,Jiamiban)
 dynamski	动态滑雪	Dongtaihuaxue
@@ -5850,7 +5873,7 @@ easports	EA 体育经典 NHL 95 与 FIFA 96（JAKKS Pacific TV Game，版本 12 
 easportsa	EA 体育经典 NHL 95 与 FIFA 96（JAKKS Pacific TV Game，版本 11 11 A）	EA Tiyujingdian NHL 95 Yu FIFA 96 (JAKKS Pacific TV Game,Banben 11 11 A)
 easportsu	EA 体育经典 NHL 95 与麦登橄榄球 95（JAKKS Pacific TV Game）	EA Tiyujingdian NHL 95 Yumaidengganlanqiu 95 (JAKKS Pacific TV Game)
 eastland	复活节岛-现金快递（0151117，美版）	Fuhuojiedao-Xianjinkuaidi (0151117,Meiban)
-easykara	Easy Karaoke Groove Station（英国版）	Easy Karaoke Groove Station (Yingguoban)
+easykara	轻松卡拉 OK 律动站（英国版）	Qingsongkala OK Lvdongzhan (Yingguoban)
 eatpm_3g	艾尔维拉与派对怪物 弹珠台（LG-3）	Aierweilayupaiduiguaiwu Danzhutai (LG-3)
 eatpm_4g	艾尔维拉与派对怪物 弹珠台（LG-4）	Aierweilayupaiduiguaiwu Danzhutai (LG-4)
 eatpm_4u	艾尔维拉与派对怪物 弹珠台（LU-4）	Aierweilayupaiduiguaiwu Danzhutai (LU-4)
@@ -6419,6 +6442,7 @@ einvaderc	太空入侵者（Entex，COP444L 版本）	Taikongruqinzhe (Entex,COP
 ejanhs	E 麻将 高校篇（日版）	E Majiang Gaoxiaopian (Riban)
 ejihon	文字侦探事务所（J 950613 V1.000）	Wenzizhentanshiwusuo (J 950613 V1.000)
 ejollyx5	澳洲扑克 X5	Aozhoupuke X5
+ejollyx9	欧洲小丑 X9	Ouzhouxiaochou X9
 ejsakura	电子麻将 樱花庄（日版，SYS386F V2.0）	Dianzimajiang Yinghuazhuang (Riban,SYS386F V2.0)
 ejsakura12	电子麻将 樱花庄（日版，SYS386F V1.2）	Dianzimajiang Yinghuazhuang (Riban,SYS386F V1.2)
 ekara	e-kara 家用卡拉 OK（美版？，NTSC，第 1 套）	e-kara Jiayongkala OK (Meiban?,NTSC,Di 1 Tao)
@@ -6428,10 +6452,11 @@ ekaraj	e-kara 家用卡拉 OK（日版）	e-kara Jiayongkala OK (Riban)
 ekaramix	e-kara Mix 家用卡拉 OK（日版）	e-kara Mix Jiayongkala OK (Riban)
 ekaraphs	e-kara Pro 耳麦卡拉 OK（美版，含 3 首歌）	e-kara Pro Ermaikala OK (Meiban,Han 3 Shouge)
 ekaras	e-kara 家用卡拉 OK（西班牙版，含 3 首歌）	e-kara Jiayongkala OK (Xibanyaban,Han 3 Shouge)
-eks515	Karaoke Screen Party（EKS-515）	Karaoke Screen Party (EKS-515)
+eks515	卡拉 OK 银幕派对（EKS-515）	Kala OK Yinmupaidui (EKS-515)
 ekusera	艾库塞拉	Aikusaila
 elandore	斗龙传说（JUET 980922 V1.006）	Doulongchuanshuo (JUET 980922 V1.006)
 elbaskb	篮球（Elektronika）	Lanqiu (Elektronika)
+elcirculo	圆圈	Yuanquan
 eldoradd	黄金国 连连乐（Dyna D9106 HW，V5.1DR）	Huangjinguo Lianlianle (Dyna D9106 HW,V5.1DR)
 eldoraddo	黄金国 连连乐（Dyna D9105 HW，V1.1TA）	Huangjinguo Lianlianle (Dyna D9105 HW,V1.1TA)
 eldoraddoa	黄金国 连连乐（Dyna D9101 HW，V1.4D）	Huangjinguo Lianlianle (Dyna D9101 HW,V1.4D)
@@ -6453,6 +6478,7 @@ electronsp	艾康电子（Stop Press 64i）	Aikangdianzi (Stop Press 64i)
 electront	艾康电子（Trial）	Aikangdianzi (Trial)
 elecyoyo	电子回力球（修订版 1）	Dianzihuiliqiu (Xiudingban 1)
 elecyoyoa	电子回力球	Dianzihuiliqiu
+elektor	Elektor 电视游戏电脑	Elektor Dianshiyouxidiannao
 elektra	伊莱克特拉	Yilaiketela
 elephfam	大象一族（意大利版，新版）	Daxiangyizu (Yidaliban,Xinban)
 elephfmb	大象一族（意大利版，旧版）	Daxiangyizu (Yidaliban,Jiuban)
@@ -7382,7 +7408,7 @@ epo_tp2p	东京友情乐园 II 完美! 目标大满贯!!（日版）	Dongjingyou
 epo_tp2s	东京友情乐园 II 特别版!（日版）	Dongjingyouqingleyuan II Tebieban! (Riban)
 eprom	机械怪兽大逃亡（第 1 套）	Jixieguaishoudataowang (Di 1 Tao)
 eprom2	机械怪兽大逃亡（第 2 套）	Jixieguaishoudataowang (Di 2 Tao)
-eptvglob	TV Globe（日版）	TV Globe (Riban)
+eptvglob	电视地球仪（日版）	Dianshidiqiuyi (Riban)
 equites	未来任务	Weilairenwu
 equitess	未来任务（世嘉）	Weilairenwu (Shijia)
 ergo201	ERGO 201（Special #9233）	ERGO 201 (Special #9233)
@@ -8192,6 +8218,7 @@ fnf	速度与激情（v3.06）	Suduyujiqing (v3.06)
 fnkyfish	疯狂的鱼	Fengkuangdeyu
 fnshark	飞翔鲨（飞翔鲛 的盗版）	Feixiangsha (Feixiangjiao Dedaoban)
 fntspcian	奇幻太空人（超级小蜜蜂 的修改版）	Qihuantaikongren (Chaojixiaomifeng Dexiugaiban)
+fnvision	欢乐视界	Huanleshijie
 foathens	雅典之火 弹珠台	Yadianzhihuo Danzhutai
 followst	跟随星星 连连乐（20001411，NSW/ACT）	Gensuixingxing Lianlianle (20001411,NSW/ACT)
 fonz	方西 弹珠台 [TTL]	Fangxi Danzhutai [TTL]
@@ -8673,6 +8700,7 @@ galxwars	银河战争（Universal第 1 套）	Yinhezhanzheng (UniversalDi 1 Tao)
 galxwars2	银河战争（Universal第 2 套）	Yinhezhanzheng (UniversalDi 2 Tao)
 galxwarst	银河战争（太东？）	Yinhezhanzheng (Taidong?)
 galxwarst2	银河战争（太东）	Yinhezhanzheng (Taidong)
+gamate	超级小子 Gamate	Chaojixiaozi Gamate
 gamatron	战争机器弹珠台	Zhanzhengjiqidanzhutai
 gamatros	战争机器弹珠台（Sonic）	Zhanzhengjiqidanzhutai (Sonic)
 gambjack	赌博杰克 连连乐（20197211，NSW/ACT）	Dubojieke Lianlianle (20197211,NSW/ACT)
@@ -8684,8 +8712,10 @@ gambl186d	合集游戏（英文版，Version Soft 4.1.2T - 1.5.7，16-MAY-00(397
 gambl186e	合集游戏（意大利版，版本 e 3.9.8 - 1.5.7，01-JUL-98）	Hejiyouxi (Yidaliban,Banben e 3.9.8 - 1.5.7,01-JUL-98)
 gambler	赌徒（11XF528902，美版）	Dutu (11XF528902,Meiban)
 gamblra5	赌徒（EHG0916-02，美版）	Dutu (EHG0916-02,Meiban)
+gamebox	游戏盒	Youxihe
 gameboy	任天堂 Game Boy	Rentiantang Game Boy
 gameclik	游戏点击（JL2400）	Youxidianji (JL2400)
+gamecom	Tiger Game.com 掌机	Tiger Game.com Zhangji
 gamecst2	游戏羽冠（版本 2.613）	Youxiyuguan (Banben 2.613)
 gamecstl	游戏羽冠	Youxiyuguan
 gamefgtr	游戏战士（盗版）	Youxizhanshi (Daoban)
@@ -8695,6 +8725,7 @@ gamekid	Game Kid 85 款电视游戏加 1 款液晶游戏 / Kid Land 85 合 1（�
 gamekin3	游戏之王 3	Youxizhiwang 3
 gameking	游戏王 GM-218	Youxiwang GM-218
 gamemach	游戏机	Youxiji
+gamepock	Epoch 口袋游戏电脑	Epoch Koudaiyouxidiannao
 gamesnsm	游戏（NSM）	Youxi (NSM)
 gametngk	天国（版本 1.0）	Tianguo (Banben 1.0)
 gametree	博弈树 [TTL]	Boyishu [TTL]
@@ -8937,7 +8968,7 @@ gbox2019	游戏盒 400 合 1（2019 PCB）	Youxihe 400 He 1 (2019 PCB)
 gbox2020	游戏盒 400 合 1（2020 PCB）	Youxihe 400 He 1 (2020 PCB)
 gbox2022	游戏盒 400 合 1（2022 PCB）	Youxihe 400 He 1 (2022 PCB)
 gbpocket	任天堂 Game Boy Pocket	Rentiantang Game Boy Pocket
-gbs5505x	Genius BrainStation 5505X（德版）	Genius BrainStation 5505X (Deban)
+gbs5505x	天才智慧站 5505X（德版）	Tiancaizhihuizhan 5505X (Deban)
 gbsf	港宝四方	Gangbaosifang
 gbusters	疯狂警察（第 1 套）	Fengkuangjingcha (Di 1 Tao)
 gbustersa	疯狂警察（第 2 套）	Fengkuangjingcha (Di 2 Tao)
@@ -9118,6 +9149,7 @@ ginv1000	银河侵略者 1000	Yinheqinlvezhe 1000
 ginv2000	入侵者 2000	Ruqinzhe 2000
 gionbana	祇园花（日版 890120）	Qiyuanhua (Riban 890120)
 girotutt	赌桌球	Duzhuoqiu
+gizmondo	Gizmondo 掌机	Gizmondo Zhangji
 gj4000	Genius Junior 4000（德版）	Genius Junior 4000 (Deban)
 gj5000	Genius Junior 5000（德版）	Genius Junior 5000 (Deban)
 gjackpot	大奖 金拉米与二十一点	Dajiang Jinlamiyuershiyidian
@@ -9956,6 +9988,7 @@ gwnn	无名游戏（0452501，美版）	Wumingyouxi (0452501,Meiban)
 gwsmb35	Game & Watch 超级马里奥兄弟 35 周年	Game & Watch Chaojimaliaoxiongdi 35 Zhounian
 gwzeldan	Game & Watch 塞尔达传说 周年版	Game & Watch Saierdachuanshuo Zhounianban
 gx700	Boss GX-700 吉他效果处理器	Boss GX-700 Jitaxiaoguochuliqi
+gyakyu	银河棒球	Yinhebangqiu
 gynotai	平衡感（日版）	Pinghenggan (Riban)
 gypmagic	吉普赛魔法 连连乐（Konami Endeavour，俄版）	Jipusaimofa Lianlianle (Konami Endeavour,Eban)
 gypsyjug	吉普赛魔术师	Jipusaimoshushi
@@ -10381,7 +10414,7 @@ hiimpactp	狂野橄榄球（原型版，修订版 0 原型版 8.6 12/09/90）	Ku
 hikara	Hi-kara 家用卡拉 OK（日版）	Hi-kara Jiayongkala OK (Riban)
 hikaru	光BIOS	GuangBIOS
 hikcheck	光检测ROM主板	GuangjianceROMZhuban
-hilice	Hi Lice（V102FA）	Hi Lice (V102FA)
+hilice	嗨虱子（V102FA）	Haishizi (V102FA)
 hilokimb	和局扑克 HI-LO（Z80 版本，未加密版）	Hejupuke HI-LO (Z80 Banben,Weijiamiban)
 himesiki	姬四季舞（日版）	Jisijiwu (Riban)
 hipai	新超真实麻将	Xinchaozhenshimajiang
@@ -10586,6 +10619,7 @@ hpierrot	快乐小丑（V987271）	Kuailexiaochou (V987271)
 hpierrota	快乐小丑（V968210）	Kuailexiaochou (V968210)
 hplanet	快乐星球（日版，版本 1.00）	Kuailexingqiu (Riban,Banben 1.00)
 hpolym84	究极奥运会 '84	Jiujiaoyunhui '84
+hppyvideo	快乐视频	Kuaileshipin
 hprot1	Henry Prot I（v19）（修订版 1）	Henry Prot I (v19) (Xiudingban 1)
 hprot2r6	Henry Prot CARD II（修订版 6）	Henry Prot CARD II (Xiudingban 6)
 hprotr8a	Henry Prot CARD I（修订版 08A）	Henry Prot CARD I (Xiudingban 08A)
@@ -10676,6 +10710,7 @@ hwchamp	重量拳击（第 1 套）	Zhongliangquanji (Di 1 Tao)
 hwchampa	重量拳击（第 2 套）	Zhongliangquanji (Di 2 Tao)
 hwchampj	重量拳击（日版）（FD1094 317-0046）	Zhongliangquanji (Riban) (FD1094 317-0046)
 hwchampjd	重量拳击（日版）（FD1094 317-0046 的盗版）	Zhongliangquanji (Riban) (FD1094 317-0046 Dedaoban)
+hwchiptn	硬件芯片音乐项目	Yingjianxinpianyinyuexiangmu
 hwparty	万圣节派对（US.23.A）	Wanshengjiepaidui (US.23.A)
 hwrace	高速公路赛车	Gaosugonglusaiche
 hx10	HX-10AA（MSX1，欧版）	HX-10AA (MSX1,Ouban)
@@ -10734,6 +10769,7 @@ hyprolym	究极奥运会	Jiujiaoyunhui
 hyprolyma	究极奥运会（修正版）	Jiujiaoyunhui (Xiuzhengban)
 hyprolymb	究极奥运会（盗版，第 1 套）	Jiujiaoyunhui (Daoban,Di 1 Tao)
 hyprolymba	究极奥运会（盗版，第 2 套）	Jiujiaoyunhui (Daoban,Di 2 Tao)
+hyprscan	美泰 HyperScan	Meitai HyperScan
 hypsptsp	究极运动会 特别版（日版）	Jiujiyundonghui Tebieban (Riban)
 i500_10r	印第安纳波利斯500弹珠檯（1.0R）	Yindiannabolisi500Danzhutai (1.0R)
 i500_11b	印第安纳波利斯500弹珠檯（1.1 比利时版）	Yindiannabolisi500Danzhutai (1.1 Bilishiban)
@@ -12755,6 +12791,7 @@ jingling	精灵家族 2000	Jinglingjiazu 2000
 jingystm	仁义风暴（日版）（GDL-0037）	Renyifengbao (Riban) (GDL-0037)
 jinhuang	金皇冠	Jinhuangguan
 jinhuang2	金皇冠 II（V310CN）	Jinhuangguan II (V310CN)
+jinhuang6	金皇冠 6 代	Jinhuangguan 6 Dai
 jinhulu2	金葫芦 II（v412GS）	Jinhulu II (v412GS)
 jinhulu2100gi	金葫芦 II（v100GI）	Jinhulu II (v100GI)
 jinhulu2101is	金葫芦 II（v101IS）	Jinhulu II (v101IS)
@@ -12952,6 +12989,7 @@ jtces23	CompJU+TEr（ES 2.3）	CompJU+TEr (ES 2.3)
 jtces40	CompJU+TEr（ES 4.0）	CompJU+TEr (ES 4.0)
 jtces88	CompJU+TEr（EMR-ES 1988）	CompJU+TEr (EMR-ES 1988)
 jubileep	双抽扑克（Jubilee）	Shuangchoupuke (Jubilee)
+juicebox	美泰 果汁盒	Meitai Guozhihe
 juju	JUJU 传说（日版）	JUJU Chuanshuo (Riban)
 jujub	JUJU 传说（Playmark 盗版）	JUJU Chuanshuo (Playmark Daoban)
 jujuba	JUJU 传说（日版，盗版）	JUJU Chuanshuo (Riban,Daoban)
@@ -13074,8 +13112,8 @@ kangarooa	袋鼠（雅达利）	Daishu (Yadali)
 kangaroob	袋鼠（盗版）	Daishu (Daoban)
 kangarool	袋鼠（Löwen-Automaten）	Daishu (Löwen-Automaten)
 kaos	金币与鳄鱼	Jinbiyueyu
-karams	KaraokeMicro Star（法版）	KaraokeMicro Star (Faban)
-karamsg	Karaoke Microphone Pro / KaraokeMicro Star（希腊版）	Karaoke Microphone Pro / KaraokeMicro Star (Xilaban)
+karams	卡拉 OK 麦克风明星（法版）	Kala OK Maikefengmingxing (Faban)
+karamsg	卡拉 OK 麦克风 Pro / 卡拉 OK 麦克风明星（希腊版）	Kala OK Maikefeng Pro / Kala OK Maikefengmingxing (Xilaban)
 karatblz	斗神光辉（世界版，第 1 套）	Doushenguanghui (Shijieban,Di 1 Tao)
 karatblza	斗神光辉（世界版，第 2 套）	Doushenguanghui (Shijieban,Di 2 Tao)
 karatblzbl	斗神光辉（街头快打 音效 硬件盗版）	Doushenguanghui (Jietoukuaida Yinxiao Yingjiandaoban)
@@ -13087,8 +13125,8 @@ karatedo	空手道（日版）	Kongshoudao (Riban)
 karatevs	対战空手道 - 青春美少女编（日版）	Duizhankongshoudao - Qingchunmeishaonvbian (Riban)
 karatour	空手道大赛	Kongshoudaodasai
 karatourj	空手道大赛（日版）	Kongshoudaodasai (Riban)
-karatvst	KaraokeTV Star（美版，含 50 首歌）	KaraokeTV Star (Meiban,Han 50 Shouge)
-karatvsta	KaraokeTV Star（美版，含 50 首歌）（美版，含 25 首歌，'FREE 35 Hit Songs / $35 value' packaging）	KaraokeTV Star (Meiban,Han 50 Shouge) (Meiban,Han 25 Shouge,'FREE 35 Hit Songs / $35 value' packaging)
+karatvst	卡拉 OK 电视明星（美版，含 50 首歌）	Kala OK Dianshimingxing (Meiban,Han 50 Shouge)
+karatvsta	卡拉 OK 电视明星（美版，含 25 首歌，'FREE 35 Hit Songs / $35 value' packaging）	Kala OK Dianshimingxing (Meiban,Han 25 Shouge,'FREE 35 Hit Songs / $35 value' packaging)
 karianx	卡琳魔宝（修订版 1.0）	Kalinmobao (Xiudingban 1.0)
 karnov	卡诺夫（美版，修订版 6）	Kanuofu (Meiban,Xiudingban 6)
 karnova	卡诺夫（美版，修订版 5）	Kanuofu (Meiban,Xiudingban 5)
@@ -13218,6 +13256,7 @@ kgbird	K.G.鸟 连连乐（3XF5264H04，美版）	K.G.Niao Lianlianle (3XF5264H0
 kgbirda5	K.G.鸟 连连乐（0200024V，NSW/ACT）	K.G.Niao Lianlianle (0200024V,NSW/ACT)
 kgbirdnz	K.G.鸟 连连乐（4VXFC5341，新西兰版，5c）	K.G.Niao Lianlianle (4VXFC5341,Xinxilanban,5c)
 kgbirdnza	K.G.鸟 连连乐（4VXFC5341，新西兰版，10c）	K.G.Niao Lianlianle (4VXFC5341,Xinxilanban,10c)
+kghmytda	Keroro 军曹 乱七八糟棒球大会!!	Keroro Juncao Luanqibazaobangqiudahui!!
 kgradius	宇宙巡航机（掌机）	Yuzhouxunhangji (Zhangji)
 kharkovsky	哈尔科夫斯基电脑系统	Haerkefusijidiannaoxitong
 kick	小丑踢气球（立式机台）	Xiaochoutiqiqiu (Lishijitai)
@@ -13241,6 +13280,7 @@ kidnap	绑架	Bangjia
 kidniki	快杰洋枪（世界版）	Kuaijieyangqiang (Shijieban)
 kidnikib	快杰洋枪（盗版）	Kuaijieyangqiang (Daoban)
 kidnikiu	快杰洋枪（美版）	Kuaijieyangqiang (Meiban)
+kidsupstar	儿童超级明星灯光秀	Ertongchaojimingxingdengguangxiu
 kikaioh	超钢战记（日版 980914）	Chaogangzhanji (Riban 980914)
 kikcubic	迷宫岛（日版）	Migongdao (Riban)
 kikcubicb	迷宫岛	Migongdao
@@ -13298,6 +13338,7 @@ kishona	基森切斯特挑战者（v2.2）	Jisenqiesitetiaozhanzhe (v2.2)
 kiss	接吻乐团 弹珠台	Jiewenyuetuan Danzhutai
 kissp	接吻乐团 弹珠台（原型版）	Jiewenyuetuan Danzhutai (Yuanxingban)
 kissp2	接吻乐团 弹珠台（原型版 版本 2）	Jiewenyuetuan Danzhutai (Yuanxingban Banben 2)
+kisssite	接吻地点	Jiewendidian
 kittenk	猫咪仓库番	Maomicangkufan
 kiugames	谁玩游戏 游戏机	Shuiwanyouxi Youxiji
 kiwame	究极职业麻将	Jiujizhiyemajiang
@@ -13661,7 +13702,9 @@ landmakrj	方城战略物语（版本 2.01J 1998/06/01）	Fangchengzhanlvewuyu (
 landmakrp	方城战略物语（版本 2.02O 1998/06/02，原型版）	Fangchengzhanlvewuyu (Banben 2.02O 1998/06/02,Yuanxingban)
 lanmao	蓝猫	Lanmao
 lans2004	雇佣兵 2004（突击骑兵 - 第二分队 的盗版）	Guyongbing 2004 (Tujiqibing - Dierfendui Dedaoban)
-lantransp	Language Translator（专利版）	Language Translator (Zhuanliban)
+lanteach	语言老师	Yuyanlaoshi
+lantrans	语言翻译机	Yuyanfanyiji
+lantransp	语言翻译机（专利版）	Yuyanfanyiji (Zhuanliban)
 lapbylap	一圈又一圈	Yiquanyouyiquan
 laperla	快乐啦啦队（版本 2.0）	Kuailelaladui (Banben 2.0)
 laperlag	快乐黄金啦啦队（版本 2.0）	Kuailehuangjinlaladui (Banben 2.0)
@@ -13734,6 +13777,7 @@ lazertag	休閒枪战电子游戏模块	Xiuxianqiangzhandianziyouximokuai
 lazrlord	激光领主	Jiguanglingzhu
 lbeach	悠长海岸	Youzhanghaian
 lbgrande	意大利足球赛 1997（世界版，LG2/版本 A）	Yidalizuqiusai 1997 (Shijieban,LG2/Banben A)
+lbingo	幸运宾果	Xingyunbinguo
 lbowling	爆笑保龄球（NGM-019 ~ NGH-019）	Baoxiaobaolingqiu (NGM-019 ~ NGH-019)
 lbvbiosu	显卡 BIOS 更新	Xianka BIOS Gengxin
 lc80	Lerncomputer LC 80（第 1 套）	Lerncomputer LC 80 (Di 1 Tao)
@@ -13765,10 +13809,15 @@ leadera	首脑（版本 Z 2F，希腊版）	Shounao (Banben Z 2F,Xilaban)
 leadsng2	Leadsinger II（LS-K2）	Leadsinger II (LS-K2)
 leaguemn	忍者棒球（日版，第 1 套）	Renzhebangqiu (Riban,Di 1 Tao)
 leaguemna	忍者棒球（日版，第 2 套）	Renzhebangqiu (Riban,Di 2 Tao)
+leapexpr	蛙跳学习机 探索者	Watiaoxuexiji Tansuozhe
 leapland	跳跳国历险（英国版）	Tiaotiaoguolixian (Yingguoban)
+leappad	跳跳学习板	Tiaotiaoxuexiban
+leappadmic	跳跳学习板 加强版 麦克风	Tiaotiaoxuexiban Jiaqiangban Maikefeng
 leappawp	汪汪队立大功 出动救援!（英国版）	Wangwangduilidagong Chudongjiuyuan! (Yingguoban)
 leapster	蛙跳学习机 Leapster	Watiaoxuexiji Leapster
 leapster2	蛙跳学习机 Leapster 2	Watiaoxuexiji Leapster 2
+leapsterlmx	蛙跳学习机 L-MAX	Watiaoxuexiji L-MAX
+leapstertv	蛙跳学习机 电视版	Watiaoxuexiji Dianshiban
 learnwin	学习窗教学机（修订版 3）	Xuexichuangjiaoxueji (Xiudingban 3)
 learnwin1	学习窗教学机（修订版 1）	Xuexichuangjiaoxueji (Xiudingban 1)
 learnwin2	学习窗教学机（修订版 2）	Xuexichuangjiaoxueji (Xiudingban 2)
@@ -13826,8 +13875,8 @@ lethalth	致命因子（世界版）	Zhimingyinzi (Shijieban)
 letsdnce	一起跳舞	Yiqitiaowu
 letsgof	一起钓鱼（5XF5196I02，美版）	Yiqidiaoyu (5XF5196I02,Meiban)
 letsgoju	我们去丛林吧（出口版）	Womenquconglinba (Chukouban)
-letterlf	Letterlogic（法版）	Letterlogic (Faban)
-letterlg	Letterlogic（德版）	Letterlogic (Deban)
+letterlf	字母逻辑（法版）	Zimuluoji (Faban)
+letterlg	字母逻辑（德版）	Zimuluoji (Deban)
 levers	杠杆翘板	Gangganqiaoban
 lexi30	街机中心 30 合 1（JL1800_01）	Jiejizhongxin 30 He 1 (JL1800_01)
 lexiart	Lexibook 我的第一个绘画工作室	Lexibook Wodediyigehuihuagongzuoshi
@@ -14028,13 +14077,13 @@ lostwrlp	失落的世界 弹珠台	Shiluodeshijie Danzhutai
 lostwsga	失落的世界 - 侏罗纪公园（修订版 A）	Shiluodeshijie - Zhuluojigongyuan (Xiudingban A)
 lostwsgp	失落的世界 - 侏罗纪公园（试营业版）	Shiluodeshijie - Zhuluojigongyuan (Shiyingyeban)
 lotlot	空间转移	Kongjianzhuanyi
-lotoplay	Loto-Play（MC68705，第 1 套）	Loto-Play (MC68705,Di 1 Tao)
-lotoplaya	Loto-Play（MC68705，第 1 套）（MC68705，第 2 套）	Loto-Play (MC68705,Di 1 Tao) (MC68705,Di 2 Tao)
-lotoplayb	Loto-Play（MC68705，第 1 套）（MC68705，第 3 套）	Loto-Play (MC68705,Di 1 Tao) (MC68705,Di 3 Tao)
-lotoplayp	Loto-Play（MC68705，第 1 套）（PIC16C54）	Loto-Play (MC68705,Di 1 Tao) (PIC16C54)
-lotoplayz	Loto-Play（MC68705，第 1 套）（Z80，第 1 套）	Loto-Play (MC68705,Di 1 Tao) (Z80,Di 1 Tao)
-lotoplayza	Loto-Play（MC68705，第 1 套）（Z80，第 2 套）	Loto-Play (MC68705,Di 1 Tao) (Z80,Di 2 Tao)
-lotoplayzb	Loto-Play（MC68705，第 1 套）（Z80，第 3 套）	Loto-Play (MC68705,Di 1 Tao) (Z80,Di 3 Tao)
+lotoplay	乐透游戏（MC68705，第 1 套）	Letouyouxi (MC68705,Di 1 Tao)
+lotoplaya	乐透游戏（MC68705，第 2 套）	Letouyouxi (MC68705,Di 2 Tao)
+lotoplayb	乐透游戏（MC68705，第 3 套）	Letouyouxi (MC68705,Di 3 Tao)
+lotoplayp	乐透游戏（PIC16C54）	Letouyouxi (PIC16C54)
+lotoplayz	乐透游戏（Z80，第 1 套）	Letouyouxi (Z80,Di 1 Tao)
+lotoplayza	乐透游戏（Z80，第 2 套）	Letouyouxi (Z80,Di 2 Tao)
+lotoplayzb	乐透游戏（Z80，第 3 套）	Letouyouxi (Z80,Di 3 Tao)
 lotr	魔戒 弹珠台（CPU 10.00，显示程序 A10.00）	Mojie Danzhutai (CPU 10.00,Xianshichengxu A10.00)
 lotr3	魔戒 弹珠台（CPU 3.00，显示程序 A3.00）	Mojie Danzhutai (CPU 3.00,Xianshichengxu A3.00)
 lotr401	魔戒 弹珠台（CPU 4.01，显示程序 A4.03）	Mojie Danzhutai (CPU 4.01,Xianshichengxu A4.03)
@@ -14115,6 +14164,7 @@ ltcasin2b	可爱赌场 II 18.1版（v17.0）	Keaiduchang II 18.1Ban (v17.0)
 ltcasino	可爱赌场（第 1 套）	Keaiduchang (Di 1 Tao)
 ltcasinoa	可爱赌场（第 2 套）	Keaiduchang (Di 2 Tao)
 lthyp	龙腾虎跃 对战加强版（S104CN）	Longtenghuyue Duizhanjiaqiangban (S104CN)
+ltleappad	小手触摸 跳跳学习板	Xiaoshouchumo Tiaotiaoxuexiban
 ltmpbp	LTM Portable（B+）	LTM Portable (B+)
 ltmpm	LTM Portable（主机）	LTM Portable (Zhuji)
 ltswords	剑豪（世界版）	Jianhao (Shijieban)
@@ -14179,6 +14229,7 @@ luckyclrs	幸运颜色（v1.1i）（意大利版）	Xingyunyanse (v1.1i) (Yidali
 luckycoin	幸运硬币（Jun 24 2002）	Xingyunyingbi (Jun 24 2002)
 luckycrs	幸运十字（V106SA）	Xingyunshizi (V106SA)
 luckygrl	幸运女孩（Wing）	Xingyunnvhai (Wing)
+luckyjkr	幸运小丑	Xingyunxiaochou
 luckylad	幸运女士（Wing，加密版）	Xingyunnvshi (Wing,Jiamiban)
 luckypkr	幸运扑克（盗版/大扑克 的修改版）	Xingyunpuke (Daoban/Dapuke Dexiugaiban)
 luckyplr	幸运玩家 连连乐	Xingyunwanjia Lianlianle
@@ -14186,6 +14237,7 @@ luckyrlt	幸运轮盘 - 加强版（6 人游戏，西班牙版）	Xingyunlunpan 
 luckys99	幸运转动 1999（版本 A.1）	Xingyunzhuandong 1999 (Banben A.1)
 luckyseven	幸运7	Xingyun7
 luckystr	幸运星	Xingyunxing
+luckyvl	幸运 V 线	Xingyun V Xian
 luckywld	警匪双枪	Jingfeishuangqiang
 luckywldj	警匪双枪（日版）	Jingfeishuangqiang (Riban)
 luctoday	幸运日	Xingyunri
@@ -14210,6 +14262,7 @@ luptype	鲁邦三世 - 打字机（修订版 A）（GDS-0021A）	Lubangsanshi - 
 lvcards	美女 5PK	Meinv 5PK
 lvcardsa	美女 5PK（加密版）	Meinv 5PK (Jiamiban)
 lvgirl94	拉斯维加斯美女方块（Girl '94）	Lasiweijiasimeinvfangkuai (Girl '94)
+lvision	休闲视界	Xiuxianshijie
 lvpoker	可爱扑克 [博彩]	Keaipuke [Bocai]
 lw3_200	致命武器 3 弹珠台（美版 2.00，显示程序 A2.04）	Zhimingwuqi 3 Danzhutai (Meiban 2.00,Xianshichengxu A2.04)
 lw3_203	致命武器 3 弹珠台（美版 2.03，显示程序 A2.04）	Zhimingwuqi 3 Danzhutai (Meiban 2.03,Xianshichengxu A2.04)
@@ -14562,8 +14615,8 @@ m1dkong91p	大金刚（Maygay）（v9.1）（较旧版）（协议版）（M1A/B
 m1dkonga	大金刚（Maygay）（v9.2）（替换版）（M1A/B）	Dajingang (Maygay) (v9.2) (Tihuanban) (M1A/B)
 m1dkonga2	大金刚 (Maygay) v?.?（M1A/B）	Dajingang (Maygay) v?.? (M1A/B)
 m1dkongp	大金刚（Maygay）（v9.2）（协议版）（M1A/B）	Dajingang (Maygay) (v9.2) (Xieyiban) (M1A/B)
-m1dm4ev	金刚钻 俱乐部版（Maygay）（v5.1）（M1A/B）	Jingangzuan Julebuban (Maygay) (v5.1) (M1A/B)
-m1dm4ev11	金刚钻 俱乐部版（Maygay）（v1.1）（M1A/B）	Jingangzuan Julebuban (Maygay) (v1.1) (M1A/B)
+m1dm4ev	永远的钻石 俱乐部版（Maygay）（v5.1）（M1A/B）	Yongyuandezuanshi Julebuban (Maygay) (v5.1) (M1A/B)
+m1dm4ev11	永远的钻石 俱乐部版（Maygay）（v1.1）（M1A/B）	Yongyuandezuanshi Julebuban (Maygay) (v1.1) (M1A/B)
 m1dm4evp	Diamonds Are Forever Club (Maygay) v5.1 (Protocol) n（M1A/B）	Diamonds Are Forever Club (Maygay) v5.1 (Protocol) n (M1A/B)
 m1dmnhrt	钻石之心（Maygay）（M1A/B）	Zuanshizhixin (Maygay) (M1A/B)
 m1dxmono	豪华大富翁（Maygay）（v5.1）（M1A/B）	Haohuadafuweng (Maygay) (v5.1) (M1A/B)
@@ -21282,8 +21335,8 @@ m5dick	迪克·芜菁（Bwb）（MPU5）（第 1 套）	Dike Wujing (Bwb) (MPU5)
 m5dick10	迪克·芜菁（Bwb）（MPU5）（第 2 套）	Dike Wujing (Bwb) (MPU5) (Di 2 Tao)
 m5dmnf	金刚钻（Empire）（MPU5）（第 1 套）	Jingangzuan (Empire) (MPU5) (Di 1 Tao)
 m5dmnf10	金刚钻（Empire）（MPU5）（第 2 套）	Jingangzuan (Empire) (MPU5) (Di 2 Tao)
-m5dmnfcl	金刚钻 俱乐部版（Empire）（MPU5）（第 1 套）	Jingangzuan Julebuban (Empire) (MPU5) (Di 1 Tao)
-m5dmnfcl04	金刚钻 俱乐部版（Empire）（MPU5）（第 2 套）	Jingangzuan Julebuban (Empire) (MPU5) (Di 2 Tao)
+m5dmnfcl	永远的钻石 俱乐部版（Empire）（MPU5）（第 1 套）	Yongyuandezuanshi Julebuban (Empire) (MPU5) (Di 1 Tao)
+m5dmnfcl04	永远的钻石 俱乐部版（Empire）（MPU5）（第 2 套）	Yongyuandezuanshi Julebuban (Empire) (MPU5) (Di 2 Tao)
 m5dmnstr	恶魔连胜（Barcrest - Red Gaming）（MPU5，第 1 套）	Emoliansheng (Barcrest - Red Gaming) (MPU5,Di 1 Tao)
 m5dmnstra	恶魔连胜（Barcrest - Red Gaming）（MPU5，第 2 套）	Emoliansheng (Barcrest - Red Gaming) (MPU5,Di 2 Tao)
 m5donna	唐娜烤肉（Bwb）（MPU5，第 1 套）	Tangnakaorou (Bwb) (MPU5,Di 1 Tao)
@@ -22050,6 +22103,7 @@ maniacsqb	疯狂方块（有保护版，版本 1.0，校验和 CF2D）	Fengkuang
 maniacsqc	疯狂方块（无保护版，版本 1.0，校验和 BEAE）	Fengkuangfangkuai (Wubaohuban,Banben 1.0,Jiaoyanhe BEAE)
 maniacsqs	疯狂方块（无保护版，版本 1.0，校验和 66B1，960419/1 PCB）	Fengkuangfangkuai (Wubaohuban,Banben 1.0,Jiaoyanhe 66B1,960419/1 PCB)
 manicpnc	捉鬼特攻队！（美版，出口版）	Zhuoguitegongdui! (Meiban,Chukouban)
+manohman	天哪天哪	Tiannatianna
 manpuku	万福水族馆	Wanfushuizuguan
 manpukuh	满腹饭店（日版，主机版 2.00，video 版本 2.00）	Manfufandian (Riban,Zhujiban 2.00,video Banben 2.00)
 manxtt	麦斯超级机车赛 - DX/双人机台（修订版 D）	Maisichaojijichesai - DX/Shuangrenjitai (Xiudingban D)
@@ -22068,7 +22122,7 @@ marble5	疯狂弹珠（set 5 - LSI Cartridge）	Fengkuangdanzhu (set 5 - LSI Car
 marblmd2	疯狂弹珠 II（原型版）	Fengkuangdanzhu II (Yuanxingban)
 marc101	千禧街机101（M489）（Game Station 2 101-in-1）	Qianxijieji101 (M489) (Game Station 2 101-in-1)
 marc250	千禧街机250（M527）	Qianxijieji250 (M527)
-marimba	Marimba Tengoku（日版）	Marimba Tengoku (Riban)
+marimba	马林巴天国（日版）	Malinbatianguo (Riban)
 marineb	海洋男孩	Haiyangnanhai
 marinedt	海洋之约	Haiyangzhiyue
 mariner	海底潜航 - 水手	Haidiqianhang - Shuishou
@@ -22172,7 +22226,7 @@ mateta	My Arcade 俄罗斯方块（DGUNL-7025，Micro Player Pro）	My Arcade El
 matetsl	My Arcade 俄罗斯方块（Slurpee）	My Arcade Eluosifangkuai (Slurpee)
 mathmagi	数学家	Shuxuejia
 mathmarv	数学奇迹	Shuxueqiji
-mathsmag	Les Maths Magiques（法版）	Les Maths Magiques (Faban)
+mathsmag	神奇数学（法版）	Shenqishuxue (Faban)
 matmania	疯狂摔跤	Fengkuangshuaijiao
 matrim	新豪血寺一族 - 斗婚（NGM-2660 ~ NGH-2660）	Xinhaoxuesiyizu - Douhun (NGM-2660 ~ NGH-2660)
 matrimbl	新豪血寺一族 - 斗婚（盗版）	Xinhaoxuesiyizu - Douhun (Daoban)
@@ -22365,7 +22419,7 @@ megadriv	世嘉五代（欧版，PAL）	Shijiawudai (Ouban,PAL)
 megaduck	Mega Duck / Cougar Boy 掌机	Mega Duck / Cougar Boy Zhangji
 megaforc	星际武力 Mega Force（世界版）	Xingjiwuli Mega Force (Shijieban)
 megaforcu	星际武力 Mega Force（美版）	Xingjiwuli Mega Force (Meiban)
-megajet	Mega Jet（Japan Mega Drive handheld）	Mega Jet (Japan Mega Drive handheld)
+megajet	世嘉 Mega Jet（Japan Mega Drive handheld）	Shijia Mega Jet (Japan Mega Drive handheld)
 megakat	超级溜冰场 2	Chaojiliubingchang 2
 megaline	巨型连线（Wing W-7 System）	Juxinglianxian (Wing W-7 System)
 megaman	洛克人 - 力量对决（CPS1，美版 951006）	Luokeren - Liliangduijue (CPS1,Meiban 951006)
@@ -22717,7 +22771,7 @@ minisupf	迷你超级水果盘	Minichaojishuiguopan
 minivadr	迷你小蜜蜂	Minixiaomifeng
 minnadk	大家一起锻炼全脑（版本 1.50）	Dajiayiqiduanlianquannao (Banben 1.50)
 minspace	太空入侵（专利版）	Taikongruqin (Zhuanliban)
-miprimlec	Mis Primeras Lecciones（西班牙版）	Mis Primeras Lecciones (Xibanyaban)
+miprimlec	我的第一课（西班牙版）	Wodediyike (Xibanyaban)
 mir7hg	奇迹七 - 天堂之门（日版，v1.0.2）	Qijiqi - Tiantangzhimen (Riban,v1.0.2)
 mir7hgt	奇迹七 - 天堂之门 加速版（日版，v2.0.0）	Qijiqi - Tiantangzhimen Jiasuban (Riban,v2.0.0)
 mirage	妖兽麻将传（日版）	Yaoshoumajiangchuan (Riban)
@@ -22876,7 +22930,7 @@ mjvegas	麻将维加斯（日版，第 1 套）	Majiangweijiasi (Riban,Di 1 Tao)
 mjvegasa	麻将维加斯（日版，无保护版）	Majiangweijiasi (Riban,Wubaohuban)
 mjvegasb	麻将维加斯（日版，第 2 套）	Majiangweijiasi (Riban,Di 2 Tao)
 mjvegasc	麻将维加斯（日版，第 3 套）	Majiangweijiasi (Riban,Di 3 Tao)
-mjxy2	Majiang Xueyuan 2 - Mahjong School（V108TW）	Majiang Xueyuan 2 - Mahjong School (V108TW)
+mjxy2	麻将学园 2（V108TW）	Majiangxueyuan 2 (V108TW)
 mjxysl	麻将幸运神龙（中国版，D121）	Majiangxingyunshenlong (Zhongguoban,D121)
 mjyarou	麻将野郎 [博彩]（日版，第 1 套）	Majiangyelang [Bocai] (Riban,Di 1 Tao)
 mjyarou2	麻将野郎 [博彩]（日版，第 2 套）	Majiangyelang [Bocai] (Riban,Di 2 Tao)
@@ -22928,7 +22982,7 @@ mkprot9	真人快打（原型版，修订版 9.0 07/28/92）	Zhenrenkuaida (Yuan
 mkr4	真人快打（修订版 4.0 T-Unit 02/11/93）	Zhenrenkuaida (Xiudingban 4.0 T-Unit 02/11/93)
 mkrep	真人快打（Reptile Man 修改版）	Zhenrenkuaida (Reptile Man Xiugaiban)
 mks30	MKS-30 Planet-S MIDI 声音模块	MKS-30 Planet-S MIDI Shengyinmokuai
-mks4001	Star Singer Karaoke（MKS4001）	Star Singer Karaoke (MKS4001)
+mks4001	明星歌手卡拉 OK（MKS4001）	Mingxinggeshoukala OK (MKS4001)
 mks50	MKS-50 合成器模块	MKS-50 Hechengqimokuai
 mks7	MKS-7超级四重奏	MKS-7Chaojisichongzou
 mks70	MKS-70 超级 JX 多声合成器	MKS-70 Chaoji JX Duoshenghechengqi
@@ -23083,6 +23137,7 @@ monkeyl_en20b	猴子乐园（版本 EN.20.B）	Houzileyuan (Banben EN.20.B)
 monkeysee	看见猴子学习机（1982 版本）	Kanjianhouzixuexiji (1982 Banben)
 monkichi	蒙奇奇的软绵绵拼图（日版，原型版？）	Mengqiqideruanmianmianpintu (Riban,Yuanxingban?)
 monkmonk	蒙哥马利猴	Menggemalihou
+monkyjmp	猴子跳	Houzitiao
 monmouse	钱鼠 连连乐（0400469V，NSW/ACT）	Qianshu Lianlianle (0400469V,NSW/ACT)
 monmousea	钱鼠 连连乐（0300469V，NSW/ACT）	Qianshu Lianlianle (0300469V,NSW/ACT)
 monomedal	大富翁 代币版 第 2 版（MDA-C0056A）	Dafuweng Daibiban Di 2 Ban (MDA-C0056A)
@@ -23544,7 +23599,7 @@ multiplt	二合一 多用飞行员（法版）	Erheyi Duoyongfeixingyuan (Faban)
 multiwin	天生赢家（版本 0167，加密版）	Tianshengyingjia (Banben 0167,Jiamiban)
 multiwina	天生赢家（版本 0091，加密版）	Tianshengyingjia (Banben 0091,Jiamiban)
 multiwinb	天生赢家（EPM7032，加密版）	Tianshengyingjia (EPM7032,Jiamiban)
-multmega	Multi-Mega（欧版，PAL）	Multi-Mega (Ouban,PAL)
+multmega	世嘉 Multi-Mega（欧版，PAL）	Shijia Multi-Mega (Ouban,PAL)
 multmult	多重多重	Duozhongduozhong
 multprim	多重第一	Duozhongdiyi
 multspin	多重转动（v1.0）	Duozhongzhuandong (v1.0)
@@ -24262,7 +24317,7 @@ odinp	奥丁（原型版）	Aoding (Yuanxingban)
 odisea	巴黎达喀尔奥德赛	Balidakaeraodesai
 odyssey	奥德赛	Aodesai
 odyssey2	奥德赛 2（美版）	Aodesai 2 (Meiban)
-odyssey3	Odyssey 3 Command Center（美版，原型版）	Odyssey 3 Command Center (Meiban,Yuanxingban)
+odyssey3	奥德赛 3 指挥中心（美版，原型版）	Aodesai 3 Zhihuizhongxin (Meiban,Yuanxingban)
 oedfight	幕府快打2 / 大江户格斗 - 血忍（日版，Bloodshed 版本）	Mufukuaida2 / Dajianghugedou - Xueren (Riban,Bloodshed Banben)
 oedfighta	幕府快打2 / 大江户格斗 - 血忍（日版，Bloodless 版本）	Mufukuaida2 / Dajianghugedou - Xueren (Riban,Bloodless Banben)
 offensiv	进攻（西班牙版紧急起飞 混乱 的盗版）	Jingong (Xibanyabanjinjiqifei Hunluan Dedaoban)
@@ -24323,7 +24378,7 @@ olysoc92b	奥运会足球 '92（第 3 套）	Aoyunhuizuqiu '92 (Di 3 Tao)
 omar1	奥马尔 I 双陆棋	Aomaer I Shuangluqi
 omar2	奥马尔 II 双陆棋	Aomaer II Shuangluqi
 omatsuri	志村健的笨蛋殿下 大江户祭	Zhicunjiandebendandianxia Dajianghuji
-omdisv22	Oldsmobile Driver Information System（版本 2.2 CH）	Oldsmobile Driver Information System (Banben 2.2 CH)
+omdisv22	奥兹莫比尔 驾驶员信息系统（版本 2.2 CH）	Aozimobier Jiashiyuanxinxixitong (Banben 2.2 CH)
 omega	欧米茄打砖块	Oumijiadazhuankuai
 omegaa	欧米茄打砖块（较早版）	Oumijiadazhuankuai (Jiaozaoban)
 omegab	欧米茄打砖块（盗版？）	Oumijiadazhuankuai (Daoban?)
@@ -24342,6 +24397,7 @@ one4all	我为人人 连连乐（0101503V，新西兰版）	Woweirenren Lianlian
 oneshot	百发百中 - 趣味射击	Baifabaizhong - Quweisheji
 onetwo	消除牌 - 1+2	Xiaochupai - 1+2
 onetwoe	消除牌 - 1+2（较早版）	Xiaochupai - 1+2 (Jiaozaoban)
+onlinertp	在线触摸派对	Zaixianchumopaidui
 onna34ro	女三四郎（修订版 1）	Nvsansilang (Xiudingban 1)
 onna34roa	女三四郎（盗版）	Nvsansilang (Daoban)
 onyx	Onyx（巴西版/原型版）	Onyx (Baxiban/Yuanxingban)
@@ -24428,7 +24484,7 @@ ormatu	奥马图2001	Aomatu2001
 orunners	环游世界大赛车街机版（世界版）	Huanyoushijiedasaichejiejiban (Shijieban)
 orunnersj	环游世界大赛车街机版（日版）	Huanyoushijiedasaichejiejiban (Riban)
 orunnersu	环游世界大赛车街机版（美版）	Huanyoushijiedasaichejiejiban (Meiban)
-os214	Rabbit Printer（型号 OS-214）	Rabbit Printer (Xinghao OS-214)
+os214	兔子打印机（型号 OS-214）	Tuzidayinji (Xinghao OS-214)
 osborne1nv	Osborne-1（Nuevo Video）	Osborne-1 (Nuevo Video)
 oscar	钢铁金刚（世界版修订版 0）	Gangtiejingang (Shijiebanxiudingban 0)
 oscara5	奥斯卡 连连乐（0200348V，NSW/ACT）	Aosika Lianlianle (0200348V,NSW/ACT)
@@ -24593,6 +24649,7 @@ paddlema	球拍也疯狂	Qiupaiyefengkuang
 painter	挖画（顽皮鬼 的修改版）	Wahua (Wanpigui Dexiugaiban)
 paintlad	油漆天蚕变（版本 1.3，校验和 E7BEEEFA，北美版）	Youqitiancanbian (Banben 1.3,Jiaoyanhe E7BEEEFA,Beimeiban)
 paintrlr	顽皮鬼涂鸦（顽皮鬼 的盗版）	Wanpiguituya (Wanpigui Dedaoban)
+paipail3	拍拍乐 3	Paipaile 3
 pairlove	爱的纸牌对对碰	Aidezhipaiduiduipeng
 pairmtch	配对	Peidui
 pairs	美女扑克（V1.2，09/30/94）	Meinvpuke (V1.2,09/30/94)
@@ -24843,13 +24900,14 @@ pccm912	M912（UMC UM8498F & UM8496 芯片组）	M912 (UMC UM8498F & UM8496 Xinp
 pcd204	PCD204（PCD200 series）	PCD204 (PCD200 series)
 pcd3nsl	PCD-3Nsl 笔记本电脑	PCD-3Nsl Bijibendiannao
 pcd3nsx	PCD-3Nsx 笔记本电脑	PCD-3Nsx Bijibendiannao
+pce	NEC PC Engine	NEC PC Engine
 pcega	PC（EGA）	PC (EGA)
 pcfavor	玩家精选 - 收藏版（20177311，NSW/ACT）	Wanjiajingxuan - Shoucangban (20177311,NSW/ACT)
 pcfxga	PC-FX/GA（PC ISA Card）	PC-FX/GA (PC ISA Card)
 pcgold	玩家精选 - 黄金版（30291411，新西兰版）	Wanjiajingxuan - Huangjinban (30291411,Xinxilanban)
 pcheckers	口袋跳棋	Koudaitiaoqi
 pcherc	PC（海克力斯）	PC (Haikelisi)
-pchess	Pocketchess（CXG）	Pocketchess (CXG)
+pchess	口袋国际象棋（CXG）	Koudaiguojixiangqi (CXG)
 pciagp	Sandbox PCI/AGP PC（440BX）	Sandbox PCI/AGP PC (440BX)
 pcipc	Sandbox PCI PC（430HX）	Sandbox PCI PC (430HX)
 pcipcs7	Sandbox PCI PC（430HX）（430HX，Socket 7 CPU）	Sandbox PCI PC (430HX) (430HX,Socket 7 CPU)
@@ -24970,7 +25028,7 @@ peip0115	游戏者的利刃 加强版（IP0115）小丑扑克 - 法语版	Youxiz
 peip0116	游戏者的利刃 加强版（IP0116）标准换牌扑克 - 法语版	Youxizhedeliren Jiaqiangban (IP0116)Biaozhunhuanpaipuke - Fayuban
 peip0118	游戏者的利刃 加强版（IP0118）标准换牌扑克 - 法语版	Youxizhedeliren Jiaqiangban (IP0118)Biaozhunhuanpaipuke - Fayuban
 peip0120	游戏者的利刃 加强版（IP0120）标准换牌扑克 - 法语版	Youxizhedeliren Jiaqiangban (IP0120)Biaozhunhuanpaipuke - Fayuban
-peivc006	游戏者的利刃 加强版（IVC006）Clear EEPROM Chip	Youxizhedeliren Jiaqiangban (IVC006)Clear EEPROM Chip
+peivc006	游戏者的利刃 加强版（IVC006）清除 EEPROM 芯片	Youxizhedeliren Jiaqiangban (IVC006)Qingchu EEPROM Xinpian
 peke0004	游戏者的利刃 加强版（KE0004）基诺（第 1 套）	Youxizhedeliren Jiaqiangban (KE0004)Jinuo (Di 1 Tao)
 peke0004a	游戏者的利刃 加强版（KE0004）基诺（第 2 套）	Youxizhedeliren Jiaqiangban (KE0004)Jinuo (Di 2 Tao)
 peke0004b	游戏者的利刃 加强版（KE0004）基诺（第 3 套）	Youxizhedeliren Jiaqiangban (KE0004)Jinuo (Di 3 Tao)
@@ -25078,7 +25136,7 @@ pepk0873a	游戏者的利刃（PK0873-PC046）2 百搭扑克	Youxizhedeliren (PK
 pepk0885	游戏者的利刃（PK0885-PC056）2 百搭扑克（El Cortez）	Youxizhedeliren (PK0885-PC056)2 Baidapuke (El Cortez)
 pepk0930	游戏者的利刃（PK0930-PC093）2 百搭扑克	Youxizhedeliren (PK0930-PC093)2 Baidapuke
 pepk0930a	游戏者的利刃（PK0930-PC075）2 百搭扑克	Youxizhedeliren (PK0930-PC075)2 Baidapuke
-pepk1002	游戏者的利刃（PK1002-PC082）Jake's Jacks 奖金扑克	Youxizhedeliren (PK1002-PC082)Jake's Jacks Jiangjinpuke
+pepk1002	游戏者的利刃（PK1002-PC082）杰克的 J 奖金扑克	Youxizhedeliren (PK1002-PC082)Jiekede J Jiangjinpuke
 pepk1004	游戏者的利刃（PK1004-PC075）2 百搭扑克	Youxizhedeliren (PK1004-PC075)2 Baidapuke
 pepk1013	游戏者的利刃（PK1013-PC087）对 10 以上	Youxizhedeliren (PK1013-PC087)Dui 10 Yishang
 pepk1015	游戏者的利刃（PK1015-PC088）四条奖金扑克	Youxizhedeliren (PK1015-PC088)Sitiaojiangjinpuke
@@ -25335,7 +25393,7 @@ pepp0568	游戏者的利刃 加强版（PP0568）小丑扑克	Youxizhedeliren Ji
 pepp0585	游戏者的利刃 加强版（PP0585）标准换牌扑克	Youxizhedeliren Jiaqiangban (PP0585)Biaozhunhuanpaipuke
 pepp0587	游戏者的利刃 加强版（PP0587）标准换牌扑克	Youxizhedeliren Jiaqiangban (PP0587)Biaozhunhuanpaipuke
 pepp0596	游戏者的利刃 加强版（PP0596）黑桃顺序皇家同花顺双倍奖金扑克	Youxizhedeliren Jiaqiangban (PP0596)Heitaoshunxuhuangjiatonghuashunshuangbeijiangjinpuke
-pepp0598	游戏者的利刃 加强版（PP0598）Hearts Sequential Royal 双倍奖金扑克	Youxizhedeliren Jiaqiangban (PP0598)Hearts Sequential Royal Shuangbeijiangjinpuke
+pepp0598	游戏者的利刃 加强版（PP0598）红桃顺序皇家同花顺双倍奖金扑克	Youxizhedeliren Jiaqiangban (PP0598)Hongtaoshunxuhuangjiatonghuashunshuangbeijiangjinpuke
 pepp0711	游戏者的利刃 加强版（PP0711）奖金扑克豪华版	Youxizhedeliren Jiaqiangban (PP0711)Jiangjinpukehaohuaban
 pepp0713	游戏者的利刃 加强版（PP0713）奖金扑克豪华版	Youxizhedeliren Jiaqiangban (PP0713)Jiangjinpukehaohuaban
 pepp0725	游戏者的利刃 加强版（PP0725）双倍奖金扑克（第 1 套）	Youxizhedeliren Jiaqiangban (PP0725)Shuangbeijiangjinpuke (Di 1 Tao)
@@ -25371,12 +25429,12 @@ peps0047	游戏者的利刃 加强版（PS0047）百搭樱桃老虎机	Youxizhed
 peps0048	游戏者的利刃 加强版（PS0048）双倍大奖老虎机	Youxizhedeliren Jiaqiangban (PS0048)Shuangbeidajianglaohuji
 peps0070	游戏者的利刃 加强版（PS0070）飓风老虎机	Youxizhedeliren Jiaqiangban (PS0070)Jufenglaohuji
 peps0086	游戏者的利刃 加强版（PS0086）地震老虎机	Youxizhedeliren Jiaqiangban (PS0086)Dizhenlaohuji
-peps0090	游戏者的利刃 加强版（PS0090）Gold, 白银 & Bronze 老虎机	Youxizhedeliren Jiaqiangban (PS0090)Gold, Baiyin & Bronze Laohuji
+peps0090	游戏者的利刃 加强版（PS0090）金银铜老虎机	Youxizhedeliren Jiaqiangban (PS0090)Jinyintonglaohuji
 peps0092	游戏者的利刃 加强版（PS0092）百搭樱桃老虎机	Youxizhedeliren Jiaqiangban (PS0092)Baidayingtaolaohuji
 peps0205	游戏者的利刃 加强版（PS0205）红白蓝老虎机	Youxizhedeliren Jiaqiangban (PS0205)Hongbailanlaohuji
 peps0206	游戏者的利刃 加强版（PS0206）红白蓝老虎机	Youxizhedeliren Jiaqiangban (PS0206)Hongbailanlaohuji
 peps0207	游戏者的利刃 加强版（PS0207）红白蓝老虎机	Youxizhedeliren Jiaqiangban (PS0207)Hongbailanlaohuji
-peps0239	游戏者的利刃 加强版（PS0239）大奖 Jewels 老虎机	Youxizhedeliren Jiaqiangban (PS0239)Dajiang Jewels Laohuji
+peps0239	游戏者的利刃 加强版（PS0239）大奖珠宝老虎机	Youxizhedeliren Jiaqiangban (PS0239)Dajiangzhubaolaohuji
 peps0267	游戏者的利刃 加强版（PS0267）转到赢为止老虎机	Youxizhedeliren Jiaqiangban (PS0267)Zhuandaoyingweizhilaohuji
 peps0271	游戏者的利刃 加强版（PS0271）转到赢为止老虎机	Youxizhedeliren Jiaqiangban (PS0271)Zhuandaoyingweizhilaohuji
 peps0275	游戏者的利刃 加强版（PS0275）国庆日老虎机（第 1 套）	Youxizhedeliren Jiaqiangban (PS0275)Guoqingrilaohuji (Di 1 Tao)
@@ -25397,12 +25455,12 @@ peps0425	游戏者的利刃 加强版（PS0425）火热七老虎机	Youxizhedeli
 peps0426	游戏者的利刃 加强版（PS0426）火热七老虎机	Youxizhedeliren Jiaqiangban (PS0426)Huoreqilaohuji
 peps0470	游戏者的利刃 加强版（PS0470）三倍钻石老虎机	Youxizhedeliren Jiaqiangban (PS0470)Sanbeizuanshilaohuji
 peps0581	游戏者的利刃 加强版（PS0581）红白蓝老虎机	Youxizhedeliren Jiaqiangban (PS0581)Hongbailanlaohuji
-peps0615	游戏者的利刃 加强版（PS0615）Chaos 老虎机	Youxizhedeliren Jiaqiangban (PS0615)Chaos Laohuji
-peps0623	游戏者的利刃 加强版（PS0623）Black Cherry 老虎机	Youxizhedeliren Jiaqiangban (PS0623)Black Cherry Laohuji
+peps0615	游戏者的利刃 加强版（PS0615）混沌老虎机	Youxizhedeliren Jiaqiangban (PS0615)Hundunlaohuji
+peps0623	游戏者的利刃 加强版（PS0623）黑樱桃老虎机	Youxizhedeliren Jiaqiangban (PS0623)Heiyingtaolaohuji
 peps0628	游戏者的利刃 加强版（PS0628）双倍二十一点老虎机	Youxizhedeliren Jiaqiangban (PS0628)Shuangbeiershiyidianlaohuji
-peps0629	游戏者的利刃 加强版（PS0629）双倍 Hot Peppers 老虎机	Youxizhedeliren Jiaqiangban (PS0629)Shuangbei Hot Peppers Laohuji
+peps0629	游戏者的利刃 加强版（PS0629）双倍辣椒老虎机	Youxizhedeliren Jiaqiangban (PS0629)Shuangbeilajiaolaohuji
 peps0631	游戏者的利刃 加强版（PS0631）百搭星红白蓝老虎机	Youxizhedeliren Jiaqiangban (PS0631)Baidaxinghongbailanlaohuji
-peps0708	游戏者的利刃 加强版（PS0708）双倍 Cherry Bar 老虎机	Youxizhedeliren Jiaqiangban (PS0708)Shuangbei Cherry Bar Laohuji
+peps0708	游戏者的利刃 加强版（PS0708）双倍樱桃 BAR 老虎机	Youxizhedeliren Jiaqiangban (PS0708)Shuangbeiyingtao BAR Laohuji
 peps0716	游戏者的利刃 加强版（PS0716）河流赌徒老虎机	Youxizhedeliren Jiaqiangban (PS0716)Heliudutulaohuji
 peps0722	游戏者的利刃 加强版（PS0722）河流赌徒老虎机	Youxizhedeliren Jiaqiangban (PS0722)Heliudutulaohuji
 pepsiman	百事超人	Baishichaoren
@@ -25529,7 +25587,7 @@ pex0726p	游戏者的利刃 加强版（X000726P+XP000038）双倍奖金扑克	Y
 pex0727p	游戏者的利刃 加强版（X000727P+XP000038）双倍奖金扑克	Youxizhedeliren Jiaqiangban (X000727P+XP000038)Shuangbeijiangjinpuke
 pex0763p	游戏者的利刃 加强版（X000763P+XP000038）四条奖金扑克	Youxizhedeliren Jiaqiangban (X000763P+XP000038)Sitiaojiangjinpuke
 pex0764p	游戏者的利刃 加强版（X000764P+XP000038）四条奖金扑克	Youxizhedeliren Jiaqiangban (X000764P+XP000038)Sitiaojiangjinpuke
-pex0827s	游戏者的利刃 加强版（X000827S+XS000002）Red, White & Blue 老虎机	Youxizhedeliren Jiaqiangban (X000827S+XS000002)Red, White & Blue Laohuji
+pex0827s	游戏者的利刃 加强版（X000827S+XS000002）红白蓝老虎机	Youxizhedeliren Jiaqiangban (X000827S+XS000002)Hongbailanlaohuji
 pex0838s	游戏者的利刃 加强版（X000838S+XS000002）五倍奖金老虎机	Youxizhedeliren Jiaqiangban (X000838S+XS000002)Wubeijiangjinlaohuji
 pex0841s	游戏者的利刃 加强版（X000841S+XS000002）五倍奖金老虎机	Youxizhedeliren Jiaqiangban (X000841S+XS000002)Wubeijiangjinlaohuji
 pex0846s	游戏者的利刃 加强版（X000846S+XS000006）百搭星红白蓝老虎机	Youxizhedeliren Jiaqiangban (X000846S+XS000006)Baidaxinghongbailanlaohuji
@@ -25585,7 +25643,7 @@ pex2178p	游戏者的利刃 加强版（X002178P+XP000119）双倍奖金扑克	Y
 pex2179p	游戏者的利刃 加强版（X002179P+XP000119）双倍奖金扑克	Youxizhedeliren Jiaqiangban (X002179P+XP000119)Shuangbeijiangjinpuke
 pex2180p	游戏者的利刃 加强版（X002180P+XP000119）双倍奖金扑克	Youxizhedeliren Jiaqiangban (X002180P+XP000119)Shuangbeijiangjinpuke
 pex2211p	游戏者的利刃 加强版（X002211P+XP000043）双倍双倍奖金附三张 J 扑克	Youxizhedeliren Jiaqiangban (X002211P+XP000043)Shuangbeishuangbeijiangjinfusanzhang J Puke
-pex2236p	游戏者的利刃 加强版（X002236P+XP000043）双倍双倍奖金 with 3 A 扑克	Youxizhedeliren Jiaqiangban (X002236P+XP000043)Shuangbeishuangbeijiangjin with 3 A Puke
+pex2236p	游戏者的利刃 加强版（X002236P+XP000043）双倍双倍奖金附三张 A 扑克	Youxizhedeliren Jiaqiangban (X002236P+XP000043)Shuangbeishuangbeijiangjinfusanzhang A Puke
 pex2240p	游戏者的利刃 加强版（X002240P+XP000038）小丑扑克（两对以上）	Youxizhedeliren Jiaqiangban (X002240P+XP000038)Xiaochoupuke (Liangduiyishang)
 pex2241p	游戏者的利刃 加强版（X002241P+XP000079）四条奖金扑克	Youxizhedeliren Jiaqiangban (X002241P+XP000079)Sitiaojiangjinpuke
 pex2244p	游戏者的利刃 加强版（X002244P+XP000079）双倍奖金扑克	Youxizhedeliren Jiaqiangban (X002244P+XP000079)Shuangbeijiangjinpuke
@@ -25620,7 +25678,7 @@ pex2374p	游戏者的利刃 加强版（X002374P+XP000038）超级 A 扑克	Youx
 pex2376p	游戏者的利刃 加强版（X002376P+XP000038）超级双倍奖金扑克	Youxizhedeliren Jiaqiangban (X002376P+XP000038)Chaojishuangbeijiangjinpuke
 pex2377p	游戏者的利刃 加强版（X002377P+XP000038）超级双倍奖金扑克	Youxizhedeliren Jiaqiangban (X002377P+XP000038)Chaojishuangbeijiangjinpuke
 pex2386p	游戏者的利刃 加强版（X002386P+XP000038）四条奖金扑克	Youxizhedeliren Jiaqiangban (X002386P+XP000038)Sitiaojiangjinpuke
-pex2412p	游戏者的利刃 加强版（X002412P+XP000096）标准换牌附 5 decks（两对以上）	Youxizhedeliren Jiaqiangban (X002412P+XP000096)Biaozhunhuanpaifu 5 decks (Liangduiyishang)
+pex2412p	游戏者的利刃 加强版（X002412P+XP000096）标准换牌附五副牌（两对以上）	Youxizhedeliren Jiaqiangban (X002412P+XP000096)Biaozhunhuanpaifuwufupai (Liangduiyishang)
 pex2419p	游戏者的利刃 加强版（X002419P+XP000064）2 百搭奖金扑克 - 法语版	Youxizhedeliren Jiaqiangban (X002419P+XP000064)2 Baidajiangjinpuke - Fayuban
 pex2420p	游戏者的利刃 加强版（X002420P+XP000064）2 百搭奖金扑克 - 法语版	Youxizhedeliren Jiaqiangban (X002420P+XP000064)2 Baidajiangjinpuke - Fayuban
 pex2421p	游戏者的利刃 加强版（X002421P+XP000064）2 百搭奖金扑克 - 法语版	Youxizhedeliren Jiaqiangban (X002421P+XP000064)2 Baidajiangjinpuke - Fayuban
@@ -25721,10 +25779,10 @@ phoenxp2	凤凰角色 2	Fenghuangjuese 2
 photof	赛马（盗版？）	Saima (Daoban?)
 photoply2k	相片播放（v2.01）	Xiangpianbofang (v2.01)
 photoply2k1it	相片播放2001（意大利版）	Xiangpianbofang2001 (Yidaliban)
-photoply2k1mtnl	Photo Play Masters 2001（荷兰版）	Photo Play Masters 2001 (Helanban)
+photoply2k1mtnl	照片游戏 大师版 2001（荷兰版）	Zhaopianyouxi Dashiban 2001 (Helanban)
 photoply2k1nl	相片播放2001（荷兰版）	Xiangpianbofang2001 (Helanban)
 photoply2k1sp	相片播放2001（西班牙版）	Xiangpianbofang2001 (Xibanyaban)
-photoply2k2be	Photo Play 2002（比利时版）	Photo Play 2002 (Bilishiban)
+photoply2k2be	照片游戏 2002（比利时版）	Zhaopianyouxi 2002 (Bilishiban)
 photoply2k4	相片播放2004	Xiangpianbofang2004
 photoply2knl	相片播放（荷兰版）	Xiangpianbofang (Helanban)
 photoply2ksp	相片播放（西班牙版）	Xiangpianbofang (Xibanyaban)
@@ -25924,6 +25982,7 @@ pitnrun	追击赛车（修订版 1）	Zhuijisaiche (Xiudingban 1)
 pitnruna	追击赛车	Zhuijisaiche
 pitnrunb	追击赛车（试营业版？）	Zhuijisaiche (Shiyingyeban?)
 pixel246	Pixels 游戏机 246 合 1（DH-628）	Pixels Youxiji 246 He 1 (DH-628)
+pixtermu	费雪 Pixter 多媒体学习机	Feixue Pixter Duomeitixuexiji
 pjoyn50	强力乔伊 导航员50合1	Qiangliqiaoyi Daohangyuan50He1
 pjoypj001	强力乔伊（PJ001，NES based plug & play）	Qiangliqiaoyi (PJ001,NES based plug & play)
 pjoys30	强力乔伊 超级麦斯30合1	Qiangliqiaoyi Chaojimaisi30He1
@@ -25965,6 +26024,7 @@ pl6_lgk	来抓海怪	Laizhuahaiguai
 play2000	就是要玩2000（Super Slot & Gran Tesoro）（v7.0i）（意大利版）	Jiushiyaowan2000 (Super Slot & Gran Tesoro) (v7.0i) (Yidaliban)
 play2000_40i	就是要玩2000（Super Slot & Gran Tesoro）（v4.0i）（意大利版）	Jiushiyaowan2000 (Super Slot & Gran Tesoro) (v4.0i) (Yidaliban)
 play2000_50i	就是要玩2000（Super Slot & Gran Tesoro）（v5.0i）（意大利版）	Jiushiyaowan2000 (Super Slot & Gran Tesoro) (v5.0i) (Yidaliban)
+play4texash	德州扑克对战	Dezhoupukeduizhan
 play_a24	花花公子35周年纪念日（2.4）	Huahuagongzi35Zhounianjinianri (2.4)
 playball	玩球（原型版）	Wanqiu (Yuanxingban)
 playboy	花花公子 弹珠台	Huahuagongzi Danzhutai
@@ -26067,14 +26127,18 @@ pntnpuzl	涂色拼图	Tusepintu
 pntnpuzls	涂色拼图 超级版	Tusepintu Chaojiban
 pnyaa	宠物方块（版本 2.02）	Chongwufangkuai (Banben 2.02)
 pnyaaa	宠物方块（版本 2.00）	Chongwufangkuai (Banben 2.00)
-pockchal	Pocket Challenge W（日版）	Pocket Challenge W (Riban)
+pockchal	口袋挑战 W（日版）	Koudaitiaozhan W (Riban)
+pockchv2	口袋挑战 V2	Koudaitiaozhan V2
 pocketmp	宝可梦电脑	Baokemengdiannao
 pocketmr	宝可梦图鉴 手机洛托姆（日版）	Baokemengtujian Shoujiluotuomu (Riban)
 pocketrc	口袋赛车（日版，PKR1/版本 B）	Koudaisaiche (Riban,PKR1/Banben B)
 pockrmsr	口袋房间 三丽鸥角色（日版）	Koudaifangjian Sanlioujuese (Riban)
 pockstat	索尼 PocketStation	Suoni PocketStation
-poembase	Nekketsu Pawapuro Champ（日版）	Nekketsu Pawapuro Champ (Riban)
-poemgolf	Soukai Golf Champ（日版）	Soukai Golf Champ (Riban)
+poembase	热血 实况野球冠军（日版）	Rexue Shikuangyeqiuguanjun (Riban)
+poemgolf	爽快高尔夫冠军（日版）	Shuangkuaigaoerfuguanjun (Riban)
+poemspoo	咕叽咕叽 最喜欢! 游戏垫	Gujiguji Zuixihuan! Youxidian
+poemzet	绝体绝命 危险爷爷 小游戏对决!	Juetijueming Weixianyeye Xiaoyouxiduijue!
+poemzet2	绝体绝命 危险爷爷 派对! 全员集合!!	Juetijueming Weixianyeye Paidui! Quanyuanjihe!!
 poitto	魔法宝瓶（日版修订版 D）	Mofabaoping (Ribanxiudingban D)
 poittoc	魔法宝瓶（修订版 C）	Mofabaoping (Xiudingban C)
 poizone	炸弹企鹅	Zhadanqie
@@ -26263,7 +26327,7 @@ poppympt	罂粟 MPT-03 电子游戏机	Yingsu MPT-03 Dianziyouxiji
 popshot	流行音乐射击（原型版）	Liuxingyinyuesheji (Yuanxingban)
 popspops	流行艺术	Liuxingyishu
 popstar	流行歌星卡拉 OK	Liuxinggexingkala OK
-popstarz	Popstarz Karaoke（GK8000）	Popstarz Karaoke (GK8000)
+popstarz	流行歌星卡拉 OK（GK8000）	Liuxinggexingkala OK (GK8000)
 porky	小猪历险	Xiaozhulixian
 port16	墨菲斯托国际象棋 波尔托罗16位（v1.01）	Mofeisituoguojixiangqi Boertuoluo16Wei (v1.01)
 port32	墨菲斯托国际象棋 波尔托罗32位（v1.04）	Mofeisituoguojixiangqi Boertuoluo32Wei (v1.04)
@@ -26522,7 +26586,7 @@ prc298su	大头贴贴纸游戏机2 '98年 夏季版（J 980603 V1.100）	Datouti
 prc29au	大头贴贴纸游戏机2 卷9 秋季（J V1.100）	Datoutietiezhiyouxiji2 Juan9 Qiuji (J V1.100)
 prc2ksu	大头贴贴纸游戏机2 2000年 夏季版（J 000509 V1.000）	Datoutietiezhiyouxiji2 2000Nian Xiajiban (J 000509 V1.000)
 prdgp03	Pride GP 格斗大赛 2003（PR21 Ver. A）	Pride GP Gedoudasai 2003 (PR21 Ver. A)
-precur2w	Delicious Party PreCure Heart Cure Watch & Heart Fruit Pendant Cover Special Set（日版）	Delicious Party PreCure Heart Cure Watch & Heart Fruit Pendant Cover Special Set (Riban)
+precur2w	美味派对 光之美少女 爱心手表与爱心果实吊坠套装（日版）	Meiweipaidui Guangzhimeishaonv Aixinshoubiaoyuaixinguoshidiaozhuitaozhuang (Riban)
 predtors	铁血战士（原型版）	Tiexuezhanshi (Yuanxingban)
 prehisle	原始岛（世界版）	Yuanshidao (Shijieban)
 prehisleb	原始岛（世界版，盗版）	Yuanshidao (Shijieban,Daoban)
@@ -26549,7 +26613,7 @@ prmrsocr	顶级足球（版本 EAB）	Dingjizuqiu (Banben EAB)
 prmrsocrj	顶级足球（版本 JAB）	Dingjizuqiu (Banben JAB)
 prmtmfgt	拳击格斗（版本 2.1A 1993/05/21）（新版）	Quanjigedou (Banben 2.1A 1993/05/21) (Xinban)
 prmtmfgto	拳击格斗（版本 2.1A 1993/05/21）（旧版）	Quanjigedou (Banben 2.1A 1993/05/21) (Jiuban)
-probowl	Pro Bowl（v5.15）	Pro Bowl (v5.15)
+probowl	职业碗（v5.15）	Zhiyewan (v5.15)
 probowl2	职业保龄 2	Zhiyebaoling 2
 procuss	专业/最大打击模块	Zhuanye/Zuidadajimokuai
 profpac	吃豆人教授	Chidourenjiaoshou
@@ -26678,6 +26742,7 @@ pulirula	普利路拉传说（世界版，dual PCB）	Pulilulachuanshuo (Shijieb
 pulirulaa	普利路拉传说（世界版，单基板）	Pulilulachuanshuo (Shijieban,Danjiban)
 pulirulaj	普利路拉传说（日版）	Pulilulachuanshuo (Riban)
 pulltabs	卡片游戏	Kapianyouxi
+pulltrig	扣动扳机	Koudongbanji
 pulsar	异域坦克	Yiyutanke
 pulsarlb	小噗宝长大囉（6000 series）	Xiaopubaozhangdaluo (6000 series)
 pulstar	死亡之星 / 惑星战机	Siwangzhixing / Huoxingzhanji
@@ -27019,6 +27084,7 @@ quizvid	视频问答	Shipinwenda
 quizwizc	问答高手挑战者	Wendagaoshoutiaozhanzhe
 qvt201	QVT-201（修订版 T201VE）	QVT-201 (Xiudingban T201VE)
 qwak	天鹅幻想曲（原型版）	Tianehuanxiangqu (Yuanxingban)
+qwakttl	呱呱!	Gugu!
 qxjl	千禧接龙 / 红心接龙	Qianxijielong / Hongxinjielong
 qyjdzjp	雀友记 - 电子基盘加强版（v201）	Queyouji - Dianzijipanjiaqiangban (v201)
 qzchikyu	问答 地球防卫军（日版）	Wenda Diqiufangweijun (Riban)
@@ -27153,7 +27219,7 @@ rad_madf	EA体育 劲爆美式足球（NTSC）	EATiyu Jinbaomeishizuqiu (NTSC)
 rad_md1	MD 经典游戏合辑 第一集（Radica，Arcade Legends）（欧版）	MD Jingdianyouxiheji Diyiji (Radica,Arcade Legends) (Ouban)
 rad_md1uk	MD 经典游戏合辑 第一集（Radica，Arcade Legends）（英国版）	MD Jingdianyouxiheji Diyiji (Radica,Arcade Legends) (Yingguoban)
 rad_md2uk	Mega Drive 合集 第 2 辑（Radica，Arcade Legends）（英国版）	Mega Drive Heji Di 2 Ji (Radica,Arcade Legends) (Yingguoban)
-rad_mncr	Menacer（Radica Plug & Play）	Menacer (Radica Plug & Play)
+rad_mncr	威胁者光枪（世嘉）（Radica Plug & Play）	Weixiezheguangqiang (Shijia) (Radica Plug & Play)
 rad_mtrk	游乐电视怪物卡车（NTSC）	Youledianshiguaiwukache (NTSC)
 rad_mtrkp	游乐电视怪物卡车（PAL）	Youledianshiguaiwukache (PAL)
 rad_opus	游乐电视 OPUS（NTSC）	Youledianshi OPUS (NTSC)
@@ -27301,7 +27367,7 @@ rampart	领国战役（轨迹球版）	Lingguozhanyi (Guijiqiuban)
 rampart2p	领国战役（摇杆版，较大 ROM）	Lingguozhanyi (Yaoganban,Jiaoda ROM)
 rampart2pa	领国战役（摇杆版，较小 ROM）	Lingguozhanyi (Yaoganban,Jiaoxiao ROM)
 rampartj	领国战役（日版，摇杆版）	Lingguozhanyi (Riban,Yaoganban)
-ramstar	unknown Ram Star multi-game（版本 80.1）	unknown Ram Star multi-game (Banben 80.1)
+ramstar	未知的 Ram Star 合集（版本 80.1）	Weizhide Ram Star Heji (Banben 80.1)
 rangrmsn	巡逻任务	Xunluorenwu
 rapfire5	速射5 连连乐（Konami Endeavour，NSW）	Sushe5 Lianlianle (Konami Endeavour,NSW)
 raphero	雷豹英雄（NMK）	Leibaoyingxiong (NMK)
@@ -27929,7 +27995,7 @@ rotation	迴转弹珠台 VIII（版本 1.17）	Huizhuandanzhutai VIII (Banben 1.
 rotd	龙吼 - 双截龙（NGM-2640？）	Longhou - Shuangjielong (NGM-2640?)
 rotdh	龙吼 - 双截龙（NGH-2640？）	Longhou - Shuangjielong (NGH-2640?)
 rotom2	相机连动! 宝可梦图鉴 手机洛托姆（日版）	Xiangjiliandong! Baokemengtujian Shoujiluotuomu (Riban)
-rotom800	Kimi mo Pokemon Hakase! Rotom Pad（日版）	Kimi mo Pokemon Hakase! Rotom Pad (Riban)
+rotom800	你也是宝可梦博士! 洛托姆平板（日版）	Niyeshibaokemengboshi! Luotuomupingban (Riban)
 rotr	机器人崛起（原型版）	Jiqirenjueqi (Yuanxingban)
 rotra	机器人崛起（原型版，较旧版）	Jiqirenjueqi (Yuanxingban,Jiaojiuban)
 roughrac	狂野环绕赛车（日版，软盘版，FD1094 317-0058-06b）	Kuangyehuanraosaiche (Riban,Ruanpanban,FD1094 317-0058-06b)
@@ -28037,6 +28103,7 @@ rugby	橄榄球？（四玫瑰 硬件）	Ganlanqiu? (Simeigui Yingjian)
 rugrats	吸尘器	Xichenqi
 rulechab	超级球（版本 EC-3.50 N165）	Chaojiqiu (Banben EC-3.50 N165)
 rulechan	超级球（版本 EC-3.50 N322）	Chaojiqiu (Banben EC-3.50 N322)
+ruletamag	魔法轮盘	Mofalunpan
 rumba	伦巴森林（修订版 1）	Lunbasenlin (Xiudingban 1)
 rumblef	斗鱼	Douyu
 rumblef2	斗鱼 2	Douyu 2
@@ -28131,6 +28198,7 @@ safarir	旅行拉力（世界版）	Lvxinglali (Shijieban)
 safarirj	旅行拉力（日版）	Lvxinglali (Riban)
 safemon	安全的钱 连连乐（Konami Endeavour，俄版）	Anquandeqian Lianlianle (Konami Endeavour,Eban)
 safemonn	安全的钱 连连乐（Konami Endeavour，NSW）	Anquandeqian Lianlianle (Konami Endeavour,NSW)
+sag	选游戏机	Xuanyouxiji
 sagaia	决战时空要塞（双屏）（世界版）	Juezhanshikongyaosai (Shuangping) (Shijieban)
 sahalove	撒哈拉之恋 弹珠台（法版）	Sahalazhilian Danzhutai (Faban)
 saikyopc	成为学习最强王! 最强王图鉴电脑（日版）	Chengweixuexizuiqiangwang! Zuiqiangwangtujiandiannao (Riban)
@@ -28229,6 +28297,7 @@ satansat	星际魔鬼（第 1 套）	Xingjimogui (Di 1 Tao)
 satansata	星际魔鬼（第 2 套）	Xingjimogui (Di 2 Tao)
 satansatind	星际魔鬼（Inder S.A.，盗版）	Xingjimogui (Inder S.A.,Daoban)
 sathena	超级雅典娜（盗版）	Chaojiyadianna (Daoban)
+satoyama	里山大奖赛	Lishandajiangsai
 satsf3d	土星 - 太空战机 3D	Tuxing - Taikongzhanji 3D
 saturn	土星（美版）	Tuxing (Meiban)
 saturn2	土星2	Tuxing2
@@ -33863,8 +33932,8 @@ scorpiona	魔蝎（第 2 套）	Moxie (Di 2 Tao)
 scorpionb	魔蝎（第 3 套）	Moxie (Di 3 Tao)
 scorpionmc	魔蝎（月冠登陆艇 硬件）	Moxie (Yueguandengluting Yingjian)
 scotrsht	未来滑车大对决	Weilaihuachedaduijue
-scpchess	Sensor Computachess（1985 版本）	Sensor Computachess (1985 Banben)
-scpchessa	Sensor Computachess（1985 版本）（1981 版本）	Sensor Computachess (1985 Banben) (1981 Banben)
+scpchess	感应电脑国际象棋（1985 版本）	Ganyingdiannaoguojixiangqi (1985 Banben)
+scpchessa	感应电脑国际象棋（1981 版本）	Ganyingdiannaoguojixiangqi (1981 Banben)
 scptour	扣杀网球职业竞标赛（SCP1）	Koushawangqiuzhiyejingbiaosai (SCP1)
 scrabble	字母之迷（修订版 F）	Zimuzhimi (Xiudingban F)
 scrabbled	字母之迷（修订版 F）（协议版）	Zimuzhimi (Xiudingban F) (Xieyiban)
@@ -33951,6 +34020,7 @@ sdfight	SD斗士（韩版）	SDDoushi (Hanban)
 sdgndmps	SD 高达 - 塞可沙拉曼达的威胁	SD Gaoda - Saikeshalamandadeweixie
 sdi	SDI - 战略防卫构想（日版，较新版，System 16A，FD1089B 317-0027）	SDI - Zhanlvefangweigouxiang (Riban,Jiaoxinban,System 16A,FD1089B 317-0027)
 sdia	SDI - 战略防卫构想（日版，旧版，System 16A，FD1089B 317-0027）	SDI - Zhanlvefangweigouxiang (Riban,Jiuban,System 16A,FD1089B 317-0027)
+sdiamond	星钻	Xingzuan
 sdib	SDI - 战略防卫构想（System 16B，FD1089A 317-0028）	SDI - Zhanlvefangweigouxiang (System 16B,FD1089A 317-0028)
 sdibl	SDI - 战略防卫构想（盗版，原版 硬件）	SDI - Zhanlvefangweigouxiang (Daoban,Yuanban Yingjian)
 sdibl2	SDI - 战略防卫构想（盗版，第 1 套）	SDI - Zhanlvefangweigouxiang (Daoban,Di 1 Tao)
@@ -34035,7 +34105,7 @@ selfeena	魔法公主	Mofagongzhu
 seljan	色雀麻将 [博彩]（日版）	Sequemajiang [Bocai] (Riban)
 seljan2	色雀麻将归来 II [博彩]（日版，NM557）	Sequemajiangguilai II [Bocai] (Riban,NM557)
 seljan2a	色雀麻将归来 II [博彩]（日版，NM508）	Sequemajiangguilai II [Bocai] (Riban,NM508)
-semcrossw	Crosswalk traffic light controller（unknown model）	Crosswalk traffic light controller (unknown model)
+semcrossw	人行道红绿灯控制器（unknown model）	Renxingdaohonglvdengkongzhiqi (unknown model)
 semibase	棒球（SemiCom Baseball）（韩版）	Bangqiu (SemiCom Baseball) (Hanban)
 sen101	101个游戏合1（Senario，NES/Famicom bootlegs）	101Geyouxihe1 (Senario,NES/Famicom bootlegs)
 senapren	谁是接班人（Senario，Plug and Play）	Shuishijiebanren (Senario,Plug and Play)
@@ -34071,6 +34141,7 @@ sentx6pd	豪华电视扑克-德州扑克,21点&视讯扑克（美版）	Haohuadi
 sentx6puk	Vs Maxx 德州电视扑克-六打（英国版）	Vs Maxx Dezhoudianshipuke-Liuda (Yingguoban)
 senwfit	无线健身 / 舞蹈健身（Senario）	Wuxianjianshen / Wudaojianshen (Senario)
 senwld	有输有赢或不分胜负（Senario）	Youshuyouyinghuobufenshengfu (Senario)
+seoul88	汉城 88 狂热	Hancheng 88 Kuangre
 sesam	芝麻	Zhima
 setaroul	赌轮盘（Visco）	Dulunpan (Visco)
 setaroula	超级轮盘 36（西班牙版赌轮盘 的修改版）	Chaojilunpan 36 (Xibanyabandulunpan Dexiugaiban)
@@ -34385,6 +34456,7 @@ sgunner	反恐精英（修订版 B）	Fankongjingying (Xiudingban B)
 sgunner2	反恐精英 2（美版）	Fankongjingying 2 (Meiban)
 sgunner2j	反恐精英 2（日版，修订版 A）	Fankongjingying 2 (Riban,Xiudingban A)
 sgunnerj	反恐精英（日版）	Fankongjingying (Riban)
+sgx	NEC SuperGrafx	NEC SuperGrafx
 sgyxz	三国志 II（'sgyxz' 盗版）	Sanguozhi II ('sgyxz' Daoban)
 sh4robot	机器人	Jiqiren
 sh_141	怪物史瑞克（v1.41）	Guaiwushiruike (v1.41)
@@ -34619,7 +34691,7 @@ silkwormb2	中东战争（盗版，第 2 套）	Zhongdongzhanzheng (Daoban,Di 2 
 silkwormj	中东战争（日版）	Zhongdongzhanzheng (Riban)
 silkwormp	中东战争（原型版）	Zhongdongzhanzheng (Yuanxingban)
 silv35	35合1超级双胞胎	35He1Chaojishuangbaotai
-silverb5	Silver Bar（版本 1.07）	Silver Bar (Banben 1.07)
+silverb5	银条（版本 1.07）	Yintiao (Banben 1.07)
 silverga	银色扑克	Yinsepuke
 silvland	救生艇 雪岛（救生艇 的修改版）	Jiushengting Xuedao (Jiushengting Dexiugaiban)
 silvlt50	街机摇杆 50 合 1	Jiejiyaogan 50 He 1
@@ -35008,15 +35080,15 @@ snespal	超级任天堂（PAL）	Chaojirentiantang (PAL)
 sngkace	战国世纪（日版，第 1 套）	Zhanguoshiji (Riban,Di 1 Tao)
 sngkacea	战国世纪（日版，第 2 套）	Zhanguoshiji (Riban,Di 2 Tao)
 snlad	蛇梯棋	Shetiqi
-snmath	Speak & Math（美版，1980 版本）	Speak & Math (Meiban,1980 Banben)
-snmatha	Speak & Math（美版，1980 版本）（美版，1984 版本）	Speak & Math (Meiban,1980 Banben) (Meiban,1984 Banben)
-snmathp	Speak & Math（美版，1980 版本）（美版，专利版）	Speak & Math (Meiban,1980 Banben) (Meiban,Zhuanliban)
+snmath	会说话的算术机（美版，1980 版本）	Huishuohuadesuanshuji (Meiban,1980 Banben)
+snmatha	会说话的算术机（美版，1984 版本）	Huishuohuadesuanshuji (Meiban,1984 Banben)
+snmathp	会说话的算术机（美版，专利版）	Huishuohuadesuanshuji (Meiban,Zhuanliban)
 snookr10	司诺克 10（版本 1.11）	Sinuoke 10 (Banben 1.11)
 snotec	超级笔记俱乐部（日版）	Chaojibijijulebu (Riban)
-snotecex	Super Note Club EX（日版）	Super Note Club EX (Riban)
-snotecu	Super Note Club µ（日版）	Super Note Club µ (Riban)
-snotecug	Super Note Club µ girlish（日版）	Super Note Club µ girlish (Riban)
-snotecut	Super Note Club µ teen's time（日版）	Super Note Club µ teen's time (Riban)
+snotecex	超级笔记俱乐部 EX（日版）	Chaojibijijulebu EX (Riban)
+snotecu	超级笔记俱乐部 µ（日版）	Chaojibijijulebu µ (Riban)
+snotecug	超级笔记俱乐部 µ 少女版（日版）	Chaojibijijulebu µ Shaonvban (Riban)
+snotecut	超级笔记俱乐部 µ 青春时光（日版）	Chaojibijijulebu µ Qingchunshiguang (Riban)
 snowboar	滑雪锦标赛（版本 2.1）	Huaxuejinbiaosai (Banben 2.1)
 snowboara	滑雪锦标赛（版本 2.0）	Huaxuejinbiaosai (Banben 2.0)
 snowbro2	雪人兄弟 2 - 新精灵（Hanafram）	Xuerenxiongdi 2 - Xinjingling (Hanafram)
@@ -35034,15 +35106,15 @@ snowbrosj	雪人兄弟 - 尼克和汤姆（日版）	Xuerenxiongdi - Nikehetangm
 snowbroswb	雪人兄弟 - 尼克和汤姆（冬季泡泡 硬件 盗版）	Xuerenxiongdi - Nikehetangmu (Dongjipaopao Yingjian Daoban)
 snowbwar	雪球大战	Xueqiudazhan
 snowcat	雪猫 连连乐（0100405V，NSW/ACT）	Xuemao Lianlianle (0100405V,NSW/ACT)
-snread	Speak & Read（美版）	Speak & Read (Meiban)
+snread	会说话的阅读机（美版）	Huishuohuadeyueduji (Meiban)
 snspares	全中与补中（修订版 6）	Quanzhongyubuzhong (Xiudingban 6)
 snspares1	全中与补中（修订版 1）	Quanzhongyubuzhong (Xiudingban 1)
 snspares2	全中与补中（修订版 2）	Quanzhongyubuzhong (Xiudingban 2)
 snspell	会说话的拼字机（美版，1980 版本）	Huishuohuadepinziji (Meiban,1980 Banben)
-snspellc	Speak & Spell Compact（美版，1982 版本）	Speak & Spell Compact (Meiban,1982 Banben)
-snspellca	Speak & Spell Compact（美版，1982 版本）（美版，1981 版本）	Speak & Spell Compact (Meiban,1982 Banben) (Meiban,1981 Banben)
-snspellfr	La Dictée Magique（法版）	La Dictée Magique (Faban)
-snspellit	Grillo Parlante（意大利版）	Grillo Parlante (Yidaliban)
+snspellc	会说话的拼写机 紧凑版（美版，1982 版本）	Huishuohuadepinxieji Jincouban (Meiban,1982 Banben)
+snspellca	会说话的拼写机 紧凑版（美版，1981 版本）	Huishuohuadepinxieji Jincouban (Meiban,1981 Banben)
+snspellfr	神奇听写机（法版）	Shenqitingxieji (Faban)
+snspellit	会说话的蟋蟀（意大利版）	Huishuohuadexishuai (Yidaliban)
 snspelljp	会说话的拼字机（日版）	Huishuohuadepinziji (Riban)
 snspellp	会说话的拼字机（美版，专利版）	Huishuohuadepinziji (Meiban,Zhuanliban)
 snspellsp	会说话的拼字机（西班牙版，原型版）	Huishuohuadepinziji (Xibanyaban,Yuanxingban)
@@ -35050,7 +35122,7 @@ snspellua	会说话的拼字机（美版，1978 版本）	Huishuohuadepinziji (M
 snspellub	会说话的拼字机（美版，1981 版本）	Huishuohuadepinziji (Meiban,1981 Banben)
 snspelluk	会说话的拼字机（英国版，1978 版本）	Huishuohuadepinziji (Yingguoban,1978 Banben)
 snspelluka	会说话的拼字机（英国版，1981 版本）	Huishuohuadepinziji (Yingguoban,1981 Banben)
-snwrite	Speak & Write（英国版）	Speak & Write (Yingguoban)
+snwrite	会说话的写字机（英国版）	Huishuohuadexieziji (Yingguoban)
 so30h	30H（SiS 85C496/85C497 芯片组）	30H (SiS 85C496/85C497 Xinpianzu)
 so4saw2	SY-4SAW2（SiS 85C496/85C497 芯片组）	SY-4SAW2 (SiS 85C496/85C497 Xinpianzu)
 socbrawl	喧哗足球 / 机器人足球（NGM-031）	Xuanhuazuqiu / Jiqirenzuqiu (NGM-031)
@@ -35171,8 +35243,8 @@ souledgeuc	魂之利刃 Ver. II（美版，SO3/版本 C）	Hunzhiliren Ver. II (
 soulsurf	灵魂冲浪者（修订版 A）	Linghunchonglangzhe (Xiudingban A)
 soundic	声德 MPT-03	Shengde MPT-03
 soutenry	苍天龙（V2.07J 2000/12/14 11:13:02）	Cangtianlong (V2.07J 2000/12/14 11:13:02)
-southgld	Southern Gold（版本 1.16）	Southern Gold (Banben 1.16)
-southgld114	Southern Gold（版本 1.16）（版本 1.14）	Southern Gold (Banben 1.16) (Banben 1.14)
+southgld	南方黄金（版本 1.16）	Nanfanghuangjin (Banben 1.16)
+southgld114	南方黄金（版本 1.14）	Nanfanghuangjin (Banben 1.14)
 sp_atw	环游世界八十天（Crystal）（sp.ACE？）	Huanyoushijiebashitian (Crystal) (sp.ACE?)
 sp_beau	美丽阚（Ace）（sp.ACE）（第 1 套）	Meilihan (Ace) (sp.ACE) (Di 1 Tao)
 sp_beau2	美丽阚深入历险记（Ace）（sp.ACE）（第 1 套）	Meilihanshenrulixianji (Ace) (sp.ACE) (Di 1 Tao)
@@ -35764,6 +35836,7 @@ spawn	再生侠 - 恶魔之手（修订版 B）	Zaishengxia - Emozhishou (Xiudin
 spbactn	弹珠台超级版（美版）	Danzhutaichaojiban (Meiban)
 spbactnj	弹珠台超级版（日版）	Danzhutaichaojiban (Riban)
 spbactnp	弹珠台超级版（美版，原型版，双屏）	Danzhutaichaojiban (Meiban,Yuanxingban,Shuangping)
+spc4000	超级游玩电脑 4000	Chaojiyouwandiannao 4000
 spc800	SPC-800（MSX1，韩版）	SPC-800 (MSX1,Hanban)
 spccomp	太空电脑（版本 1.8a）	Taikongdiannao (Banben 1.8a)
 spcdrag	空间龙（月冠登陆艇 的盗版）	Kongjianlong (Yueguandengluting Dedaoban)
@@ -35858,7 +35931,7 @@ speedup21	加速（版本 2.10，校验和 9536）	Jiasu (Banben 2.10,Jiaoyanhe 
 speedway	高速公路 吃角子老虎（第 1 套）	Gaosugonglu Chijiaozilaohu (Di 1 Tao)
 speedwaya	高速公路 吃角子老虎（第 2 套）	Gaosugonglu Chijiaozilaohu (Di 2 Tao)
 speglsht	超级老鹰高尔夫	Chaojilaoyinggaoerfu
-spellabc	Spelling ABC（德版）	Spelling ABC (Deban)
+spellabc	拼写 ABC（德版）	Pinxie ABC (Deban)
 spellb	拼字 B（美版，1980 版本）	Pinzi B (Meiban,1980 Banben)
 spellba	拼字 B（美版，1978 版本）	Pinzi B (Meiban,1978 Banben)
 spellbnd	目眩神迷	Muxuanshenmi
@@ -35898,7 +35971,7 @@ spidmanj	蜘蛛侠 - 视频游戏（日版）	Zhizhuxia - Shipinyouxi (Riban)
 spidmanu	蜘蛛侠 - 视频游戏（美版，修订版 A）	Zhizhuxia - Shipinyouxi (Meiban,Xiudingban A)
 spidtt	体感装备 蜘蛛侠 三重威胁	Tiganzhuangbei Zhizhuxia Sanchongweixie
 spielbud	巴德演说（德版）	Badeyanshuo (Deban)
-spielmast	Spiel Master（德版）	Spiel Master (Deban)
+spielmast	游戏大师（德语）（德版）	Youxidashi (Deyu) (Deban)
 spiero	小丑贝洛（日版）	Xiaochoubeiluo (Riban)
 spikeofe	锐击 - 战斗街头 最终版本	Ruiji - Zhandoujietou Zuizhongbanben
 spikeout	锐击 - 战斗街头（修订版 C）	Ruiji - Zhandoujietou (Xiudingban C)
@@ -36098,6 +36171,7 @@ ss_14	糊涂跟班（1.4）	Hutugenban (1.4)
 ss_15	糊涂跟班（1.5）	Hutugenban (1.5)
 ssanchan	三轮车物语（日版，315-5096）	Sanlunchewuyu (Riban,315-5096)
 ssanguoj	实战三国记 加强版（版本 8.9 980413）	Shizhansanguoji Jiaqiangban (Banben 8.9 980413)
+ssapphire	星蓝宝石	Xinglanbaoshi
 sscandal	青春物语（315-5132，日版）	Qingchunwuyu (315-5132,Riban)
 sscope	沉默狙击手（版本 UAD，版本 1.33）	Chenmojujishou (Banben UAD,Banben 1.33)
 sscope2	沉默的狙击手 2 : 暗黑剪影（版本 UAD，版本 1.03）	Chenmodejujishou 2 : Anheijianying (Banben UAD,Banben 1.03)
@@ -36553,6 +36627,7 @@ sttng_p5	星舰迷航记 - 下一世代（P-5）	Xingjianmihangji - Xiayishidai 
 sttng_p8	星舰迷航记 - 下一世代（P-8）	Xingjianmihangji - Xiayishidai (P-8)
 sttng_s7	星舰迷航记 - 下一世代 (LX-7) SP1	Xingjianmihangji - Xiayishidai (LX-7) SP1
 sttng_x7	星舰迷航记 - 下一世代（LX-7 Special）	Xingjianmihangji - Xiayishidai (LX-7 Special)
+studio2	RCA Studio II	RCA Studio II
 stunrun	滑道赛车（修订版 6）	Huadaosaiche (Xiudingban 6)
 stunrun0	滑道赛车（修订版 0）	Huadaosaiche (Xiudingban 0)
 stunrun2	滑道赛车（修订版 2）	Huadaosaiche (Xiudingban 2)
@@ -36711,6 +36786,7 @@ supmodel	天蚕变幻想曲 - 超级名模特	Tiancanbianhuanxiangqu - Chaojimin
 supmodl2	天蚕变幻想曲 - 超级名模特 II	Tiancanbianhuanxiangqu - Chaojimingmote II
 supnudg2	超级推杆II - P173（版本 5.21）	ChaojituiganII - P173 (Banben 5.21)
 supr200	至尊 200（掌机）	Zhizun 200 (Zhangji)
+supracan	敦煌 Super A'Can	Dunhuang Super A'Can
 suprball	超级球（版本 1.3）	Chaojiqiu (Banben 1.3)
 suprbowl	超级板球	Chaojibanqiu
 suprdisc	超级转盘	Chaojizhuanpan
@@ -36920,6 +36996,7 @@ syvalionp	黄金龙战记（世界版，原型版）	Huangjinlongzhanji (Shijieb
 syvalionu	黄金龙战记（美版，PS2 Taito Legends 2）	Huangjinlongzhanji (Meiban,PS2 Taito Legends 2)
 syvalionw	黄金龙战记（世界版，PS2 Taito Legends 2）	Huangjinlongzhanji (Shijieban,PS2 Taito Legends 2)
 szaxxon	超级立体空战（315-5013）	Chaojilitikongzhan (315-5013)
+szjl	神州接龙	Shenzhoujielong
 szone_l2	打击区（Shuffle）（L-2）	Dajiqu (Shuffle) (L-2)
 szone_l5	打击区（Shuffle）（L-5）	Dajiqu (Shuffle) (L-5)
 t1850	1850 豪华台式国际象棋（型号 60-2199）	1850 Haohuataishiguojixiangqi (Xinghao 60-2199)
@@ -37015,6 +37092,7 @@ tamaid	拓麻歌子 iD（日版）	Tuomagezi iD (Riban)
 tamameet	拓麻歌子 Meets（日版）	Tuomagezi Meets (Riban)
 tamamixm	拓麻歌子 m!x 旋律蓝（日版）	Tuomagezi m!x Xuanlvlan (Riban)
 tamamot	魔斯拉拓麻歌子（日版）	Mosilatuomagezi (Riban)
+tamapix	拓麻歌子 Pix	Tuomagezi Pix
 tango	探戈	Tange
 tangramq	七巧板 Q	Qiqiaoban Q
 tangtang	堂堂（版本 0526，26/05/2000，第 1 套）	Tangtang (Banben 0526,26/05/2000,Di 1 Tao)
@@ -37267,8 +37345,8 @@ terabrstaa	新时代爆破（1998/02/25 版本 HAA）	Xinshidaibaopo (1998/02/25
 terabrstj	新时代爆破（1998/07/17 版本 JEL）	Xinshidaibaopo (1998/07/17 Banben JEL)
 terabrstja	新时代爆破（1998/02/25 版本 JAA）	Xinshidaibaopo (1998/02/25 Banben JAA)
 terabrstua	新时代爆破（1998/02/25 版本 UAA）	Xinshidaibaopo (1998/02/25 Banben UAA)
-teradrive	Teradrive（日版，型号 2）	Teradrive (Riban,Xinghao 2)
-teradrive3	Teradrive（日版，型号 2）（日版，型号 3）	Teradrive (Riban,Xinghao 2) (Riban,Xinghao 3)
+teradrive	世嘉 Teradrive（日版，型号 2）	Shijia Teradrive (Riban,Xinghao 2)
+teradrive3	世嘉 Teradrive（日版，型号 3）	Shijia Teradrive (Riban,Xinghao 3)
 term2	魔鬼终结者 2 - 审判之日（修订版 LA4 08/03/92）	Moguizhongjiezhe 2 - Shenpanzhiri (Xiudingban LA4 08/03/92)
 term2la1	魔鬼终结者 2 - 审判之日（修订版 LA1 11/01/91）	Moguizhongjiezhe 2 - Shenpanzhiri (Xiudingban LA1 11/01/91)
 term2la2	魔鬼终结者 2 - 审判之日（修订版 LA2 12/09/91）	Moguizhongjiezhe 2 - Shenpanzhiri (Xiudingban LA2 12/09/91)
@@ -37303,6 +37381,7 @@ terrlake	旖旎之胡 弹珠台	Yinizhihu Danzhutai
 tesorone	财宝水果盘（意大利版，v2.41）	Caibaoshuiguopan (Yidaliban,v2.41)
 tesorone230	财宝水果盘（意大利版，v2.30）	Caibaoshuiguopan (Yidaliban,v2.30)
 tesorone240	财宝水果盘（意大利版，v2.40）	Caibaoshuiguopan (Yidaliban,v2.40)
+testlove	爱的力量	Aideliliang
 tetfight	格斗方块	Gedoufangkuai
 tetgiano	巨人方块 / 半球方块（MDA-C0076）	Jurenfangkuai / Banqiufangkuai (MDA-C0076)
 tetgiant	巨人方块 / 半球方块（版本 2.000）	Jurenfangkuai / Banqiufangkuai (Banben 2.000)
@@ -37355,6 +37434,7 @@ tftc_300	魔界奇谭（美版 3.00，显示程序 A3.00）	Mojieqitan (Meiban 3
 tftc_302	魔界奇谭（荷兰版 3.02，显示程序 A3.01）	Mojieqitan (Helanban 3.02,Xianshichengxu A3.01)
 tftc_303	魔界奇谭（美版 3.03，显示程序 A3.01）	Mojieqitan (Meiban 3.03,Xianshichengxu A3.01)
 tfupdate	Triforce DIMM 系统升级（3.17）（GDT-0011）	Triforce DIMM Xitongshengji (3.17) (GDT-0011)
+tg16	NEC TurboGrafx-16（美版 PC Engine）	NEC TurboGrafx-16 (Meiban PC Engine)
 tgaiden	忍者龙剑传（Tiger）	Renzhelongjianchuan (Tiger)
 tgaiden3	忍者龙剑传 III（Tiger）	Renzhelongjianchuan III (Tiger)
 tgargnf	夜行神龙 夜间飞行（Tiger）	Yexingshenlong Yejianfeixing (Tiger)
@@ -37643,7 +37723,7 @@ tithermos	电子数显恒温器	Dianzishuxianhengwenqi
 titlef	冠军拳击（世界版）	Guanjunquanji (Shijieban)
 titlefj	冠军拳击（日版）	Guanjunquanji (Riban)
 titlefu	冠军拳击（美版）	Guanjunquanji (Meiban)
-tiviboo	Tivi Boo（法版）	Tivi Boo (Faban)
+tiviboo	电视小鬼（法版）	Dianshixiaogui (Faban)
 tjdredd	特警判官（Tiger）	Tejingpanguan (Tiger)
 tjpark	侏罗纪公园（Tiger）	Zhuluojigongyuan (Tiger)
 tjsb	天降神兵（中国版，V137C）	Tianjiangshenbing (Zhongguoban,V137C)
@@ -37851,6 +37931,7 @@ tomyegga	闪亮星颖 PritamaGO 粉红（日版）	Shanliangxingying PritamaGO F
 tomyeggb	闪亮星颖 PritamaGO 薄荷蓝（日版）	Shanliangxingying PritamaGO Bohelan (Riban)
 tomyspt	美妙旋律 智能播放器（日版）	Meimiaoxuanlv Zhinengbofangqi (Riban)
 tondemo	危机重重（日版）	Weijichongchong (Riban)
+tongzi	童子麻雀	Tongzimaque
 tonpuu	东风麻雀 [博彩]（日版）	Dongfengmaque [Bocai] (Riban)
 tonton	火热火热动物乐园（日版）	Huorehuoredongwuleyuan (Riban)
 tontonb	东东 [博彩]（日版，第 1 套）	Dongdong [Bocai] (Riban,Di 1 Tao)
@@ -37969,7 +38050,7 @@ toursol	纸牌锦标赛（V1.06，08/03/95）	Zhipaijinbiaosai (V1.06,08/03/95)
 toursol1	纸牌锦标赛（V1.04，06/22/95）	Zhipaijinbiaosai (V1.04,06/22/95)
 tourtab2	虚拟桌球（第 2 套）	Xunizhuoqiu (Di 2 Tao)
 tourtabl	虚拟桌球（第 1 套）	Xunizhuoqiu (Di 1 Tao)
-tourvis	特别刑事调查组PCE 未授权（PC Engine 盗版）	TebiexingshidiaochazuPCE Weishouquan (PC Engine Daoban)
+tourvis	特别刑事调查组PCE 未授权（NEC PC Engine 盗版）	TebiexingshidiaochazuPCE Weishouquan (NEC PC Engine Daoban)
 touryuu	登龙门（V1.1，Apr 14 2005）	Denglongmen (V1.1,Apr 14 2005)
 touryuua	登龙门（V1.1，Mar 11 2005）	Denglongmen (V1.1,Mar 11 2005)
 toutango	巨嘴鸟探戈 连连乐（0100782V，NSW/ACT）	Juzuiniaotange Lianlianle (0100782V,NSW/ACT)
@@ -37993,6 +38074,8 @@ toypop	童话世界	Tonghuashijie
 toyshop	玩具店	Wanjudian
 toysmarch	玩具进行曲（E00:J:A:A:2005011602）	Wanjujinxingqu (E00:J:A:A:2005011602)
 toysmarch2	玩具进行曲 2（F00:J:A:A:2005110400）	Wanjujinxingqu 2 (F00:J:A:A:2005110400)
+tp1983	电视测试图发生器 1983	Dianshiceshitufashengqi 1983
+tp1985	电视测试图发生器 1985	Dianshiceshitufashengqi 1985
 tp2m32	俄罗斯方块 加强版 2（版本 1.0，MegaSystem 32 版本）	Eluosifangkuai Jiaqiangban 2 (Banben 1.0,MegaSystem 32 Banben)
 tp84	时空大战 '84（第 1 套）	Shikongdazhan '84 (Di 1 Tao)
 tp84a	时空大战 '84（第 2 套）	Shikongdazhan '84 (Di 2 Tao)
@@ -38368,9 +38451,9 @@ tvbg3b	电视桌游三合一 西蒙、海战棋、跳棋	Dianshizhuoyousanheyi X
 tvbg3c	电视桌游三合一 拼字、四子棋、翻滚	Dianshizhuoyousanheyi Pinzi、Siziqi、Fangun
 tvbg6a	电视桌游六合一 搞笑六瓶、糖果乐园、饥饿的河马、配对、混图、跳棋	Dianshizhuoyouliuheyi Gaoxiaoliuping、Tangguoleyuan、Jiedehema、Peidui、Huntu、Tiaoqi
 tvbg6b	电视桌游六合一 西蒙、海战棋、捕鼠器、跳棋、连线、翻滚	Dianshizhuoyouliuheyi Ximeng、Haizhanqi、Bushuqi、Tiaoqi、Lianxian、Fangun
-tvboy	TV Boy（PAL）	TV Boy (PAL)
-tvboyii	TV Boy II（PAL）	TV Boy II (PAL)
-tvboyn	TV Boy（PAL）（Nics，NTSC）	TV Boy (PAL) (Nics,NTSC)
+tvboy	电视小子（PAL）	Dianshixiaozi (PAL)
+tvboyii	电视小子 II（PAL）	Dianshixiaozi II (PAL)
+tvboyn	电视小子（Nics，NTSC）	Dianshixiaozi (Nics,NTSC)
 tvc64p	TVC 64	TVC 64
 tvc64pru	TVC 64（俄版）	TVC 64 (Eban)
 tvcapcom	龙之子对卡普空 - 英雄跨世代	Longzhiziduikapukong - Yingxiongkuashidai
@@ -38383,6 +38466,7 @@ tvgm8080	电视游戏 8080	Dianshiyouxi 8080
 tvgogo	GoGo 电视视界	GoGo Dianshishijie
 tvindictr	坦克大作战（Tiger）	Tankedazuozhan (Tiger)
 tvkunio1	热血国夫君 TV! 热血新纪录 遥远的金牌（日版）	Rexueguofujun TV! Rexuexinjilu Yaoyuandejinpai (Riban)
+tvlinkp	电视连接 PAL	Dianshilianjie PAL
 tvmjfc	电视麻将（VTxx 硬件）	Dianshimajiang (VTxx Yingjian)
 tvochken	电视茶犬	Dianshichaquan
 tvpc_dor	电视电脑 哆啦A梦（日版）	Dianshidiannao DuolaAMeng (Riban)
@@ -38558,7 +38642,9 @@ unk198vt	掌机 198 合 1	Zhangji 198 He 1
 unk820501	未知的 Cirsa 老虎机（820501 A 基板）	Weizhide Cirsa Laohuji (820501 A Jiban)
 unk960606	未知的机器（960606-5 基板）（第 1 套）	Weizhidejiqi (960606-5 Jiban) (Di 1 Tao)
 unk960606b	未知的机器（960606-5 基板）（第 2 套）	Weizhidejiqi (960606-5 Jiban) (Di 2 Tao)
+unkamus	未知的 Amusement Inc. 自动贩卖机	Weizhide Amusement Inc. Zidongfanmaiji
 unkanyw	未知的 AnyWorks / 世嘉代币游戏 BIOS	Weizhide AnyWorks / Shijiadaibiyouxi BIOS
+unkbel	未知的 Belatra 老虎机	Weizhide Belatra Laohuji
 unkbubsc	未知的泡泡足球游戏	Weizhidepaopaozuqiuyouxi
 unkch1	新樱桃奖分 '99（超级樱桃奖分 的盗版）（第 1 套）	Xinyingtaojiangfen '99 (Chaojiyingtaojiangfen Dedaoban) (Di 1 Tao)
 unkch2	超级樱桃奖分（超级樱桃奖分 的盗版）	Chaojiyingtaojiangfen (Chaojiyingtaojiangfen Dedaoban)
@@ -39253,6 +39339,7 @@ victoryp	胜利（弹球）	Shengli (Danqiu)
 victorypf	胜利（弹球，法版）	Shengli (Danqiu,Faban)
 victorypg	胜利（弹球，德版）	Shengli (Danqiu,Deban)
 victroad	怒号层圈 胜利之路	Nuhaocengquan Shenglizhilu
+vidbrain	VideoBrain 家用电脑	VideoBrain Jiayongdiannao
 vidchal	视频挑战者	Shipintiaozhanzhe
 videight	八天使	Batianshi
 video21	电子二十一点	Dianziershiyidian
@@ -40262,7 +40349,7 @@ xeviousd	铁板阵（雅达利，第 4 套）	Tiebanzhen (Yadali,Di 4 Tao)
 xexex	新锐惑星（版本 EAA）	Xinruihuoxing (Banben EAA)
 xexexa	新锐惑星（版本 AAA）	Xinruihuoxing (Banben AAA)
 xexexj	新锐惑星（版本 JAA）	Xinruihuoxing (Banben JAA)
-xeye	X'eye（美版，NTSC）	X'eye (Meiban,NTSC)
+xeye	JVC X'eye（美版，NTSC）	JVC X'eye (Meiban,NTSC)
 xfiles	X-档案	X-Dangan
 xfiles2	终极档案（CPU 2.04，显示程序 A2.01）	Zhongjidangan (CPU 2.04,Xianshichengxu A2.01)
 xfiles20	终极档案（CPU 2.00，显示程序 A2.00）	Zhongjidangan (CPU 2.00,Xianshichengxu A2.00)
