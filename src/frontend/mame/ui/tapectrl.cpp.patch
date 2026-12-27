@@ -1,0 +1,11 @@
+--- a/tapectrl.cpp
++++ b/tapectrl.cpp
+@@ -100,7 +100,7 @@
+ 				});
+ 
+ 		// name of tape
+-		item_append(current_display_name(), current_device()->exists() ? current_device()->filename() : "No Tape Image loaded", current_display_flags(), TAPECMD_SELECT);
++		item_append(current_display_name(), current_device()->exists() ? current_device()->filename() : _("No Tape Image loaded"), current_display_flags(), TAPECMD_SELECT);
+ 
+ 		if (current_device()->exists())
+ 		{

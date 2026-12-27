@@ -1,4 +1,3 @@
-diff --git a/machine.cpp b/machine.cpp
 --- a/machine.cpp
 +++ b/machine.cpp
 @@ -8,6 +8,7 @@
@@ -52,7 +51,100 @@ diff --git a/machine.cpp b/machine.cpp
  		}
  		m_manager.http()->clear();
  
-@@ -1355,6 +1378,17 @@
+@@ -947,8 +970,8 @@
+ 	// if no name, bail
+ 	if (!m_saveload_pending_file.empty())
+ 	{
+-		const char *const opname = (m_saveload_schedule == saveload_schedule::LOAD) ? "load" : "save";
+-		const char *const preposname = (m_saveload_schedule == saveload_schedule::LOAD) ? "from" : "to";
++		// whole sentences for each case, so that they can be translated
++		bool const loading = m_saveload_schedule == saveload_schedule::LOAD;
+ 
+ 		// if there are anonymous timers, we can't save just yet, and we can't load yet either
+ 		// because the timers might overwrite data we have loaded
+@@ -956,7 +979,11 @@
+ 		{
+ 			// if more than a second has passed, we're probably screwed
+ 			if ((this->time() - m_saveload_schedule_time) > attotime::from_seconds(1))
+-				popmessage("Error: Unable to %s state %s %s due to pending anonymous timers. See error.log for details.", opname, preposname, m_saveload_pending_file);
++				popmessage(
++						loading
++							? "Error: Unable to load state %s due to pending anonymous timers. See error.log for details."
++							: "Error: Unable to save state %s due to pending anonymous timers. See error.log for details.",
++						m_saveload_pending_file);
+ 			else
+ 				return; // return without cancelling the operation
+ 		}
+@@ -976,29 +1003,46 @@
+ 				switch (saverr)
+ 				{
+ 				case STATERR_INVALID_HEADER:
+-					popmessage("Error: Unable to %s state %s %s due to an invalid header. Make sure the save state is correct for this system.", opname, preposname, m_saveload_pending_file);
++					popmessage(
++							loading
++								? "Error: Unable to load state %s due to an invalid header. Make sure the save state is correct for this system."
++								: "Error: Unable to save state %s due to an invalid header. Make sure the save state is correct for this system.",
++							m_saveload_pending_file);
+ 					break;
+ 
+ 				case STATERR_READ_ERROR:
+-					popmessage("Error: Unable to %s state %s %s due to a read error (file is likely corrupt).", opname, preposname, m_saveload_pending_file);
++					popmessage(
++							loading
++								? "Error: Unable to load state %s due to a read error (file is likely corrupt)."
++								: "Error: Unable to save state %s due to a read error (file is likely corrupt).",
++							m_saveload_pending_file);
+ 					break;
+ 
+ 				case STATERR_WRITE_ERROR:
+-					popmessage("Error: Unable to %s state %s %s due to a write error. Verify there is enough disk space.", opname, preposname, m_saveload_pending_file);
++					popmessage(
++							loading
++								? "Error: Unable to load state %s due to a write error. Verify there is enough disk space."
++								: "Error: Unable to save state %s due to a write error. Verify there is enough disk space.",
++							m_saveload_pending_file);
+ 					break;
+ 
+ 				case STATERR_NONE:
+-				{
+-					const char *const opnamed = (m_saveload_schedule == saveload_schedule::LOAD) ? "Loaded" : "Saved";
+ 					if (!m_save.supported())
+-						popmessage("%s state %s %s.\nWarning: Save states are not officially supported for this system.", opnamed, preposname, m_saveload_pending_file);
++						popmessage(
++								loading
++									? "Loaded state from %s.\nWarning: Save states are not officially supported for this system."
++									: "Saved state to %s.\nWarning: Save states are not officially supported for this system.",
++								m_saveload_pending_file);
+ 					else
+-						popmessage("%s state %s %s.", opnamed, preposname, m_saveload_pending_file);
++						popmessage(loading ? "Loaded state from %s." : "Saved state to %s.", m_saveload_pending_file);
+ 					break;
+-				}
+ 
+ 				default:
+-					popmessage("Error: Unknown error during %s state %s %s.", opname, preposname, m_saveload_pending_file);
++					popmessage(
++							loading
++								? "Error: Unknown error while loading state %s."
++								: "Error: Unknown error while saving state %s.",
++							m_saveload_pending_file);
+ 					break;
+ 				}
+ 
+@@ -1013,7 +1057,11 @@
+ 			}
+ 			else
+ 			{
+-				popmessage("Error: Failed to open %s for %s state operation.", m_saveload_pending_file, opname);
++				popmessage(
++						loading
++							? "Error: Failed to open %s to load the state."
++							: "Error: Failed to open %s to save the state.",
++						m_saveload_pending_file);
+ 			}
+ 		}
+ 	}
+@@ -1355,6 +1403,17 @@
  {
  	// FIXME: this crashes if localtime or gmtime returns nullptr
  	time = t;

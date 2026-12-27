@@ -85,3 +85,23 @@
  
  	if (m_populated_favorites)
  	{
+@@ -1036,7 +1080,18 @@
+ 			line1 = string_format(_("Search: %1$s_"), m_search);
+ 	}
+ 
+-	line2.clear();
++	// DAV HACK
++	// who translated this, and where the cheats are for those who have them on
++	line2 = _("translator-credits");
++	if (line2 == "translator-credits")
++		line2.clear();
++	if (machine().options().cheat())
++	{
++		if (!line2.empty())
++			line2.append("    ");
++		line2.append(_("Cheats: in a game, open the menu and choose Cheat Options"));
++	}
++	// END DAV HACK
+ }
+ 
+ 

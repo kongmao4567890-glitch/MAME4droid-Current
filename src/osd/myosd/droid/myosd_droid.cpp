@@ -156,6 +156,9 @@ static int myosd_plugin_autofire = 0;
 static int myosd_plugin_inputmacro = 0;
 static int myosd_plugin_hiscore = 0;
 
+//how far ROM sets for older versions are accepted (0-2, see romcompat.h)
+static int myosd_droid_romcompat = 2;
+
 //vector options
 static int myosd_droid_vector_beam2x = 1;
 static int myosd_droid_vector_flicker = 0;
@@ -520,6 +523,9 @@ void myosd_droid_setMyValue(int key, int i, int value) {
             break;
         case com_seleuco_mame4droid_Emulator_HISCORE:
             myosd_plugin_hiscore = value;
+            break;
+        case com_seleuco_mame4droid_Emulator_ROMCOMPAT:
+            myosd_droid_romcompat = value;
             break;
         case com_seleuco_mame4droid_Emulator_NETPLAY_ALLOW_PLUGINS:
             myosd_droid_netplay_allow_plugins = value;
@@ -1694,6 +1700,11 @@ int myosd_droid_main(int argc, char **argv) {
         args[n] = "-cheat";
         n++;
     }
+
+    args[n] = "-romcompat";
+    n++;
+    args[n] = myosd_droid_romcompat <= 0 ? "0" : myosd_droid_romcompat == 1 ? "1" : "2";
+    n++;
 
     if(myosd_droid_skip_gameinfo) {
         args[n] = "-skip_gameinfo";

@@ -46,6 +46,9 @@ class Model:
         return [''.join(r.hypotheses[0]).replace('\u2581', ' ').strip() for r in res]
 
 
+# what the model makes of names it does not know
+RUDE = re.compile('鸡巴|阴道|阴茎|屁股|妓|婊|狗屎|他妈|操|性交|强奸|乳|厌食|避孕|自慰|妈的|淫|睾|精液|肛|同性恋')
+
 def is_sentence(text):
     words = re.findall(r"[A-Za-z']{2,}", text)
     return len(words) >= 7 and len(SENTENCE.findall(text)) >= 2
@@ -64,6 +67,9 @@ def faithful(en, zh):
     if re.search(r'\b(?:on|enabled?|activated?)\b', en, re.I) and re.search('关闭|禁用', zh) and not re.search(r'\b(?:off|disabled?|closed?)\b', en, re.I):
         return False
     if re.search('装入|装载', zh) is None and re.search(r'\bload', en, re.I) and re.search('装货|负载', zh):
+        return False
+    new = {w.lower() for w in re.findall('[A-Za-z]{2,}', zh)} - set(re.findall('[a-z]+', en.lower()))
+    if new - {'hp', 'mp', 'ok', 'cpu', 'ko', 'on', 'off'} or RUDE.search(zh):  # made up words
         return False
     if re.search('[\ue000-\uf8ff\ufffd]', zh):  # broken characters
         return False
@@ -132,13 +138,14 @@ def main(cheats, inputs, folder, only=None):
             votes = collections.Counter()
             for n in range(len(ways)):
                 zh = re.sub(r'\s*[(（].*', '', polish(answers[n * len(todo) + i])).rstrip('。.!！ ')
+                zh = zh if en.endswith("'s") else re.sub('(?<=..)的$', '', zh)
                 zh = re.sub('^(?:这是|这个|那个|我有|该|这|那)(?:一|个|只|把|张|台|件|条|辆|支|座|位|种|块|本|名|艘|架|匹|根|颗|套|座)*', '', zh)
                 if re.fullmatch(r'[\u3400-\u9fff·]{1,7}', zh):
                     votes[zh] += 1
             if not votes:
                 continue
             zh, count = votes.most_common(1)[0]
-            if count >= 3 and len(zh) <= len(en) and not re.search(r'(.+)\1', zh):
+            if count >= 4 and len(zh) <= len(en) and not RUDE.search(zh) and not re.search(r'(.+)\1', zh):
                 out.write('%s => %s\n' % (en, zh))
                 good += 1
     print('words: %d of %d' % (good, len(todo)), file=sys.stderr)

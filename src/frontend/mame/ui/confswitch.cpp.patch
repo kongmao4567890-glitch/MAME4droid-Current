@@ -1,0 +1,11 @@
+--- a/confswitch.cpp
++++ b/confswitch.cpp
+@@ -134,7 +134,7 @@
+ 					flags |= FLAG_DEEMPHASIZE;
+ 
+ 				// add the menu item
+-				item_append(field.name(), field.setting_name(), flags, &field);
++				item_append(field.display_name(), _("ioport-setting", field.setting_name()), flags, &field);
+ 			}
+ 
+ 			// track switch groups

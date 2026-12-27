@@ -145,9 +145,9 @@
 	</string-array>
 
 	<string-array name="pref_romcompat_options">
-		<item>关闭（只接受完全一致的 ROM）</item>
-		<item>仅限行为相同的 ROM</item>
-		<item>最大兼容</item>
+		<item>关闭（只接受当前版本的 ROM）</item>
+		<item>只查找改名或移动过的文件</item>
+		<item>最大兼容（还接受旧转储、允许缺少新增文件）</item>
 	</string-array>
 
 	<string-array name="pref_frameskip_options">

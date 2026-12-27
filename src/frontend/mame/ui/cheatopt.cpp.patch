@@ -1,0 +1,43 @@
+--- a/cheatopt.cpp
++++ b/cheatopt.cpp
+@@ -23,7 +23,8 @@
+ #define ITEMREF_CHEATS_ENABLE               ((void *) 0x0001)
+ #define ITEMREF_CHEATS_RESET_ALL            ((void *) 0x0002)
+ #define ITEMREF_CHEATS_RELOAD_ALL           ((void *) 0x0003)
+-#define ITEMREF_CHEATS_FIRST_ITEM           ((void *) 0x0004)
++#define ITEMREF_CHEATS_HELP                 ((void *) 0x0004)
++#define ITEMREF_CHEATS_FIRST_ITEM           ((void *) 0x0005)
+ 
+ 
+ /*-------------------------------------------------
+@@ -94,6 +95,20 @@
+ 		}
+ 	}
+ 
++	// explain how it all works
++	if (ev->itemref == ITEMREF_CHEATS_HELP && ev->iptkey == IPT_UI_SELECT)
++	{
++		ui().popup_time(30, "%s", _("menu-cheat",
++				"How to use cheats\n\n"
++				"Up/Down: choose a cheat\n"
++				"Left/Right: turn it off or on, or change its value\n"
++				"Select: use a cheat marked Set, which works once each time\n"
++				"Clear: put the selected cheat back to its default\n\n"
++				"Enable Cheats pauses or resumes every cheat at once\n"
++				"Reset All turns everything off\n"
++				"Cheats take effect right away and can be changed at any time during the game"));
++	}
++
+ 	// handle reload all
+ 	if (ev->itemref == ITEMREF_CHEATS_RELOAD_ALL && ev->iptkey == IPT_UI_SELECT)
+ 	{
+@@ -168,6 +183,9 @@
+ 
+ 	// add a reload all cheats option
+ 	item_append(_("Reload All"), 0, (void *)ITEMREF_CHEATS_RELOAD_ALL);
++
++	// add the instructions
++	item_append(_("menu-cheat", "How to Use Cheats"), 0, (void *)ITEMREF_CHEATS_HELP);
+ }
+ 
+ menu_cheat::~menu_cheat()

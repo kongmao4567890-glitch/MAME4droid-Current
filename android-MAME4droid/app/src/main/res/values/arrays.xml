@@ -523,9 +523,9 @@
 	</string-array>
 
 	<string-array name="pref_romcompat_options">
-		<item>Off (exact ROM sets only)</item>
-		<item>Same behaviour only</item>
-		<item>Best compatibility</item>
+		<item>Off (current ROM sets only)</item>
+		<item>Find files that were renamed or moved</item>
+		<item>Also accept older dumps and missing new files</item>
 	</string-array>
 
 	<string-array name="pref_romcompat_values">

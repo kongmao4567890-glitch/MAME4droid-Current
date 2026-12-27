@@ -1,0 +1,10 @@
+--- a/luaengine_input.cpp
++++ b/luaengine_input.cpp
+@@ -385,6 +385,7 @@
+ 	ioport_field_type["live"] = sol::property(&ioport_field::live);
+ 	ioport_field_type["type"] = sol::property(&ioport_field::type);
+ 	ioport_field_type["name"] = sol::property(&ioport_field::name);
++	ioport_field_type["display_name"] = sol::property(&ioport_field::display_name);
+ 	ioport_field_type["default_name"] = sol::property(
+ 			[] (ioport_field const &f)
+ 			{

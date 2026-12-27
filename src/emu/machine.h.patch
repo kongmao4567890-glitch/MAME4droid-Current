@@ -1,0 +1,28 @@
+--- a/machine.h
++++ b/machine.h
+@@ -21,6 +21,10 @@
+ 
+ #include <ctime>
+ 
++// declared here rather than with util/language.h, which would define _() for every driver
++namespace util { char const *lang_translate(char const *message); }
++
++
+ //**************************************************************************
+ //  CONSTANTS
+ //**************************************************************************
+@@ -381,7 +385,13 @@
+ 	if (is_null<Format>::value(fmt))
+ 		popup_clear();
+ 	else
+-		popup_message(util::make_format_argument_pack(std::forward<Format>(fmt), std::forward<Params>(args)...));
++	{
++		// use the message in the user interface language if there is one
++		if constexpr (std::is_convertible_v<Format, char const *>)
++			popup_message(util::make_format_argument_pack(util::lang_translate(static_cast<char const *>(fmt)), std::forward<Params>(args)...));
++		else
++			popup_message(util::make_format_argument_pack(std::forward<Format>(fmt), std::forward<Params>(args)...));
++	}
+ }
+ 
+ 

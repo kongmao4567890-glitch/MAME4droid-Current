@@ -64,7 +64,9 @@ COUNTS = {'lives': '%s条命', 'life': '%s条命', 'live': '%s条命', 'credits'
           'joysticks': '%s摇杆', 'strikes': '%s好球', 'bits': '%s位', 'bit': '%s位'}
 NUM = r'(?:[x×]?\d[\d,.]*(?:st|nd|rd|th)?|N)'
 
-TOKEN = re.compile(r"\s+|%p|[A-Za-z0-9][A-Za-z0-9'\-.&*/]*[A-Za-z0-9'.*]|[A-Za-z0-9]|[^\sA-Za-z0-9]")
+# a quoted part of a label, not an apostrophe
+QUOTED = re.compile(r"(?<![A-Za-z0-9'])'([^']*(?:[A-Za-z]'[a-z][^']*)?)'(?![A-Za-z0-9'])")
+TOKEN = re.compile(r"\s+|%p|[A-Za-z0-9][A-Za-z0-9'\-.&*/]*(?:[A-Za-z0-9.*]|(?<=[sS])')|[A-Za-z0-9]|[^\sA-Za-z0-9]")
 
 
 def _spell(word):
@@ -75,6 +77,14 @@ def _spell(word):
     for end, sub in (("'s", ''), ("s'", 's'), ('ies', 'y'), ('es', ''), ('s', '')):
         if w.endswith(end) and len(w) > len(end) + 2 and w[:len(w) - len(end)] + sub in TERMS:
             return TERMS[w[:len(w) - len(end)] + sub] + ('的' if end == "'s" else '')
+    if w.endswith('.') and len(w) > 3:
+        return _spell(w[:-1])
+    m = re.fullmatch(r'([a-z]{3,})(\d[\d\-]*|0x[0-9a-f]+)', w)      # Key1-0, Unknown0400
+    if m and m[1] in TERMS:
+        return TERMS[m[1]] + m[2]
+    m = re.fullmatch(r'(\d+)([a-z]{3,})', w)                          # 25sec
+    if m and m[2] in TERMS:
+        return m[1] + TERMS[m[2]]
     if '-' in w:
         parts = [_spell(p) or (p.upper() if len(p) == 1 or p.isdigit() else None) for p in w.split('-') if p]
         if parts and all(p is not None for p in parts) and HAN.search(''.join(parts)):
@@ -323,7 +333,7 @@ def label(text):
     if core in LINES or core in MACHINE_LINES:
         zh = LINES.get(core) or MACHINE_LINES[core]
     else:
-        zh = tidy(phrase(core))
+        zh = tidy(phrase(QUOTED.sub('“\\1”', core)))
     if zh == core or not HAN.search(zh):
         return None
     lead = text[:len(text) - len(text.lstrip())]

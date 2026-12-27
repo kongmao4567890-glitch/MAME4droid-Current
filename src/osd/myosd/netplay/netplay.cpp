@@ -135,6 +135,9 @@
 #include <netinet/in.h>
 #include <android/log.h>
 
+/* the user interface language, for the status line; util/language.h would define _() here */
+namespace util { char const *lang_translate(char const *message); }
+
 #define NLOG(...) do { if(NETPLAY_LOG_ENABLED) __android_log_print(ANDROID_LOG_DEBUG, "MAME4droid_Netplay", __VA_ARGS__); } while(0)
 #define NLOG_VERBOSE(...) do { if(0) __android_log_print(ANDROID_LOG_DEBUG, "MAME4droid_Netplay", __VA_ARGS__); } while(0)
 
@@ -675,14 +678,15 @@ void netplay_post_frame_net(netplay_t *handle)
             if (jsev > sev) sev = jsev;
             const char *quality = (sev == 2) ? "RED" : (sev == 1) ? "YELLOW" : "GREEN";
 
-            char buf[128];
-            snprintf(buf, sizeof(buf), "STATS:%s:%s | Ping %ums | Jitter %ums | Delay %uf%s",
-                     quality,
-                     handle->mode == NETPLAY_MODE_ROLLBACK ? "Rollback" : "Lockstep",
+            char buf[256];
+            char text[224];
+            snprintf(text, sizeof(text), util::lang_translate("%s | Ping %ums | Jitter %ums | Delay %uf%s"),
+                     util::lang_translate(handle->mode == NETPLAY_MODE_ROLLBACK ? "Rollback" : "Lockstep"),
                      (unsigned)handle->smoothed_rtt,
                      (unsigned)jitter,
                      (unsigned)((handle->frame_skip + 1) / 2),
-                     handle->is_auto_frameskip ? " (Auto)" : "");
+                     handle->is_auto_frameskip ? util::lang_translate(" (Auto)") : "");
+            snprintf(buf, sizeof(buf), "STATS:%s:%s", quality, text);
             handle->netplay_warn(buf);
         }
     }

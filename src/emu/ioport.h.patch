@@ -1,4 +1,3 @@
-diff --git a/ioport.h b/ioport.h
 --- a/ioport.h
 +++ b/ioport.h
 @@ -399,6 +399,9 @@
@@ -11,7 +10,15 @@ diff --git a/ioport.h b/ioport.h
  
  public:
  	// directions
-@@ -889,6 +892,9 @@
+@@ -604,6 +607,7 @@
+ 
+ 	u8 impulse() const noexcept { return m_impulse; }
+ 	std::string name() const;
++	std::string display_name() const; // name in the user interface language - not for looking fields up
+ 	const char *specific_name() const noexcept { return m_name; }
+ 	const input_seq &seq(input_seq_type seqtype = SEQ_TYPE_STANDARD) const noexcept;
+ 	const input_seq &defseq(input_seq_type seqtype = SEQ_TYPE_STANDARD) const noexcept;
+@@ -889,6 +893,9 @@
  // live device field information
  class dynamic_field
  {
@@ -21,7 +28,7 @@ diff --git a/ioport.h b/ioport.h
  public:
  	// construction/destruction
  	dynamic_field(ioport_field &field);
-@@ -960,6 +966,10 @@
+@@ -960,6 +967,10 @@
  	digital_joystick &digjoystick(int player, int joysticknum);
  	int count_players() const noexcept;
  	s32 frame_interpolate(s32 oldval, s32 newval);

@@ -1,0 +1,47 @@
+--- a/analogipt.cpp
++++ b/analogipt.cpp
+@@ -121,7 +121,7 @@
+ 	float const nameavail(1.0F - (lr_border() * 2.0F) - extrawidth);
+ 	float namewidth(0.0F);
+ 	for (field_data &data : m_field_data)
+-		namewidth = (std::min)((std::max)(get_string_width(data.field.get().name()), namewidth), nameavail);
++		namewidth = (std::min)((std::max)(get_string_width(data.field.get().display_name()), namewidth), nameavail);
+ 
+ 	// make a box or two
+ 	rgb_t const fgcolor(ui().colors().text_color());
+@@ -212,7 +212,7 @@
+ 		bool const selected(&data.field.get() == selfield);
+ 		rgb_t const fieldcolor(selected ? ui().colors().selected_color() : fgcolor);
+ 		draw_text_normal(
+-				data.field.get().name(),
++				data.field.get().display_name(),
+ 				nameleft, liney, namewidth,
+ 				text_layout::text_justify::LEFT, text_layout::word_wrapping::NEVER,
+ 				fieldcolor);
+@@ -635,22 +635,22 @@
+ 		{
+ 		default:
+ 		case ANALOG_ITEM_KEYSPEED:
+-			text = string_format(_("menu-analoginput", "%1$s Increment/Decrement Speed"), field->name());
++			text = string_format(_("menu-analoginput", "%1$s Increment/Decrement Speed"), field->display_name());
+ 			data.cur = settings.delta;
+ 			break;
+ 
+ 		case ANALOG_ITEM_CENTERSPEED:
+-			text = string_format(_("menu-analoginput", "%1$s Auto-centering Speed"), field->name());
++			text = string_format(_("menu-analoginput", "%1$s Auto-centering Speed"), field->display_name());
+ 			data.cur = settings.centerdelta;
+ 			break;
+ 
+ 		case ANALOG_ITEM_REVERSE:
+-			text = string_format(_("menu-analoginput", "%1$s Reverse"), field->name());
++			text = string_format(_("menu-analoginput", "%1$s Reverse"), field->display_name());
+ 			data.cur = settings.reverse;
+ 			break;
+ 
+ 		case ANALOG_ITEM_SENSITIVITY:
+-			text = string_format(_("menu-analoginput", "%1$s Sensitivity"), field->name());
++			text = string_format(_("menu-analoginput", "%1$s Sensitivity"), field->display_name());
+ 			data.cur = settings.sensitivity;
+ 			break;
+ 		}

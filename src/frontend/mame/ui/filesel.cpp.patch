@@ -1,0 +1,23 @@
+--- a/filesel.cpp
++++ b/filesel.cpp
+@@ -332,17 +332,17 @@
+ 
+ 		case SELECTOR_ENTRY_TYPE_DRIVE:
+ 			text = entry->basename;
+-			subtext = "[DRIVE]";
++			subtext = _("[DRIVE]");
+ 			break;
+ 
+ 		case SELECTOR_ENTRY_TYPE_DIRECTORY:
+ 			text = entry->basename;
+-			subtext = "[DIR]";
++			subtext = _("[DIR]");
+ 			break;
+ 
+ 		case SELECTOR_ENTRY_TYPE_FILE:
+ 			text = entry->basename;
+-			subtext = "[FILE]";
++			subtext = _("[FILE]");
+ 			break;
+ 	}
+ 	item_append(std::move(text), std::move(subtext), 0, (void *) entry);

@@ -1,0 +1,34 @@
+--- a/cheat.cpp
++++ b/cheat.cpp
+@@ -79,6 +79,7 @@
+ #include "ui/ui.h"
+ #include "ui/menu.h"
+ 
++#include "language.h"
+ #include "corestr.h"
+ #include "emuopts.h"
+ #include "fileio.h"
+@@ -966,12 +967,12 @@
+ 	else if (is_oneshot())
+ 	{
+ 		// if we have no parameter and no run or off script, it's a oneshot cheat
+-		state = "Set";
++		state = _("menu-cheat", "Set");
+ 	}
+ 	else if (is_onoff())
+ 	{
+ 		// if we have no parameter, it's just on/off
+-		state = (m_state == SCRIPT_STATE_RUN) ? "On" : "Off";
++		state = (m_state == SCRIPT_STATE_RUN) ? _("On") : _("Off");
+ 		flags = (m_state != 0) ? ui::menu::FLAG_LEFT_ARROW : ui::menu::FLAG_RIGHT_ARROW;
+ 	}
+ 	else if (m_parameter != nullptr)
+@@ -979,7 +980,7 @@
+ 		// if we have a value parameter, compute it
+ 		if (m_state == SCRIPT_STATE_OFF)
+ 		{
+-			state = is_oneshot_parameter() ? "Set" : "Off";
++			state = is_oneshot_parameter() ? _("menu-cheat", "Set") : _("Off");
+ 			flags = ui::menu::FLAG_RIGHT_ARROW;
+ 		}
+ 		else

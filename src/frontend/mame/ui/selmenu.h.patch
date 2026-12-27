@@ -1,0 +1,14 @@
+--- a/selmenu.h
++++ b/selmenu.h
+@@ -412,6 +412,11 @@
+ 		return false;
+ 	}
+ 
++	// DAV HACK: the artwork waits for the selection to settle
++	void const                              *m_art_selection = nullptr;
++	std::chrono::steady_clock::time_point   m_art_selected_at;
++	// END DAV HACK
++
+ 	bool        m_ui_error;
+ 	std::string m_error_text;
+ 

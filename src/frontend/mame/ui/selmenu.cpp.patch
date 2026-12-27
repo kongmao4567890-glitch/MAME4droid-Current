@@ -1,4 +1,3 @@
-diff --git a/selmenu.cpp b/selmenu.cpp
 --- a/selmenu.cpp
 +++ b/selmenu.cpp
 @@ -48,6 +48,40 @@
@@ -80,3 +79,47 @@ diff --git a/selmenu.cpp b/selmenu.cpp
  				return std::make_tuple(IPT_UI_BACK, false, true);
  			}
  			else
+@@ -3663,6 +3713,25 @@
+ 	ui_system_info const *system;
+ 	get_selection(software, system);
+ 
++	// DAV HACK
++	// An image is looked for under many names in every artwork folder, slow enough on
++	// Android storage to make paging through the list stutter. Wait for the selection
++	// to settle, with the panel empty until then.
++	void const *const selected(software ? static_cast<void const *>(software) : static_cast<void const *>(system));
++	bool const loaded(
++			(software && (!software->startempty || !system))
++				? m_cache.snapx_software_is(software)
++				: (system && m_cache.snapx_driver_is(system->driver)));
++	auto const now(std::chrono::steady_clock::now());
++	if (m_art_selection != selected)
++	{
++		m_art_selection = selected;
++		m_art_selected_at = now;
++	}
++	if (!loaded && !m_switch_image && ((now - m_art_selected_at) < std::chrono::milliseconds(150)))
++		return;
++	// END DAV HACK
++
+ 	if (software && (!software->startempty || !system))
+ 	{
+ 		m_cache.set_snapx_driver(nullptr);
+@@ -3876,7 +3945,7 @@
+ 	std::ostringstream str;
+ 	if (!auditor.records().empty())
+ 	{
+-		str << "System media audit failed:\n";
++		str << _("System media audit failed:\n");
+ 		auditor.summarize(nullptr, &str);
+ 		osd_printf_info(std::move(str).str());
+ 		str.str("");
+@@ -3895,7 +3964,7 @@
+ 	std::ostringstream str;
+ 	if (!auditor.records().empty())
+ 	{
+-		str << "Software media audit failed:\n";
++		str << _("Software media audit failed:\n");
+ 		auditor.summarize(nullptr, &str);
+ 		osd_printf_info(std::move(str).str());
+ 		str.str("");

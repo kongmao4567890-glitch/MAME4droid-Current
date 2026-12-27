@@ -23,6 +23,8 @@
 #include "modules/font/font_module.h"
 #include "modules/osdmodule.h"
 
+#include "myosd.h"
+
 #include "bitmap.h"
 #include "palette.h"
 
@@ -33,6 +35,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include <algorithm>
 #include <cerrno>
 #include <cmath>
 #include <cstdint>
@@ -255,9 +258,8 @@ public:
 	virtual bool get_bitmap(char32_t chnum, bitmap_argb32 &bitmap, std::int32_t &width, std::int32_t &xoffs, std::int32_t &yoffs) override;
 
 private:
-	// glyphs are rasterized at this cell height and scaled down by the
-	// core to the UI text size, so this is the supersampling headroom
-	static constexpr float CELL_HEIGHT = 128.0f;
+	static float cell_height();
+	static bool is_cjk(char32_t ch);
 
 	loaded_font *load_candidate(std::string const &path, size_t index);
 	loaded_font *find_glyph(char32_t chnum, int &glyph);
@@ -267,10 +269,42 @@ private:
 	std::set<std::string> m_rejected;                   // fallback files that failed to parse
 	AFontMatcher *m_matcher = nullptr;
 	std::string m_family;
+	bool m_cjk_java = false; // the CJK font is one only Java can read, so don't look for it again
 	int m_cell = 0;         // full line box height in pixels (returned from open)
 	int m_baseline = 0;     // baseline row inside the cell
 	float m_em_px = 0.0f;   // em size in pixels, so fallback fonts match the primary's optical size
 };
+
+
+//-------------------------------------------------
+//  cell_height - height to rasterize glyphs at
+//
+//  The core scales them down to the UI text size. The largest text
+//  is 15 lines to the screen, so anything above that is time wasted
+//  each time a page of Chinese shows a few hundred new glyphs.
+//-------------------------------------------------
+
+float osd_font_droid::cell_height()
+{
+	int const lines = myosd_display_height_osd / 15;
+	int const turned = (std::max)(myosd_display_width_osd, myosd_display_height_osd) / 25;
+	return float((std::clamp)((std::max)(lines, turned), 48, 128));
+}
+
+
+//-------------------------------------------------
+//  is_cjk - hanzi, kana, hangul and the
+//  punctuation and full width forms with them
+//-------------------------------------------------
+
+bool osd_font_droid::is_cjk(char32_t ch)
+{
+	return ((ch >= 0x2e80) && (ch <= 0x9fff))
+			|| ((ch >= 0xac00) && (ch <= 0xd7af))
+			|| ((ch >= 0xf900) && (ch <= 0xfaff))
+			|| ((ch >= 0xff00) && (ch <= 0xffef))
+			|| ((ch >= 0x20000) && (ch <= 0x3ffff));
+}
 
 
 //-------------------------------------------------
@@ -368,7 +402,7 @@ bool osd_font_droid::open(std::string const &font_path, std::string const &orig_
 	// cell and every bitmap is produced at full cell height
 	int ascent, descent, linegap;
 	stbtt_GetFontVMetrics(&font->info, &ascent, &descent, &linegap);
-	font->scale = stbtt_ScaleForPixelHeight(&font->info, CELL_HEIGHT);
+	font->scale = stbtt_ScaleForPixelHeight(&font->info, cell_height());
 	m_cell = int(std::ceil((ascent - descent) * font->scale));
 	m_baseline = int(ascent * font->scale + 0.5f);
 	m_em_px = font->scale / stbtt_ScaleForMappingEmToPixels(&font->info, 1.0f);
@@ -392,6 +426,7 @@ void osd_font_droid::close()
 {
 	m_fonts.clear();
 	m_rejected.clear();
+	m_cjk_java = false;
 	if (m_matcher)
 	{
 		pAFontMatcher_destroy(m_matcher);
@@ -437,6 +472,9 @@ loaded_font *osd_font_droid::find_glyph(char32_t chnum, int &glyph)
 		if (glyph)
 			return f.get();
 	}
+
+	if (m_cjk_java && is_cjk(chnum))
+		return nullptr;
 
 	// ask the system which font covers this character
 	if (m_matcher)
@@ -497,6 +535,8 @@ loaded_font *osd_font_droid::find_glyph(char32_t chnum, int &glyph)
 	}
 
 	__android_log_print(ANDROID_LOG_DEBUG, "MAME4droid.so", "font: no stb glyph for U+%04X, trying Java renderer", unsigned(chnum));
+	if (is_cjk(chnum))
+		m_cjk_java = true;
 	return nullptr;
 }
 
@@ -543,7 +583,6 @@ bool osd_font_droid::get_bitmap_java(char32_t chnum, bitmap_argb32 &bitmap, std:
 	yoffs = 0;
 	free(data);
 
-	__android_log_print(ANDROID_LOG_DEBUG, "MAME4droid.so", "font: java render U+%04X %dx%d adv=%d", unsigned(chnum), w, h, int(width));
 	return true;
 }
 

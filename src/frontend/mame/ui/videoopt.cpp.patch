@@ -1,0 +1,33 @@
+--- a/videoopt.cpp
++++ b/videoopt.cpp
+@@ -64,7 +64,7 @@
+ 	}
+ 
+ 	// add option for snapshot target
+-	item_append("Snapshot", 0, &machine().video().snapshot_target());
++	item_append(_("Snapshot"), 0, &machine().video().snapshot_target());
+ 	item_append(menu_item_type::SEPARATOR);
+ }
+ 
+@@ -151,15 +151,15 @@
+ 
+ 	{
+ 		// add a rotate item
+-		const auto *subtext = u8"";
++		char const *subtext = "";
+ 		switch (m_config_target.orientation())
+ 		{
+-		case ROT0:      subtext = u8"None";     break;
+-		case ROT90:     subtext = u8"CW 90°";   break;
+-		case ROT180:    subtext = u8"180°";     break;
+-		case ROT270:    subtext = u8"CCW 90°";  break;
++		case ROT0:      subtext = _("None");     break;
++		case ROT90:     subtext = _(u8"CW 90°");   break;
++		case ROT180:    subtext = reinterpret_cast<char const *>(u8"180°"); break;
++		case ROT270:    subtext = _(u8"CCW 90°");  break;
+ 		}
+-		item_append(_("Rotate"), (char const *)subtext, FLAG_LEFT_ARROW | FLAG_RIGHT_ARROW, reinterpret_cast<void *>(ITEM_ROTATE));
++		item_append(_("Rotate"), subtext, FLAG_LEFT_ARROW | FLAG_RIGHT_ARROW, reinterpret_cast<void *>(ITEM_ROTATE));
+ 	}
+ 
+ 	// cropping

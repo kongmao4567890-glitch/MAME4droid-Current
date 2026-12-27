@@ -1,7 +1,24 @@
-diff --git a/state.cpp b/state.cpp
 --- a/state.cpp
 +++ b/state.cpp
-@@ -220,7 +220,12 @@
+@@ -66,6 +66,8 @@
+ 
+ std::string menu_load_save_state_base::s_last_file_selected;
+ 
++static constexpr std::string_view translator_credits = "translator-credits";
++
+ 
+ //-------------------------------------------------
+ //  file_entry ctor
+@@ -202,7 +204,7 @@
+ 		// get the time as a local time string
+ 		char time_string[128];
+ 		auto last_modified_time_t = std::chrono::system_clock::to_time_t(entry->last_modified());
+-		std::strftime(time_string, sizeof(time_string), "%c", std::localtime(&last_modified_time_t));
++		std::strftime(time_string, sizeof(time_string), _("menu-savestate", "%c"), std::localtime(&last_modified_time_t));
+ 
+ 		// format the text
+ 		std::string text = util::string_format("%s: %s",
+@@ -220,7 +222,12 @@
  
  	if (m_entries_vec.empty())
  	{
@@ -15,7 +32,7 @@ diff --git a/state.cpp b/state.cpp
  		set_selection(nullptr);
  	}
  	item_append(menu_item_type::SEPARATOR);
-@@ -431,11 +436,66 @@
+@@ -431,11 +438,66 @@
  	}
  	else
  	{
@@ -82,3 +99,33 @@ diff --git a/state.cpp b/state.cpp
  //-------------------------------------------------
  //  custom_pointer_updated - override pointer
  //  handling
+@@ -461,7 +523,7 @@
+ 	autopause_menu<>::recompute_metrics(width, height, aspect);
+ 
+ 	// set up custom render proc
+-	set_custom_space(0.0F, (2.0F * line_height()) + (3.0F * tb_border()));
++	set_custom_space(0.0F, (3.0F * line_height()) + (3.0F * tb_border()));
+ }
+ 
+ 
+@@ -471,7 +533,7 @@
+ 
+ void menu_load_save_state_base::custom_render(uint32_t flags, void *selectedref, float top, float bottom, float origx1, float origy1, float origx2, float origy2)
+ {
+-	std::string_view text[2];
++	std::string_view text[3];
+ 	unsigned count(0U);
+ 
+ 	// add fixed footer if supplied
+@@ -486,6 +548,11 @@
+ 		text[count++] = m_delete_prompt;
+ 	}
+ 
++	// say who translated this if the language has translator credits
++	std::string_view const credits(_(translator_credits));
++	if (translator_credits != credits)
++		text[count++] = credits;
++
+ 	// draw the footer box if necessary
+ 	if (count)
+ 	{

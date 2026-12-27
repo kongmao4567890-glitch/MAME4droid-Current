@@ -1,0 +1,20 @@
+--- a/devopt.cpp
++++ b/devopt.cpp
+@@ -307,7 +307,7 @@
+ 						if (setting.value() == field.defvalue())
+ 						{
+ 							def = true;
+-							util::stream_format(dips_opt, _("  %1$s    [default: %2$s]\n"), field.specific_name(), setting.name());
++							util::stream_format(dips_opt, _("  %1$s    [default: %2$s]\n"), field.display_name(), _("ioport-setting", setting.name()));
+ 							break;
+ 						}
+ 					}
+@@ -323,7 +323,7 @@
+ 						if (setting.value() == field.defvalue())
+ 						{
+ 							def = true;
+-							util::stream_format(confs_opt, _("  %1$s    [default: %2$s]\n"), field.specific_name(), setting.name());
++							util::stream_format(confs_opt, _("  %1$s    [default: %2$s]\n"), field.display_name(), _("ioport-setting", setting.name()));
+ 							break;
+ 						}
+ 					}
