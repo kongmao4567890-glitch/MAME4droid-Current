@@ -1,0 +1,140 @@
+name: 编译安卓版
+
+on:
+  push:
+    branches: [main, claude/magical-ptolemy-35k21g]
+    paths:
+      - 'src/**'
+      - 'scripts/**'
+      - 'tools/**'
+      - 'android-MAME4droid/**'
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  MAME_TAG: mame0289
+  MAME_SHA256: 0929cc749afabcef892900e10dd90bd8b05f94a7dde8f367ac6a5d2082589f84
+  NDK_VERSION: 28.2.13676358
+  LIB: android-MAME4droid/app/src/main/jniLibs/arm64-v8a/libMAME4droid.so
+
+jobs:
+  # The core takes ~20 CPU hours, so skip it when nothing it is built from changed
+  plan:
+    name: 检查核心缓存
+    runs-on: ubuntu-24.04
+    outputs:
+      key: ${{ steps.key.outputs.key }}
+      hit: ${{ steps.lib.outputs.cache-hit }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: key
+        run: |
+          jni=android-MAME4droid/app/src/main/jni
+          sum=$(git ls-files -s src scripts tools/android $jni | cat - <(echo "$MAME_SHA256 $NDK_VERSION") | sha256sum | cut -c1-20)
+          echo "key=lib-$sum" >> "$GITHUB_OUTPUT"
+      - id: lib
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.LIB }}
+          key: ${{ steps.key.outputs.key }}
+          lookup-only: true
+
+  native:
+    name: 编译核心 ${{ matrix.shard }}
+    needs: plan
+    if: needs.plan.outputs.hit != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/native-setup
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ccache-${{ matrix.shard }}-${{ needs.plan.outputs.key }}
+          restore-keys: ccache-${{ matrix.shard }}-
+      - run: tools/android/build_native.sh "$MAME"
+        env:
+          SHARD: ${{ matrix.shard }}/18
+      - run: ccache -s && tar -C "$CCACHE_DIR" -cf ccache.tar .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ccache-${{ matrix.shard }}
+          path: ccache.tar
+          compression-level: 0
+          retention-days: 1
+
+  link:
+    name: 链接核心
+    needs: [plan, native]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/native-setup
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ccache-*
+          path: shards
+      - run: |
+          mkdir -p "$CCACHE_DIR"
+          for t in shards/*/ccache.tar; do tar -C "$CCACHE_DIR" -xf "$t"; rm "$t"; done
+          ccache -z
+      - run: tools/android/build_native.sh "$MAME"
+      - run: |
+          ccache -s
+          "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip" --strip-unneeded \
+            -o "$LIB" "$MAME/build/android/bin/arm64/libMAME4droid.so"
+          ls -l "$LIB"
+      - uses: actions/cache/save@v4
+        with:
+          path: ${{ env.LIB }}
+          key: ${{ needs.plan.outputs.key }}
+
+  apk:
+    name: 打包 APK
+    needs: [plan, link]
+    if: ${{ !cancelled() && (needs.link.result == 'success' || needs.plan.outputs.hit == 'true') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.LIB }}
+          key: ${{ needs.plan.outputs.key }}
+          fail-on-cache-miss: true
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.14.3
+      - run: tools/android/package.sh out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 金手指版
+          path: out/*汉化金手指版*
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 非金手指版
+          path: out/*汉化非金手指版*
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 源码
+          path: out/*源码*
+          compression-level: 0

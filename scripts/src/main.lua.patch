@@ -1,0 +1,31 @@
+diff --git a/main.lua b/main.lua
+--- a/main.lua
++++ b/main.lua
+@@ -24,6 +24,7 @@
+ 	uuid (os.uuid(_target .. "_" .. _subtarget))
+ 	kind "ConsoleApp"
+ 
++if _OPTIONS["osd"]~="myosd" then -- MAME4droid: osd/myosd.lua names and links its own library
+ 	configuration { "android*" }
+ 		targetprefix "lib"
+ 		targetname "main"
+@@ -38,6 +39,7 @@
+ 			"GLESv2",
+ 			"SDL2",
+ 		}
++end
+ 
+ 	configuration {  }
+ 
+@@ -88,7 +90,10 @@
+ 
+ 	configuration { }
+ 
+-	if _OPTIONS["targetos"]=="android" then
++	if _OPTIONS["osd"]=="myosd" then
++		targetsuffix ""
++		targetdir(MAME_DIR .. _OPTIONS["build-dir"] .. "/android/bin/arm64")
++	elseif _OPTIONS["targetos"]=="android" then
+ 		files {
+ 			MAME_DIR .. "src/osd/sdl/android_main.cpp",
+ 		}

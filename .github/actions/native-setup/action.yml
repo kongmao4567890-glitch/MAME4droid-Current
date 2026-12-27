@@ -1,0 +1,28 @@
+name: Prepare the native build
+description: NDK, ccache, and the MAME source with this port laid over it
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        ndk=$ANDROID_HOME/ndk/$NDK_VERSION
+        if [ ! -d "$ndk" ]; then
+          for i in 1 2 3; do yes 2>/dev/null | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION" > /dev/null && break; sleep 20; done || true
+        fi
+        test -d "$ndk"
+        sudo apt-get install -y -qq ccache || { sudo apt-get update -qq; sudo apt-get install -y -qq ccache; }
+        {
+          echo "ANDROID_NDK_HOME=$ndk"
+          echo "MAME=$HOME/mame"
+          echo "CCACHE_DIR=$HOME/ccache"
+          echo "CCACHE_COMPILERCHECK=string:$NDK_VERSION"
+          echo "CCACHE_MAXSIZE=8G"
+        } >> "$GITHUB_ENV"
+    - shell: bash
+      run: |
+        curl -fsSL --retry 5 -o mame.tgz "https://github.com/mamedev/mame/archive/refs/tags/$MAME_TAG.tar.gz"
+        echo "$MAME_SHA256  mame.tgz" | sha256sum -c
+        mkdir -p "$MAME"
+        tar -xzf mame.tgz -C "$MAME" --strip-components=1
+        rm mame.tgz
+        tools/android/prepare_mame.sh "$MAME"
