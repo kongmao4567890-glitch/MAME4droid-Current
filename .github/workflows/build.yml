@@ -68,7 +68,7 @@ jobs:
         env:
           SHARD: ${{ matrix.shard }}/18
       - run: |
-          ccache --evict-older-than 4h
+          ccache --evict-older-than 14400s
           ccache -s
           tar -C "$CCACHE_DIR" -cf ccache.tar .
       - uses: actions/upload-artifact@v4
