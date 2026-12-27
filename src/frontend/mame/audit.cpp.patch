@@ -1,0 +1,118 @@
+--- a/audit.cpp
++++ b/audit.cpp
+@@ -16,6 +16,7 @@
+ #include "emuopts.h"
+ #include "drivenum.h"
+ #include "fileio.h"
++#include "romcompat.h"
+ #include "romload.h"
+ #include "softlist_dev.h"
+ 
+@@ -244,6 +245,7 @@
+ 	std::size_t shared_found(0);
+ 	std::size_t shared_required(0);
+ 	std::size_t parent_found(0);
++	std::size_t expendable(0);
+ 
+ 	// iterate over devices and regions
+ 	std::vector<std::string> searchpath;
+@@ -304,6 +306,15 @@
+ 					}
+ 
+ 					record->set_shared_device(shared_device);
++
++					// older sets don't have it, and that's no reason to reject them
++					if (is_expendable(*record, rom))
++					{
++						expendable++;
++						required--;
++						if (shared_device)
++							shared_required--;
++					}
+ 				}
+ 			}
+ 		}
+@@ -313,7 +324,7 @@
+ 	}
+ 
+ 	// if we only find files that are in the parent and either the set has no unique files or the parent is not found, then assume we don't have the set at all
+-	if ((found == shared_found) && required && (found != required) && ((required != shared_required) || !parent_found))
++	if (((found == shared_found) && required && (found != required) && ((required != shared_required) || !parent_found)) || (!found && expendable))
+ 	{
+ 		m_record_list.clear();
+ 		return NOTFOUND;
+@@ -617,27 +628,18 @@
+ 	// allocate and append a new record
+ 	audit_record &record = *m_record_list.emplace(m_record_list.end(), *rom, media_type::ROM);
+ 
+-	// see if we have a CRC and extract it if so
+-	uint32_t crc = 0;
+-	bool const has_crc = record.expected_hashes().crc(crc);
+-
+ 	// find the file and checksum it, getting the file length along the way
+-	emu_file file(m_enumerator.options().media_path(), searchpath, OPEN_FLAG_READ | OPEN_FLAG_NO_PRELOAD);
+-	file.set_restrict_to_mediapath(1);
+-
+-	// open the file if we can
+-	std::error_condition filerr;
+-	if (has_crc)
+-		filerr = file.open(record.name(), crc);
+-	else
+-		filerr = file.open(record.name());
++	romcompat::rom_file const rom_file(
++			romcompat::open_rom(m_enumerator.options(), searchpath, OPEN_FLAG_READ | OPEN_FLAG_NO_PRELOAD, record.name(), record.expected_hashes()));
+ 
+ 	// if it worked, get the actual length and hashes, then stop
+-	if (!filerr)
+-		record.set_actual(file.hashes(m_validation), file.size());
++	if (rom_file.file)
++		record.set_actual(rom_file.file->hashes(m_validation), rom_file.file->size());
+ 
+ 	// compute the final status
+ 	compute_status(record, rom, record.actual_length() != 0);
++	if (record.actual_length() ? rom_file.older : rom_file.expendable)
++		accept_older(record);
+ 	return record;
+ }
+ 
+@@ -674,6 +676,8 @@
+ 
+ 	// compute the final status
+ 	compute_status(record, rom, !err);
++	if (!err && romcompat::is_older_disk(m_enumerator.options(), record.expected_hashes(), record.actual_hashes()))
++		accept_older(record);
+ 	return record;
+ }
+ 
+@@ -711,6 +715,31 @@
+ }
+ 
+ 
++//-------------------------------------------------
++//  accept_older - the file isn't what's wanted,
++//  but it's what older sets had and it will do
++//-------------------------------------------------
++
++void media_auditor::accept_older(audit_record &record)
++{
++	if (record.status() == audit_status::FOUND_INVALID)
++		record.set_status(audit_status::GOOD, audit_substatus::GOOD_NEEDS_REDUMP);
++	else if (record.substatus() == audit_substatus::NOT_FOUND)
++		record.set_status(audit_status::NOT_FOUND, audit_substatus::NOT_FOUND_OPTIONAL);
++}
++
++
++//-------------------------------------------------
++//  is_expendable - is this file missing only
++//  because the set is older?
++//-------------------------------------------------
++
++bool media_auditor::is_expendable(audit_record const &record, rom_entry const *rom)
++{
++	return (record.substatus() == audit_substatus::NOT_FOUND_OPTIONAL) && !ROM_ISOPTIONAL(rom);
++}
++
++
+ //-------------------------------------------------
+ //  audit_record - constructor
+ //-------------------------------------------------

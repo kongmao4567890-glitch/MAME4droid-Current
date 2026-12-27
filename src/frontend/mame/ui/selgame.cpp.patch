@@ -1,7 +1,14 @@
-diff --git a/selgame.cpp b/selgame.cpp
 --- a/selgame.cpp
 +++ b/selgame.cpp
-@@ -194,6 +194,13 @@
+@@ -30,6 +30,7 @@
+ #include "emuopts.h"
+ #include "fileio.h"
+ #include "rendutil.h"
++#include "romcompat.h"
+ #include "romload.h"
+ #include "softlist_dev.h"
+ #include "uiinput.h"
+@@ -194,6 +195,13 @@
  //  handle
  //-------------------------------------------------
  
@@ -15,7 +22,7 @@ diff --git a/selgame.cpp b/selgame.cpp
  bool menu_select_game::handle(event const *ev)
  {
  	if (!m_prev_selected && (item_count() > 0))
-@@ -283,6 +290,16 @@
+@@ -283,6 +291,16 @@
  			}
  		}
  	}
@@ -32,7 +39,27 @@ diff --git a/selgame.cpp b/selgame.cpp
  
  	return changed;
  }
-@@ -1015,12 +1032,25 @@
+@@ -453,6 +471,19 @@
+ 		int const drivnum = driver_list::find(drivername);
+ 		if (0 <= drivnum)
+ 			included[drivnum] = true;
++
++		// sets for older versions may go by another name
++		if (machine().options().int_value(OPTION_ROMCOMPAT))
++		{
++			romcompat::for_each_machine_in(
++					drivername,
++					[&included] (char const *name)
++					{
++						int const current = driver_list::find(name);
++						if (0 <= current)
++							included[current] = true;
++					});
++		}
+ 	}
+ 
+ 	// now check and include NONE_NEEDED
+@@ -1015,12 +1046,25 @@
  
  void menu_select_game::make_topbox_text(std::string &line0, std::string &line1, std::string &line2) const
  {

@@ -33,4 +33,4 @@ with open(os.path.join(ws, 'shard.mk'), 'w') as f:
     f.write('.PHONY: all $(P)\nall: $(P)\n' .replace('$(P)', ' '.join('p%d' % i for i in range(len(mine)))))
     for i, (p, objs) in enumerate(sorted(mine.items())):
         f.write('p%d:\n\t+@$(MAKE) --no-print-directory -f %s config=release CC="$(CC)" CXX="$(CXX)" AR="$(AR)" %s\n' % (i, p, ' '.join(objs)))
-sys.exit(subprocess.call(make + ['-f', 'shard.mk']))
+sys.exit(subprocess.call(make + ['-k', '-f', 'shard.mk']))

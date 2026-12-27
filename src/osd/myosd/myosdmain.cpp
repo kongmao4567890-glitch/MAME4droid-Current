@@ -21,6 +21,7 @@
 #include "fileio.h"
 #include "gamedrv.h"
 #include "drivenum.h"
+#include "romcompat.h"
 #include "romload.h"
 #include "screen.h"
 #include "softlist_dev.h"
@@ -670,6 +671,16 @@ static std::vector<myosd_game_info> get_game_list(running_machine &machine)
         int const drivnum = driver_list::find(drivername);
         if (0 <= drivnum)
             included[drivnum] = true;
+
+        // sets for older versions may go by another name
+        if (machine.options().int_value(OPTION_ROMCOMPAT))
+        {
+            romcompat::for_each_machine_in(drivername, [&included](char const *name) {
+                int const current = driver_list::find(name);
+                if (0 <= current)
+                    included[current] = true;
+            });
+        }
     }
 
     // add romless machines too.

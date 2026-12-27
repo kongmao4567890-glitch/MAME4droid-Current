@@ -67,7 +67,10 @@ jobs:
       - run: tools/android/build_native.sh "$MAME"
         env:
           SHARD: ${{ matrix.shard }}/18
-      - run: ccache -s && tar -C "$CCACHE_DIR" -cf ccache.tar .
+      - run: |
+          ccache --evict-older-than 4h
+          ccache -s
+          tar -C "$CCACHE_DIR" -cf ccache.tar .
       - uses: actions/upload-artifact@v4
         with:
           name: ccache-${{ matrix.shard }}

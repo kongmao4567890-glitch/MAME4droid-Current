@@ -1,0 +1,11 @@
+--- a/audit.h
++++ b/audit.h
+@@ -166,6 +166,8 @@
+ 	audit_record &audit_one_rom(const std::vector<std::string> &searchpath, const rom_entry *rom);
+ 	template <typename... T> audit_record &audit_one_disk(const rom_entry *rom, T &&... args);
+ 	void compute_status(audit_record &record, const rom_entry *rom, bool found);
++	static void accept_older(audit_record &record);
++	static bool is_expendable(audit_record const &record, rom_entry const *rom);
+ 
+ 	// internal state
+ 	record_list                 m_record_list;

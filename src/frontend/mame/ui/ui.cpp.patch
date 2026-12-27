@@ -1,7 +1,14 @@
-diff --git a/ui.cpp b/ui.cpp
 --- a/ui.cpp
 +++ b/ui.cpp
-@@ -52,6 +52,13 @@
+@@ -40,6 +40,7 @@
+ #include "cheat.h"
+ #include "rendfont.h"
+ #include "rendlay.h"
++#include "romcompat.h"
+ #include "romload.h"
+ #include "screen.h"
+ #include "speaker.h"
+@@ -52,6 +53,13 @@
  #include <functional>
  #include <type_traits>
  
@@ -15,7 +22,7 @@ diff --git a/ui.cpp b/ui.cpp
  
  /***************************************************************************
      LOCAL VARIABLES
-@@ -925,8 +932,310 @@
+@@ -925,8 +933,316 @@
  //  render it; called by video.c
  //-------------------------------------------------
  
@@ -132,7 +139,7 @@ diff --git a/ui.cpp b/ui.cpp
 +		static NetplayOptionBackup s_backup_nvram_dir, s_backup_state_dir, s_backup_nvram_save;
 +		static NetplayOptionBackup s_backup_frameskip, s_backup_throttle, s_backup_skip_gameinfo;
 +		static NetplayOptionBackup s_backup_cfg_dir, s_backup_plugins, s_backup_cheat, s_backup_samplerate;
-+		static NetplayOptionBackup s_backup_diff_dir;
++		static NetplayOptionBackup s_backup_diff_dir, s_backup_romcompat;
 +
 +		auto backup_opt = [&](const char *name, NetplayOptionBackup &backup) {
 +			auto entry = opts.get_entry(name);
@@ -162,6 +169,7 @@ diff --git a/ui.cpp b/ui.cpp
 +				backup_opt(OPTION_CHEAT, s_backup_cheat);
 +				backup_opt(OPTION_SAMPLERATE, s_backup_samplerate);
 +				backup_opt(OPTION_DIFF_DIRECTORY, s_backup_diff_dir);
++				backup_opt(OPTION_ROMCOMPAT, s_backup_romcompat);
 +				s_netplay_overrides_active = true;
 +				s_netplay_game_started = false;
 +			}
@@ -228,6 +236,10 @@ diff --git a/ui.cpp b/ui.cpp
 +				opts.set_value(OPTION_THROTTLE, "1", OPTION_PRIORITY_CMDLINE);
 +				opts.set_value(OPTION_SKIP_GAMEINFO, "1", OPTION_PRIORITY_CMDLINE);
 +				opts.set_value(OPTION_CFG_DIRECTORY, "/dev/null", OPTION_PRIORITY_CMDLINE);
++				// Both players must run the same data, so older sets may only provide
++				// files that are identical to the current ones.
++				if (opts.int_value(OPTION_ROMCOMPAT) > romcompat::EXACT)
++					opts.set_value(OPTION_ROMCOMPAT, int(romcompat::EXACT), OPTION_PRIORITY_CMDLINE);
 +				// Netplay disables plugins/cheats for determinism, unless BOTH players opted
 +				// in (Settings) and it is not a drop-in game (handshake verdict).
 +				if (!myosd_droid_netplay_plugins_allowed()) {
@@ -307,6 +319,7 @@ diff --git a/ui.cpp b/ui.cpp
 +					restore_opt(OPTION_CHEAT, s_backup_cheat);
 +					restore_opt(OPTION_SAMPLERATE, s_backup_samplerate);
 +					restore_opt(OPTION_DIFF_DIRECTORY, s_backup_diff_dir);
++					restore_opt(OPTION_ROMCOMPAT, s_backup_romcompat);
 +					s_netplay_overrides_active = false;
 +					s_netplay_game_started = false;
 +					// re-arm the BIOS picker for the next session.
@@ -326,7 +339,7 @@ diff --git a/ui.cpp b/ui.cpp
  	// always start clean
  	for (auto &target : machine().render().targets())
  	{
-@@ -1726,6 +2035,24 @@
+@@ -1726,6 +2042,24 @@
  		return 0;
  	}
  
@@ -351,7 +364,7 @@ diff --git a/ui.cpp b/ui.cpp
  	// turn on menus if requested
  	if (inp.pressed(IPT_UI_MENU))
  	{
-@@ -1885,8 +2212,14 @@
+@@ -1885,8 +2219,14 @@
  		machine().video().set_fastforward(true);
  		show_fps_temp(0.5);
  	}
@@ -368,7 +381,7 @@ diff --git a/ui.cpp b/ui.cpp
  
  	// update mute when unthrottled
  	if (m_unthrottle_mute)
-@@ -2720,6 +3053,15 @@
+@@ -2720,6 +3060,15 @@
  			osd_printf_error("**Error loading ui.ini**\n");
  		}
  	}

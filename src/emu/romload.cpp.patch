@@ -1,0 +1,204 @@
+--- a/romload.cpp
++++ b/romload.cpp
+@@ -28,6 +28,8 @@
+ #include <set>
+ #include <span>
+ 
++#include "romcompat.ipp"
++
+ 
+ #define LOG_LOAD 0
+ #define LOG(...) do { if (LOG_LOAD) debugload(__VA_ARGS__); } while(0)
+@@ -234,6 +236,28 @@
+ 			}
+ 		}
+ 	}
++
++	// older sets may have it under another name
++	std::string_view set;
++	for (std::vector<std::string> const &paths : searchpath)
++	{
++		if (set.empty() && !paths.empty())
++			set = paths.front();
++	}
++	for (romcompat::disk_file const &disk : romcompat::older_disks(options, set, hashes))
++	{
++		if (!result)
++			break;
++		std::vector<std::string> const paths{ disk.folder };
++		emu_file imgfile(options.media_path(), paths, OPEN_FLAG_READ);
++		imgfile.set_restrict_to_mediapath(1);
++		if (!imgfile.open(disk.name + ".chd"))
++		{
++			fullpath = imgfile.fullpath();
++			imgfile.close();
++			result = chd.open(fullpath, false, nullptr, open_parent);
++		}
++	}
+ 	return result;
+ }
+ 
+@@ -470,6 +494,17 @@
+ 			m_warnings++;
+ 		}
+ 	}
++	else
++	{
++		// the default may not have been around when the set was made
++		u8 const usable(romcompat::usable_bios(machine().options(), device));
++		if (usable != device.system_bios())
++		{
++			device.set_system_bios(usable);
++			m_errorstring.append(util::string_format("%s: default BIOS is newer than this set, using another one\n", device.tag()));
++			m_warnings++;
++		}
++	}
+ 
+ 	// log final result
+ 	LOG("For \"%s\" using System BIOS: %d\n", device.tag(), device.system_bios());
+@@ -561,6 +596,12 @@
+ 			m_errorstring.append(string_format("%s NOT FOUND (NO GOOD DUMP KNOWN)%s\n", name, tried));
+ 		m_knownbad++;
+ 	}
++	else if (m_expendable)
++	{
++		// the machine used to run without it
++		m_errorstring.append(string_format("%s NOT FOUND (NOT IN OLDER SETS)%s\n", name, tried));
++		m_warnings++;
++	}
+ 	else
+ 	{
+ 		// anything else is bad
+@@ -732,58 +773,31 @@
+ 		std::vector<std::string> &tried_file_names,
+ 		bool from_list)
+ {
+-	std::error_condition filerr = std::errc::no_such_file_or_directory;
+ 	u32 const romsize = rom_file_size(romp);
+-	tried_file_names.clear();
+ 
+ 	// update status display
+ 	display_loading_rom_message(ROM_GETNAME(romp), from_list);
+ 
+-	// extract CRC to use for searching
+-	u32 crc = 0;
+-	bool const has_crc = util::hash_collection(romp->hashdata()).crc(crc);
+-
+ 	// attempt reading up the chain through the parents
+ 	// it also automatically attempts any kind of load by checksum supported by the archives.
+-	std::unique_ptr<emu_file> result(
+-			open_rom_file(searchpath, tried_file_names, has_crc, crc, ROM_GETNAME(romp), filerr));
++	romcompat::rom_file result(
++			romcompat::open_rom(machine().options(), searchpath, OPEN_FLAG_READ, romp->name(), util::hash_collection(romp->hashdata())));
++	m_expendable = result.expendable && !result.selectable; // here only the selected BIOS is asked for
++
++	// record the set names we searched
++	tried_file_names = searchpath;
++	if (!result.file && !searchpath.empty())
++	{
++		for (std::string &zip : romcompat::older_zips(machine().options(), searchpath.front()))
++			tried_file_names.emplace_back(std::move(zip));
++	}
+ 
+ 	// update counters
+ 	m_romsloaded++;
+ 	m_romsloadedsize += romsize;
+ 
+ 	// return the result
+-	if (filerr)
+-		return nullptr;
+-	else
+-		return result;
+-}
+-
+-
+-std::unique_ptr<emu_file> rom_load_manager::open_rom_file(
+-		const std::vector<std::string> &paths,
+-		std::vector<std::string> &tried,
+-		bool has_crc,
+-		u32 crc,
+-		std::string_view name,
+-		std::error_condition &filerr)
+-{
+-	// record the set names we search
+-	tried.insert(tried.end(), paths.begin(), paths.end());
+-
+-	// attempt to open the file
+-	std::unique_ptr<emu_file> result(new emu_file(machine().options().media_path(), paths, OPEN_FLAG_READ));
+-	result->set_restrict_to_mediapath(1);
+-	if (has_crc)
+-		filerr = result->open(name, crc);
+-	else
+-		filerr = result->open(name);
+-
+-	// don't return anything if unsuccessful
+-	if (filerr)
+-		return nullptr;
+-	else
+-		return result;
++	return std::move(result.file);
+ }
+ 
+ 
+@@ -798,7 +812,12 @@
+ 		return file->read(buffer, length);
+ 
+ 	if (!ROMREGION_ISERASE(parent_region)) // otherwise, fill with randomness unless it was already specifically erased
+-		fill_random(buffer, length);
++	{
++		if (m_expendable)
++			std::fill_n(buffer, length, romcompat::blank(parent_region->name()));
++		else
++			fill_random(buffer, length);
++	}
+ 
+ 	return length;
+ }
+@@ -1009,6 +1028,7 @@
+ 		bool from_list)
+ {
+ 	u32 lastflags = 0;
++	bool anything = false, blank = false;
+ 	std::vector<std::string> tried_file_names;
+ 
+ 	// loop until we hit the end of this region
+@@ -1051,6 +1071,7 @@
+ 				file = open_rom_file(searchpath, romp, tried_file_names, from_list);
+ 				if (!file)
+ 					handle_missing_file(romp, tried_file_names, std::error_condition());
++				(file ? anything : blank) = true;
+ 			}
+ 
+ 			// loop until we run out of reloads
+@@ -1104,6 +1125,15 @@
+ 			romp++; // something else - skip
+ 		}
+ 	}
++
++	// if older sets did without a processor's program altogether, do without the processor
++	if (blank && !anything && !m_errors)
++	{
++		device_t *const owner = machine().root_device().subdevice(region.name());
++		device_execute_interface *exec;
++		if (owner && owner->interface(exec))
++			exec->set_disable();
++	}
+ }
+ 
+ 
+@@ -1201,6 +1231,7 @@
+ 					for (std::string const &path : paths.get())
+ 						tried.emplace_back(path);
+ 				}
++				m_expendable = false;
+ 				handle_missing_file(romp, tried, err);
+ 				chd.reset();
+ 				continue;
+@@ -1566,6 +1597,7 @@
+ 	, m_presentbad(0)
+ 	, m_knownbad(0)
+ 	, m_errors(0)
++	, m_expendable(false)
+ 	, m_romsloaded(0)
+ 	, m_romstotal(0)
+ 	, m_romsloadedsize(0)

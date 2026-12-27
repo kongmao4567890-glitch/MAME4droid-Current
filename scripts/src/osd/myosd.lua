@@ -10,6 +10,8 @@
 --
 ---------------------------------------------------------------------------
 
+BASE_TARGETOS = "unix"
+
 -- libraries that only the stock OSDs' modules need
 for _, name in ipairs { "NO_USE_MIDI", "NO_USE_PORTAUDIO" } do
 	newoption {
