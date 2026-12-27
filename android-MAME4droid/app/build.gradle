@@ -23,6 +23,8 @@ android {
         versionCode 145
         versionName '1.41.2'
 
+        // installs next to the original app instead of replacing it
+        applicationIdSuffix ".zh"
         ndk {
             moduleName = "mame4droid-jni"
             //noinspection ChromeOsAbiSupport
@@ -31,6 +33,34 @@ android {
 			ndkVersion = "28.2.13676358"
         }
     }
+
+	// The two editions share their id and key, so either can be installed over the other
+	// ASSETS_ID changes whenever files.zip does, so that an update unpacks it again
+	flavorDimensions = ["edition"]
+	def assetsId = System.getenv("ASSETS_ID") ?: "dev"
+	productFlavors {
+		cheat {
+			dimension "edition"
+			buildConfigField "boolean", "CHEATS", "true"
+			buildConfigField "String", "ASSETS", "\"${assetsId}-cheat\""
+		}
+		nocheat {
+			dimension "edition"
+			buildConfigField "boolean", "CHEATS", "false"
+			buildConfigField "String", "ASSETS", "\"${assetsId}-nocheat\""
+		}
+	}
+
+	signingConfigs {
+		release {
+			// The key in the repository is public: it only keeps updates installable.
+			// Set these variables to sign with a key of your own.
+			storeFile file(System.getenv("KEYSTORE_FILE") ?: "test-key.keystore")
+			storePassword System.getenv("KEYSTORE_PASSWORD") ?: "android"
+			keyAlias System.getenv("KEY_ALIAS") ?: "test"
+			keyPassword System.getenv("KEY_PASSWORD") ?: "android"
+		}
+	}
 
 	base {
 		archivesName = "MAME4droid 2026-" + defaultConfig.versionName
@@ -65,7 +95,7 @@ android {
 			//shrinkResources true
 
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.txt'
-			signingConfig = signingConfigs.debug
+			signingConfig = signingConfigs.release
 		}
 		debug {
 			minifyEnabled false

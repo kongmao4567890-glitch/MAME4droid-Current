@@ -203,11 +203,11 @@
     <string name="installing_title">正在安装文件，</string>
     <string name="installing_wait">请稍候……</string>
     <string name="installing_file">正在安装：%1$s</string>
-    <string name="created_updated_msg">已创建或更新：\'%1$s\'，用于存放存档状态、cfg 文件和 MAME 资源。\n\n注意，请将您的压缩 ROM 复制或移动到 \'%2$s\' 目录！\n\n重要：MAME4droid (Current) 仅使用 MAME %3$s 的 ROM 集，而非 0.139。</string>
+    <string name="created_updated_msg">已创建或更新：\'%1$s\'，用于存放存档状态、cfg 文件和 MAME 资源。\n\n注意，请将您的压缩 ROM 复制或移动到 \'%2$s\' 目录！\n\n重要：MAME4droid (Current) 使用 MAME %3$s 的 ROM；多数旧版 ROM（如 0.265）也可运行，见“设置 - 旧版 ROM 兼容”。</string>
     <string name="welcome_quest">欢迎使用 META Quest 版 MAME4droid！\n\n您应在 META Quest 上配对一个 XBOX One 手柄才能玩游戏，但您可以用触摸手柄玩光枪游戏。\n\n</string>
     <string name="layout_custom_fullscreen_only">控制布局自定义仅在全屏模式下可用</string>
     <string name="layout_custom_controller_visible">控制布局自定义仅在触摸手柄可见时可用</string>
-    <string name="tv_help">首次运行 MAME4droid 时，它会在您 Android 设备的内部存储中创建文件夹结构。该文件夹包含 MAME 使用的所有其他文件夹以及一些基本配置文件。由于 MAME4droid 不附带游戏 ROM 文件，您需要将它们复制到 \'/storage/emulated/0/Android/media/com.seleuco.mame4d2024/roms\' 文件夹（如适用，您可在选项中改为外部存储，如果设备允许）。这些应是正确命名、压缩为 ZIP 的 MAME v0.272 ROM 文件，文件名全部小写。\n\n重要：您应在 \'选项/设置/输入/外部手柄/定义按键\' 中定义或映射您的 Android TV 手柄，以避免手柄未自动检测到时此帮助界面不断出现。\n\n控制：手柄上的 A、B、C、D、E、F 按键对应 MAME 的按键 1 到 6。Coin 键投币/加币。START 键开始 1P 游戏。A+START 是快进。B+START 切换界面控制。START+A+B 是维修模式。SELECT+A+B 是软复位。使用 SELECT(coin) 或 START 进行界面导航。R1 + START 读取存档。L1 + START 保存存档。游戏中 START + SELECT 进入游戏的 MAME 菜单（DIP 开关等）……</string>
+    <string name="tv_help">首次运行 MAME4droid 时，它会在您 Android 设备的内部存储中创建文件夹结构。该文件夹包含 MAME 使用的所有其他文件夹以及一些基本配置文件。由于 MAME4droid 不附带游戏 ROM 文件，您需要将它们复制到 \'/storage/emulated/0/Android/media/com.seleuco.mame4d2024.zh/roms\' 文件夹（如适用，您可在选项中改为外部存储，如果设备允许）。这些应是正确命名、压缩为 ZIP 的 MAME v0.289 ROM 文件，文件名全部小写。\n\n重要：您应在 \'选项/设置/输入/外部手柄/定义按键\' 中定义或映射您的 Android TV 手柄，以避免手柄未自动检测到时此帮助界面不断出现。\n\n控制：手柄上的 A、B、C、D、E、F 按键对应 MAME 的按键 1 到 6。Coin 键投币/加币。START 键开始 1P 游戏。A+START 是快进。B+START 切换界面控制。START+A+B 是维修模式。SELECT+A+B 是软复位。使用 SELECT(coin) 或 START 进行界面导航。R1 + START 读取存档。L1 + START 保存存档。游戏中 START + SELECT 进入游戏的 MAME 菜单（DIP 开关等）……</string>
 
     <string name="error_opening_file">打开文件出错……</string>
     <string name="launching_rom">正在启动：%1$s\nMAME4droid (Current) %2$s 作者 D.Valdeita (Seleuco)</string>
@@ -274,14 +274,14 @@
     <string name="pref_emu_res_title">模拟分辨率</string>
     <string name="pref_osd_res_title">前端分辨率</string>
     <string name="pref_speed_hacks_title">速度优化</string>
-    <string name="pref_speed_hacks_summary">启用以在 K.Instinct、M.Kombat 或 CPS3 等游戏中获得更好的性能。您应仅在玩这些游戏时启用，因为其他游戏可能运行不佳或无法运行。</string>
+    <string name="pref_speed_hacks_summary">启用以在 《杀手本能》《真人快打》或 CPS3 等游戏中获得更好的性能。您应仅在玩这些游戏时启用，因为其他游戏可能运行不佳或无法运行。</string>
     <string name="pref_sound_title">声音</string>
     <string name="pref_show_fps_title">显示 FPS</string>
     <string name="pref_show_fps_summary">启用以打开 FPS 显示</string>
     <string name="pref_auto_frameskip_title">自动跳帧</string>
     <string name="pref_auto_frameskip_summary">启用以打开自动跳帧</string>
-    <string name="pref_cheats_title">作弊</string>
-    <string name="pref_cheats_summary">启用作弊数据库的读取</string>
+    <string name="pref_cheats_title">金手指</string>
+    <string name="pref_cheats_summary">载入金手指数据库。进入游戏后打开 MAME 菜单（或同时按 COIN + START），选择“金手指选项”即可随时开关</string>
     <string name="pref_hiscore_title">高分</string>
     <string name="pref_hiscore_summary">启用以激活 MAME 高分插件，为原本不将高分保存在非易失性存储中的游戏保存和恢复高分</string>
     <string name="pref_inputmacro_title">输入宏</string>
@@ -291,7 +291,7 @@
     <string name="pref_skip_gameinfo_title">跳过游戏信息</string>
     <string name="pref_skip_gameinfo_summary">强制跳过显示系统信息界面</string>
     <string name="pref_full_area_res_title">完整模拟区域</string>
-    <string name="pref_full_area_res_summary">以设备原生分辨率模拟时，将全部可用分辨率交给 MAME，而不仅是游戏区域。速度略慢，且字体大小在不同方向下差异更大，但可启用高级效果，例如选择如何放大模拟区域，使 artwork 得到智能裁剪</string>
+    <string name="pref_full_area_res_summary">以设备原生分辨率模拟时，将全部可用分辨率交给 MAME，而不仅是游戏区域。速度略慢，且字体大小在不同方向下差异更大，但可启用高级效果，例如选择如何放大模拟区域，使背景美术得到智能裁剪</string>
     <string name="pref_disable_drc_title">禁用 DRC</string>
     <string name="pref_disable_drc_summary">禁用 DRC（动态重编译器）CPU 核心。启用以测试某些冻结或无法启动的游戏的兼容性，代价是性能</string>
     <string name="pref_drc_use_c_title">DRC 使用 C</string>
@@ -376,7 +376,7 @@
     <string name="pref_lightgun_force_title">始终使用触摸光枪</string>
     <string name="pref_lightgun_force_summary">强制在所有游戏中使用触摸光枪（自动检测失败时有用）。</string>
     <string name="pref_lightgun_longpress_title">长按作为按键二</string>
-    <string name="pref_lightgun_longpress_summary">启用以将第一根手指的长按用作按键二。适用于 t.crisis</string>
+    <string name="pref_lightgun_longpress_summary">启用以将第一根手指的长按用作按键二。适用于 《化解危机》</string>
     <string name="pref_bottom_reload_title">底部作为装弹</string>
     <string name="pref_bottom_reload_summary">触摸屏幕底部以进行屏幕外装弹</string>
 
@@ -399,7 +399,7 @@
 
     <string name="pref_stick_type_title">摇杆类型</string>
     <string name="pref_touch_ui_title">MAME 触摸界面</string>
-    <string name="pref_touch_ui_summary">启用使用触摸屏浏览 MAME 菜单 / artworks 的支持</string>
+    <string name="pref_touch_ui_summary">启用使用触摸屏浏览 MAME 菜单和背景美术 的支持</string>
     <string name="pref_override_sat_dz_title">覆盖 SAT 和死区</string>
     <string name="pref_override_sat_dz_summary">覆盖 MAME 的死区和饱和度，使触摸摇杆和光枪更精确</string>
     <string name="pref_pxasp1_title">P4、P3、P2 作为 P1</string>
@@ -407,7 +407,7 @@
 
     <string name="prefscr_shaders_title">渲染器和着色器</string>
     <string name="pref_shaders_enabled_title">原生渲染器（着色器和 HDR）</string>
-    <string name="pref_shaders_enabled_summary">启用 MAME 的原生渲染器，而非传统的（经充分测试的）软件渲染器。解锁着色器并改善矢量游戏。重要：将模拟分辨率设为 \'原生\'，以在无任何性能损失的情况下享受高分辨率 artworks。</string>
+    <string name="pref_shaders_enabled_summary">启用 MAME 的原生渲染器，而非传统的（经充分测试的）软件渲染器。解锁着色器并改善矢量游戏。重要：将模拟分辨率设为 \'原生\'，以在无任何性能损失的情况下享受高分辨率背景美术。</string>
     <string name="pref_effect_shader_title">效果着色器</string>
     <string name="pref_smooth_scaling_title">平滑缩放</string>
     <string name="pref_smooth_scaling_summary">选择以打开位图过滤</string>
@@ -421,13 +421,13 @@
     <string name="pref_base_nits_summary">标准矢量的物理基准光（默认：250 尼特）。</string>
     <string name="pref_max_nits_title">CRT 最大亮度（尼特）</string>
     <string name="pref_max_nits_summary">模拟街机显示器的绝对物理极限（默认：700 尼特）。</string>
-    <string name="pref_dim_vector_title">调暗矢量 artworks</string>
+    <string name="pref_dim_vector_title">调暗矢量背景美术</string>
     <string name="pref_dim_vector_summary">调暗矢量游戏中的边框和背景，以最大化荧光粉激光的绚丽对比度。</string>
     <string name="cat_raster_hdr">光栅 / Auto HDR（SDR 转 HDR）</string>
     <string name="pref_paper_white_title">光栅纸白参考</string>
-    <string name="pref_paper_white_summary">严格为 HDR 模式下的标准游戏和 artworks 设置基准物理亮度。独立于矢量尼特值。如果显得太亮，可为视觉舒适度调整。</string>
+    <string name="pref_paper_white_summary">严格为 HDR 模式下的标准游戏和背景美术 设置基准物理亮度。独立于矢量尼特值。如果显得太亮，可为视觉舒适度调整。</string>
     <string name="pref_fake_hdr_title">启用 Auto HDR（光栅）</string>
-    <string name="pref_fake_hdr_summary">使用逆色调映射将标准 SDR 游戏和 artworks 提升到 HDR 亮度级别。</string>
+    <string name="pref_fake_hdr_summary">使用逆色调映射将标准 SDR 游戏和背景美术 提升到 HDR 亮度级别。</string>
     <string name="pref_hdr_multiplier_title">Auto HDR 强度</string>
     <string name="pref_hdr_multiplier_summary">高光扩展到峰值亮度的激进程度。</string>
     <string name="cat_defaults">默认值</string>
@@ -459,7 +459,7 @@
     <string name="pref_kawase_intensity_summary">光晕的最终不透明度倍增。</string>
     <string name="cat_offscreen_glow">屏幕外显示器辉光</string>
     <string name="pref_offscreen_glow_title">启用环境管辉光</string>
-    <string name="pref_offscreen_glow_summary">模拟当强烈激光束（如 starwars 中的爆炸）从显示器内壁反弹时，整个 CRT 玻璃发光。</string>
+    <string name="pref_offscreen_glow_summary">模拟当强烈激光束（如《星球大战》中的爆炸）从显示器内壁反弹时，整个 CRT 玻璃发光。</string>
     <string name="pref_offscreen_glow_mult_title">环境辉光强度</string>
     <string name="pref_offscreen_glow_mult_summary">屏幕外能量的倍增。如果文本或菜单闪烁过亮，请调低。</string>
     <string name="cat_vector_core">矢量核心几何</string>
@@ -562,13 +562,13 @@
     <string name="pref_netplay_port_title">联机对战端口</string>
     <string name="pref_netplay_delay_title">联机对战延迟</string>
     <string name="pref_netplay_stats_title">显示连接统计叠加层</string>
-    <string name="pref_netplay_stats_summary">联机对战会话期间屏幕底部的小型 ping/延迟指示器</string>
+    <string name="pref_netplay_stats_summary">联机对战会话期间屏幕底部的小型延迟指示器</string>
     <string name="pref_netplay_desync_title">不同步检测器</string>
     <string name="pref_netplay_desync_summary">检测并警告联机对战不同步（仅回滚模式）；禁用以节省额外的 CPU 开销</string>
     <string name="pref_netplay_upnp_title">UPnP 端口映射（主机）</string>
     <string name="pref_netplay_upnp_summary">作为主机时，自动在路由器上转发联机对战端口，以便互联网对方可直接加入。断开时移除</string>
     <string name="pref_netplay_allow_plugins_title">在联机中允许Lua插件</string>
-    <string name="pref_netplay_allow_plugins_summary">运行金手指、连发和宏，但对方也要允许：只要有一方关闭，双方都不使用插件。中途加入（drop-in）的对战中不会运行，因为对方是加入一局已经在进行的游戏。回滚模式下仍可能不同步：倒回会让游戏回退，但插件不会。</string>
+    <string name="pref_netplay_allow_plugins_summary">运行金手指、连发和宏，但对方也要允许：只要有一方关闭，双方都不使用插件。中途加入的对战中不会运行，因为对方是加入一局已经在进行的游戏。回滚模式下仍可能不同步：倒回会让游戏回退，但插件不会。</string>
     <string name="pref_netplay_ipproto_title">网络协议</string>
     <string name="pref_netplay_ipproto_summary">IPv4、IPv6 或自动。IPv6 没有 NAT：互联网对战通常可直接连接，无需端口转发，连接问题更少。自动模式优先使用 IPv6，并在需要时回退到 IPv4</string>
     <string name="pref_netplay_lobby_title">公共房间</string>
@@ -626,4 +626,19 @@
     <string name="np_chat_17">😅 这个游戏我玩得很烂</string>
     <string name="np_chat_18">🚪 我去开个别的游戏的房间</string>
     <string name="np_chat_19">😎 先说好，这个游戏我很强</string>
+
+    <!-- 旧版 ROM、金手指与汉化 -->
+    <string name="pref_romcompat_title">旧版 ROM 兼容</string>
+    <string name="pref_romcompat_summary">当前：%s\n允许使用为旧版 MAME（0.180 及以后，例如 0.265）制作的 ROM 运行游戏</string>
+    <string name="cheats_hint">金手指打开方法：进入游戏后打开 MAME 菜单（或同时按 COIN + START），选择“金手指选项”，左右切换即可随时开关。详细说明见“帮助 - 金手指使用说明”。</string>
+    <string name="localization_credit">汉化作者：九尾猫</string>
+    <string name="cant_create_reverting">找不到或无法创建：\'%1$s\'，请确认该位置可以写入。\n正在还原……</string>
+    <string name="saf_caching_item">正在缓存：%1$s</string>
+    <string name="saf_refreshing_item">正在刷新：%1$s</string>
+    <string name="save_layout">保存布局</string>
+    <string name="title_settings">MAME4droid 设置</string>
+    <string name="title_help">MAME4droid 帮助</string>
+    <string name="title_define_keys">MAME4droid 定义按键</string>
+    <string name="title_list_keys">MAME4droid 手柄按键</string>
+    <string name="title_key_select">选择按键</string>
 </resources>

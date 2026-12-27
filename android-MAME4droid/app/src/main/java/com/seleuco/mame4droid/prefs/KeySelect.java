@@ -70,6 +70,8 @@ public class KeySelect extends Activity {
 	@Override
 	public void onCreate(Bundle icicle) {
 		super.onCreate(icicle);
+		// the manifest label follows the device language, not the chosen one
+		setTitle(com.seleuco.mame4droid.R.string.title_key_select);
 
 		getWindow().setFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND,
 			WindowManager.LayoutParams.FLAG_BLUR_BEHIND);

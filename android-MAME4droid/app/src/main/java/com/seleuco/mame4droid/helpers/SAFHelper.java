@@ -713,7 +713,7 @@ public class SAFHelper {
 				} else {
 					// WarnWidget handles the UI thread internally.
 					if (pw != null) {
-						pw.notifyText("Caching: " + entry.name);
+						pw.notifyText(mm.getString(com.seleuco.mame4droid.R.string.saf_caching_item, entry.name));
 					}
 				}
 			}
@@ -1116,7 +1116,7 @@ public class SAFHelper {
 		commitDir(dirPath, fresh);
 		// WarnWidget handles the UI thread internally.
 		if (pw != null) {
-			pw.notifyText("Refreshing: " + dirPath);
+			pw.notifyText(mm.getString(com.seleuco.mame4droid.R.string.saf_refreshing_item, dirPath));
 		}
 		for (DirEntry entry : fresh) {
 			DirEntry prev = old.remove(entry.name);

@@ -144,4 +144,79 @@
 		<item>选项</item>
 	</string-array>
 
+	<string-array name="pref_romcompat_options">
+		<item>关闭（只接受完全一致的 ROM）</item>
+		<item>仅限行为相同的 ROM</item>
+		<item>最大兼容</item>
+	</string-array>
+
+	<string-array name="pref_frameskip_options">
+		<item>自动</item>
+		<item>不跳帧</item>
+		<item>1</item>
+		<item>2</item>
+		<item>3</item>
+		<item>4</item>
+		<item>5</item>
+		<item>6</item>
+		<item>7</item>
+		<item>8</item>
+		<item>9</item>
+		<item>10</item>
+	</string-array>
+
+	<string-array name="pref_osd_numprocessors_options">
+		<item>自动</item>
+		<item>1</item>
+		<item>2</item>
+		<item>4</item>
+		<item>8</item>
+		<item>16</item>
+		<item>32</item>
+		<item>64</item>
+	</string-array>
+
+	<string-array name="pref_sound_engine_options">
+		<item>AudioTrack（兼容）</item>
+		<item>OpenSL（低延迟）</item>
+	</string-array>
+
+	<string-array name="pref_overlay_options">
+		<item>无</item>
+		<item>CRT</item>
+		<item>CRT 锐利</item>
+		<item>基础 (1280x1024)</item>
+		<item>基础 (1920x1440)</item>
+		<item>街机 elaphe (1024X768)</item>
+		<item>街机 elaphe (1920x1080)</item>
+		<item>街机锐利 (1360x768)</item>
+		<item>街机锐利 (1920x1080)</item>
+		<item>街机锐利明亮 (1920x1080)</item>
+		<item>街机复古 (1360x768)</item>
+		<item>街机复古 (1920x1080)</item>
+		<item>街机复古明亮 (1920x1080)</item>
+		<item>街机现代 (1920x1080)</item>
+		<item>街机现代无交叉 (1920x1080)</item>
+		<item>美式街机锐利 (1920x1080)</item>
+		<item>美式街机锐利柔和 (1920x1080)</item>
+		<item>硬扫描线 (640x480)</item>
+		<item>软扫描线 (640x480)</item>
+		<item>RGB 扫描线 (1360x768)</item>
+		<item>RGB 扫描线 (1920x1080)</item>
+		<item>RGB 扫描线明亮 (1920x1080)</item>
+		<item>光栅 1x2 红蓝</item>
+		<item>光栅 1x3 红蓝</item>
+		<item>光栅 2x4 蓝绿</item>
+		<item>光栅 2x4 红蓝</item>
+		<item>光栅 4x6</item>
+		<item>光栅</item>
+		<item>荫栅</item>
+		<item>荫罩</item>
+		<item>槽型荫罩</item>
+		<item>槽型荫罩（对齐）</item>
+		<item>单色棋盘格</item>
+		<item>单色点阵</item>
+		<item>白色</item>
+		<item>默认色彩表</item>
+	</string-array>
 </resources>

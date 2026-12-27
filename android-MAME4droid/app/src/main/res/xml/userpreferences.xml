@@ -45,7 +45,13 @@
 
 		<com.seleuco.mame4droid.prefs.CheckBoxPrefWithWarn android:key="CHEATS"
 			android:title="@string/pref_cheats_title" android:summary="@string/pref_cheats_summary"
-			android:defaultValue="false" />
+			android:defaultValue="true" />
+
+		<com.seleuco.mame4droid.prefs.ListPrefWithWarn android:key="PREF_ROMCOMPAT"
+			android:title="@string/pref_romcompat_title" android:summary="@string/pref_romcompat_summary"
+			android:entries="@array/pref_romcompat_options"
+			android:entryValues="@array/pref_romcompat_values"
+			android:defaultValue="2" />
 
 		<com.seleuco.mame4droid.prefs.CheckBoxPrefWithWarn  android:key="PREF_HISCORE"
 			android:title="@string/pref_hiscore_title" android:summary="@string/pref_hiscore_summary"
@@ -815,7 +821,7 @@
 			android:title="@string/pref_language_title"
 			android:key="PREF_LANGUAGE"
 			android:entryValues="@array/pref_language_values"
-			android:defaultValue="" />
+			android:defaultValue="zh" />
 
 		<com.seleuco.mame4droid.prefs.CheckBoxPrefWithWarn
 			android:key="PREF_MAME_LANGUAGE"

@@ -522,4 +522,15 @@
 		<item>Option</item>
 	</string-array>
 
+	<string-array name="pref_romcompat_options">
+		<item>Off (exact ROM sets only)</item>
+		<item>Same behaviour only</item>
+		<item>Best compatibility</item>
+	</string-array>
+
+	<string-array name="pref_romcompat_values">
+		<item>0</item>
+		<item>1</item>
+		<item>2</item>
+	</string-array>
 </resources>

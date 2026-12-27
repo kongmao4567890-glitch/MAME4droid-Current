@@ -1,0 +1,515 @@
+# MAME 核心界面补充译文。格式: [上下文] 之后每行 "原文 => 译文"，\n \t 为转义。
+# 没有上下文的条目放在 [] 之下。这里的条目优先于 MAME 自带的 strings.po。
+[]
+Cheat Options => 金手指选项
+Enable Cheats => 启用金手指
+[no cheats found] => [未找到金手指]
+Cheats => 金手指
+Cheat => 金手指
+Cheat Name => 金手指名称
+Cheat Finder => 金手指搜索器
+Cheat engine not available => 金手指引擎不可用
+All cheats reloaded => 已重新载入全部金手指
+Cheat Comment:\n%s => 金手指说明：\n%s
+Save Cheat => 保存金手指
+Cheat written to %s and added to cheat.simple => 金手指已写入 %s 并加入 cheat.simple
+Cheat added to cheat.simple => 金手指已加入 cheat.simple
+Select cheat to set hotkey => 选择要设定热键的金手指
+Unable to write file\nEnsure that cheatpath folder exists => 无法写入文件\n请确认 cheat 文件夹是否存在
+Automatically toggle pause with on-screen menus => 显示菜单时自动暂停
+[currently n/a] => [当前不可用]
+[this system has no BIOS settings] => [此系统没有 BIOS 设定]
+[no assignable inputs are enabled] => [没有已启用的可设置输入]
+Cannot save over directory => 不能覆盖文件夹
+Overall: NOT WORKING => 整体：无法运行
+Overall: Working => 整体：可以运行
+Overall	NOT WORKING\n => 整体	无法运行\n
+Overall	Working\n => 整体	可以运行\n
+Sound: Unimplemented => 声音：未实现
+Sound: OK => 声音：正常
+Sound	Unimplemented\n => 声音	未实现\n
+Sound	OK\n => 声音	正常\n
+Media	Unimplemented\n => 媒体	未实现\n
+Media Audit Result	OK\n => 媒体校验结果	正常\n
+Support Save	Yes\n => 支持即时存档	是\n
+All slots cleared and current state saved to Slot 1 => 已清除全部槽位，当前状态已保存到槽位 1
+Memory state saved to Slot %d => 内存状态已保存到槽位 %d
+Save current memory state to Slot %d => 将当前内存状态保存到槽位 %d
+File Already Exists - Overwrite? => 文件已存在，要覆盖吗？
+Please enter a file name extension, too => 请同时输入文件扩展名
+%1$s preset %2$u => %1$s 预设 %2$u
+Media Control => 媒体控制
+%1$s:%2$s => %1$s：%2$s
+%1$s:%2$s (%3$s) => %1$s：%2$s（%3$s）
+[MIDI port] => [MIDI 端口]
+Error opening floppy image: %1$s => 打开软盘映像时出错：%1$s
+Error creating floppy image: %1$s => 创建软盘映像时出错：%1$s
+Error identifying image format: %1$s => 识别映像格式时出错：%1$s
+Sorry, diffs are not supported yet. => 抱歉，暂不支持差分文件。
+Error loading media image: %1$s => 载入媒体映像时出错：%1$s
+Error opening MIDI port: %1$s => 打开 MIDI 端口时出错：%1$s
+Error creating media image: %1$s => 创建媒体映像时出错：%1$s
+Error loading software item: %1$s => 载入软件时出错：%1$s
+Files required for the selected software are missing or incorrect. => 所选软件需要的文件缺失或不正确。
+The following devices do not work:  => 以下设备无法工作：
+There are known problems with this system:\n\n => 此系统存在已知问题：\n\n
+ (Mono)\n => （单声道）\n
+ (Stereo)\n => （立体声）\n
+THIS SYSTEM DOESN'T WORK. The emulation for this system is not yet complete. There is nothing you can do to fix this problem except wait for the developers to improve the emulation.\n => 此系统无法运行。该系统的模拟尚未完成，除了等待开发者改进模拟之外，您没有办法解决此问题。\n
+\nMedia: [root%1$s]\n => \n媒体：[root%1$s]\n
+THIS DEVICE DOES NOT WORK.\n => 此设备无法工作。\n
+%1$s (%2$s preset %u)\n => %1$s（%2$s 预设 %u）\n
+%1$s (%2$s): [no media]\n => %1$s（%2$s）：[无媒体]\n
+%1$s (%2$s): %3$s\n => %1$s（%2$s）：%3$s\n
+%1$s (%2$s): %3$s:%4$s\n%6$s\n%7$s, %8$s\n => %1$s（%2$s）：%3$s:%4$s\n%6$s\n%7$s, %8$s\n
+%1$s (%2$s): %3$s:%4$s %5$s\n%6$s\n%7$s, %8$s\n => %1$s（%2$s）：%3$s:%4$s %5$s\n%6$s\n%7$s, %8$s\n
+%1$s (%2$s): %3$s:%4$s (partially supported)\n%6$s\n%7$s, %8$s\n => %1$s（%2$s）：%3$s:%4$s（部分支持）\n%6$s\n%7$s, %8$s\n
+%1$s (%2$s): %3$s:%4$s %5$s (partially supported)\n%6$s\n%7$s, %8$s\n => %1$s（%2$s）：%3$s:%4$s %5$s（部分支持）\n%6$s\n%7$s, %8$s\n
+%1$s (%2$s): %3$s:%4$s (not supported)\n%6$s\n%7$s, %8$s\n => %1$s（%2$s）：%3$s:%4$s（不支持）\n%6$s\n%7$s, %8$s\n
+%1$s (%2$s): %3$s:%4$s %5$s (not supported)\n%6$s\n%7$s, %8$s\n => %1$s（%2$s）：%3$s:%4$s %5$s（不支持）\n%6$s\n%7$s, %8$s\n
+This system has no sound hardware, MAME will produce no sounds, this is expected behavior.\n => 此系统没有声音硬件，MAME 不会发出声音，这是正常现象。\n
+Elements of this system cannot be emulated accurately as they require physical interaction or consist of mechanical devices. It is not possible to fully experience this system.\n => 此系统的部分功能需要实体互动或由机械装置构成，无法准确模拟，因此无法完整体验此系统。\n
+%1$s\n%2$s %3$s\nSource file: %4$s\n\nCPU:\n => %1$s\n%2$s %3$s\n源文件：%4$s\n\nCPU：\n
+[root%1$s] %2$s => [root%1$s] %2$s
+%1$s(%2$s) %5$s by David Valdeita (Seleuco) Systems: %3$d/%4$d => %1$s(%2$s) %5$s  作者：David Valdeita (Seleuco)  系统：%3$d/%4$d
+Required ROM/disk images for the selected system are missing or incorrect.\n\n => 所选系统需要的 ROM/磁盘映像缺失或不正确。\n\n
+Required ROM/disk images for the selected software are missing or incorrect.\n\n => 所选软件需要的 ROM/磁盘映像缺失或不正确。\n\n
+The following ROM/disk images required for the selected system are missing or incorrect:\n\n => 所选系统需要的以下 ROM/磁盘映像缺失或不正确：\n\n
+The following ROM/disk images required for the selected software are missing or incorrect:\n\n => 所选软件需要的以下 ROM/磁盘映像缺失或不正确：\n\n
+Source File\t%1$s\n => 源文件\t%1$s\n
+Quit => 退出
+Are you sure you want to quit? => 确定要退出吗？
+Return to MAME4droid => 返回 MAME4droid
+[Start empty] => [不载入软件启动]
+System media audit failed:\n => 系统媒体校验失败：\n
+Software media audit failed:\n => 软件媒体校验失败：\n
+Status: Unemulated Protection => 状态：保护芯片未模拟
+Status: NOT WORKING => 状态：无法运行
+Status: Working => 状态：可以运行
+Source file: %1$s => 源文件：%1$s
+The selected system is missing one or more required ROMs/disk images. Please select a different system.\n\nPress any key to continue. => 所选系统缺少一个或多个必需的 ROM/磁盘映像，请选择其他系统。\n\n按任意键继续。
+Open menus in the active window => 在活动窗口中打开菜单
+Hide systems that don't require ROMs in available filter => 在“可用”筛选中隐藏不需要 ROM 的系统
+Automatically pause when showing menus => 显示菜单时自动暂停
+%1$s (%2$s) => %1$s（%2$s）
+Software Lists => 软件列表
+%1$s Channel %d Volume => %1$s 声道 %d 音量
+Global Speed => 全局速度
+%1$3d%% => %1$3d%%
+%1$.1f%% => %1$.1f%%
+Select BIOS => 选择 BIOS
+Mute => 静音
+Select Category => 选择分类
+Hide Inactive Pointers After Delay => 指针闲置后自动隐藏
+Clickable artwork is still active when pointer is hidden. => 指针隐藏时，可点击的画面装饰仍然有效。
+%1$.*2$f s => %1$.*2$f 秒
+Never => 从不
+Always => 始终
+Snapshot => 截图
+None => 无
+CW 90° => 顺时针 90°
+CCW 90° => 逆时针 90°
+No Tape Image loaded => 未载入磁带映像
+Images must be mounted for the following devices:  => 以下设备必须先装入映像：
+Loading Machine => 正在载入游戏
+Loading Software => 正在载入软件
+Loading Complete => 载入完成
+Initializing... => 正在初始化……
+Activated %s => 已激活 %s
+Activated\n %s = %s => 已激活\n %s = %s
+Cheats Disabled => 金手指已关闭
+Cheats Enabled => 金手指已开启
+On => 开
+Off => 关
+Playback Ended\nReason: %s => 回放结束\n原因：%s
+Recording Ended\nReason: %s => 录制结束\n原因：%s
+REC START (%s) => 开始录像 (%s)
+REC STOP => 停止录像
+Rewind has been disabled. See error.log for details => 倒带功能已停用，详见 error.log
+Rewind error occured. See error.log for details. => 倒带出错，详见 error.log。
+Error: Unable to load state %s due to pending anonymous timers. See error.log for details. => 错误：存在未完成的匿名定时器，无法载入状态 %s，详见 error.log。
+Error: Unable to save state %s due to pending anonymous timers. See error.log for details. => 错误：存在未完成的匿名定时器，无法保存状态 %s，详见 error.log。
+Error: Unable to load state %s due to an invalid header. Make sure the save state is correct for this system. => 错误：文件头无效，无法载入状态 %s。请确认该存档属于此系统。
+Error: Unable to save state %s due to an invalid header. Make sure the save state is correct for this system. => 错误：文件头无效，无法保存状态 %s。请确认该存档属于此系统。
+Error: Unable to load state %s due to a read error (file is likely corrupt). => 错误：读取失败，无法载入状态 %s（文件可能已损坏）。
+Error: Unable to save state %s due to a read error (file is likely corrupt). => 错误：读取失败，无法保存状态 %s（文件可能已损坏）。
+Error: Unable to load state %s due to a write error. Verify there is enough disk space. => 错误：写入失败，无法载入状态 %s。请确认磁盘空间充足。
+Error: Unable to save state %s due to a write error. Verify there is enough disk space. => 错误：写入失败，无法保存状态 %s。请确认磁盘空间充足。
+Error: Unknown error while loading state %s. => 错误：载入状态 %s 时发生未知错误。
+Error: Unknown error while saving state %s. => 错误：保存状态 %s 时发生未知错误。
+Error: Load state file %s not found. => 错误：找不到状态文件 %s。
+Error: Failed to open %s to load the state. => 错误：无法打开 %s 以载入状态。
+Error: Failed to open %s to save the state. => 错误：无法打开 %s 以保存状态。
+WARNING! the set %s might not work on this system due to incompatible filter(s) '%s'\n => 警告！软件 %s 与筛选条件“%s”不兼容，可能无法在此系统上运行\n
+WARNING! the set %s might not work on this system due to missing filter(s) '%s'\n => 警告！软件 %s 缺少筛选条件“%s”，可能无法在此系统上运行\n
+Error loading ROM.\nSome files are missing or have a bad checksum. => 载入 ROM 出错。\n部分文件缺失或校验值不正确。
+Netplay: Unknown driver %s. Disconnected. => 联机对战：未知游戏 %s，已断开连接。
+Yes => 是
+No => 否
+Rollback => 回滚
+Lockstep => 锁步
+%s | Ping %ums | Jitter %ums | Delay %uf%s => %s | 延迟 %u 毫秒 | 抖动 %u 毫秒 | 输入延后 %u 帧%s
+Loaded state from %s. => 已从 %s 载入状态。
+Saved state to %s. => 状态已保存到 %s。
+Loaded state from %s.\nWarning: Save states are not officially supported for this system. => 已从 %s 载入状态。\n警告：此系统尚未正式支持即时存档。
+Saved state to %s.\nWarning: Save states are not officially supported for this system. => 状态已保存到 %s。\n警告：此系统尚未正式支持即时存档。
+Rewind state %i loaded.\n%s => 倒带状态 %i 已载入。\n%s
+Rewind state %i captured.\n%s => 倒带状态 %i 已记录。\n%s
+Rewind warning: Save states are not officially supported for this machine.\n => 倒带警告：此机器尚未正式支持即时存档。\n
+Support for software %s (in list %s) is only partial\n => 软件 %s（列表 %s）仅得到部分支持\n
+Support for software %s (in list %s) is only preliminary\n => 软件 %s（列表 %s）仅得到初步支持\n
+translator-credits => 汉化：九尾猫
+Cheats: in a game, open the menu and choose Cheat Options => 金手指：进入游戏后打开菜单，选择“金手指选项”
+%1$d cheats available: open the menu and choose Cheat Options => 本游戏有 %1$d 项金手指：打开菜单，选择“金手指选项”
+[DRIVE] => [驱动器]
+[DIR] => [文件夹]
+[FILE] => [文件]
+ (Auto) => （自动）
+
+[menu-cheat]
+Set => 设定
+How to Use Cheats => 金手指使用说明
+How to use cheats\n\nUp/Down: choose a cheat\nLeft/Right: turn it off or on, or change its value\nSelect: use a cheat marked Set, which works once each time\nClear: put the selected cheat back to its default\n\nEnable Cheats pauses or resumes every cheat at once\nReset All turns everything off\nCheats take effect right away and can be changed at any time during the game => 金手指使用说明\n\n上/下：选择金手指\n左/右：开关金手指，或调整数值\n确认：执行标有“设定”的金手指，每按一次生效一次\n清除：把选中的金手指恢复为默认值\n\n“启用金手指”可一次暂停或恢复全部金手指\n“全部重置”会关闭所有金手指\n金手指立即生效，游戏中随时可以开关
+
+[menu-main]
+Audio Mixer => 音频混音器
+Audio Effects => 音频效果
+Cheat Options => 金手指选项
+Cheat => 金手指选项
+Media Control => 媒体控制
+
+[audio-effect]
+Compressor => 压缩器
+Equalizer => 均衡器
+Reverb => 混响
+Filters => 滤波器
+
+[menu-analoginput]
+Show/hide settings  \t\t%1$s\nDecrease value  \t\t%2$s\nIncrease value  \t\t%3$s\nRestore default value  \t\t%4$s\nPrevious device  \t\t%5$s\nNext device  \t\t%6$s\nReturn to previous menu  \t\t%7$s => 显示/隐藏设置  \t\t%1$s\n减小数值  \t\t%2$s\n增大数值  \t\t%3$s\n还原默认值  \t\t%4$s\n上一个设备  \t\t%5$s\n下一个设备  \t\t%6$s\n返回上一层菜单  \t\t%7$s
+Analog Input Adjustments Help => 模拟输入调整帮助
+Analog Input Adjustments => 模拟输入调整
+[no analog inputs are enabled] => [没有已启用的模拟输入]
+
+[menu-inputopts]
+Analog Input Adjustments => 模拟输入调整
+
+[menu-inputdev]
+[no input devices are enabled] => [没有已启用的输入设备]
+
+[menu-inputtoggle]
+[no toggle inputs are enabled] => [没有已启用的切换输入]
+
+[menu-aeffect-compressor]
+Input gain => 输入增益
+Output gain => 输出增益
+Threshold => 阈值
+Attack => 启动时间
+Release => 释放时间
+Reset All => 全部重置
+%1$.2f => %1$.2f
+%1$+g dB => %1$+g dB
+Mode => 模式
+Feedback => 反馈
+Bypass => 旁路
+Active => 启用
+Ceiling => 上限
+Inertia => 惯性
+Inertia decay => 惯性衰减
+Infinite => 无限
+%1$.0f ms => %1$.0f 毫秒
+Advanced => 高级
+Channel link => 声道联动
+Infinity:1 => 无限:1
+%1$g:1 => %1$g:1
+Convexity => 凸度
+Ratio => 压缩比
+
+[menu-aeffect-eq]
+Low Band => 低频段
+Low Mid Band => 中低频段
+Mid Band => 中频段
+High Mid Band => 中高频段
+High Band => 高频段
+Reset All => 全部重置
+%1$.2f => %1$.2f
+%1$+g dB => %1$+g dB
+%1$d Hz => %1$d Hz
+Mode => 模式
+Bypass => 旁路
+Active => 启用
+Frequency => 频率
+Q factor => Q 值
+Shelf => 搁架式
+Peak => 峰值式
+
+[menu-aeffect-mode]
+Gain => 增益
+
+[menu-aeffect-filter]
+Reset All => 全部重置
+Cutoff frequency => 截止频率
+%1$.2f => %1$.2f
+%1$d Hz => %1$d Hz
+Low-pass Filter => 低通滤波器
+High-pass Filter => 高通滤波器
+DC removal => 直流消除
+Mode => 模式
+Bypass => 旁路
+Active => 启用
+Q factor => Q 值
+
+[menu-aeffect-reverb]
+Pre-delay => 预延迟
+Early Reflections => 早期反射
+Late Reflections => 后期反射
+Tap setup => 抽头设定
+Send to Late => 送入后期反射
+Spin => 旋转
+%1$d%% => %1$d%%
+%1$d Hz => %1$d Hz
+%1$3.2f Hz => %1$3.2f Hz
+%1$5.2f s => %1$5.2f 秒
+%1$5.1f ms => %1$5.1f 毫秒
+%1$s (default) => %1$s（默认）
+Room size => 房间大小
+Wander => 漂移
+Reset All => 全部重置
+Decay => 衰减
+Mode => 模式
+Bypass => 旁路
+Active => 启用
+Level => 电平
+Damping => 阻尼
+Stereo width => 立体声宽度
+Dry level => 原声电平
+Diffusion => 扩散
+Load preset => 载入预设
+
+[menu-aeffect-heading]
+%1$s (default) => %1$s（默认）
+%1$s (%2$s) => %1$s（%2$s）
+
+[audio-reverb-preset]
+Custom => 自定义
+Small Room => 小房间
+Small Room Bright => 小房间（明亮）
+Small Room Dark => 小房间（柔暗）
+Small Room Drum => 小房间（鼓）
+Small Room Tiled => 小房间（瓷砖）
+Small Room Vocal => 小房间（人声）
+Small Room Wooden => 小房间（木质）
+Medium Room => 中房间
+Medium Room Bright => 中房间（明亮）
+Medium Room Dark => 中房间（柔暗）
+Medium Room Drum => 中房间（鼓）
+Medium Room Tiled => 中房间（瓷砖）
+Medium Room Vocal => 中房间（人声）
+Medium Room Wooden => 中房间（木质）
+Large Room => 大房间
+Large Room Bright => 大房间（明亮）
+Large Room Dark => 大房间（柔暗）
+Large Room Drum => 大房间（鼓）
+Large Room Tiled => 大房间（瓷砖）
+Large Room Vocal => 大房间（人声）
+Large Room Wooden => 大房间（木质）
+Very Large Room => 超大房间
+Very Large Room Bright => 超大房间（明亮）
+Very Large Room Dark => 超大房间（柔暗）
+Very Large Room Drum => 超大房间（鼓）
+Very Large Room Tiled => 超大房间（瓷砖）
+Very Large Room Vocal => 超大房间（人声）
+Very Large Room Wooden => 超大房间（木质）
+Live => 现场
+Tunnel => 隧道
+Shimmer => 微光
+Echo Chamber => 回音室
+Long Reverb 12s => 长混响 12 秒
+Long Reverb 30s => 长混响 30 秒
+
+[audio-position]
+Front left => 前左
+Front center => 前中
+Front right => 前右
+Rear left => 后左
+Rear center => 后中
+Rear right => 后右
+Headrest left => 头枕左
+Headrest center => 头枕中
+Headrest right => 头枕右
+Backrest => 靠背
+Subwoofer => 低音炮
+Auxiliary => 辅助
+Unknown => 未知
+
+[audio-resampler]
+LoFi => 低保真
+HQ => 高质量
+
+[menu-aeffect]
+Audio Effects => 音频效果
+Default => 默认
+Resampler => 重采样器
+Type => 类型
+%u => %u
+%1$3.1f ms => %1$3.1f 毫秒
+HQ latency => 高质量延迟
+HQ filter max size => 高质量滤波器最大长度
+HQ filter max phases => 高质量滤波器最大相位数
+
+[menu-audiomix]
+Audio Mixer => 音频混音器
+Volume => 音量
+Input => 输入
+Output => 输出
+Channel => 声道
+Device => 设备
+Monitor of %1$s => %1$s 的监听
+No full routes available for input device %1$s => 输入设备 %1$s 没有可用的完整路由
+No full routes available for output device %1$s => 输出设备 %1$s 没有可用的完整路由
+No channel routes available for input device %1$s => 输入设备 %1$s 没有可用的声道路由
+No channel routes available for output device %1$s => 输出设备 %1$s 没有可用的声道路由
+[mappings not initialized] => [映射尚未初始化]
+Add new channel route => 新增声道路由
+Add new full route => 新增完整路由
+Remove this route => 删除此路由
+%1$g dB => %1$g dB
+[default] => [默认]
+[all] => [全部]
+
+[path-option]
+INIs => INI 配置
+Plugins => 插件
+Plugin Data => 插件数据
+Cheat Files => 金手指文件
+ROMs => ROM 文件
+
+[plugin-autofire]
+Delete => 删除
+
+[plugin-inputmacro]
+Delete macro => 删除宏
+Value (%u-%u) => 数值（%u-%u）
+
+[plugin-offscreenreload]
+Off-Screen Reload Helper => 屏幕外装弹助手
+Press %s to delete => 按 %s 删除
+%s/%s => %s/%s
+Cancel => 取消
+n/a => 不可用
+Set Axis => 设定轴
+Set Trigger => 设定扳机
+Delete reload helper => 删除装弹助手
+Add reload helper => 新增装弹助手
+Add Reload Helper => 新增装弹助手
+Edit Reload Helper => 编辑装弹助手
+[no reload helpers] => [无装弹助手]
+Trigger input => 扳机输入
+Axis input => 轴输入
+Reload combination => 装弹组合键
+[not set] => [未设定]
+Create => 创建
+Done => 完成
+
+[input-name]
+Quick Save State => 快速保存状态
+Quick Load State => 快速载入状态
+Bookkeeping => 记账
+Toggle UI Controls => 切换界面控制
+Stop Reel 5 => 停止卷轴 5
+
+[menu-midiport]
+MIDI input port => MIDI 输入端口
+MIDI output port => MIDI 输出端口
+[no MIDI input ports available] => [没有可用的 MIDI 输入端口]
+[no MIDI output ports available] => [没有可用的 MIDI 输出端口]
+
+[menu-plugins]
+Plugins => 插件
+No plugins found => 未找到插件
+
+[menu-bookkeeping]
+Uptime: %1$d:%2$02d:%3$02d\n\n => 运行时间：%1$d:%2$02d:%3$02d\n\n
+Uptime: %1$d:%2$02d\n\n => 运行时间：%1$d:%2$02d\n\n
+Tickets dispensed: %1$d\n\n => 已发放奖券：%1$d\n\n
+Coin %1$c: NA\n => 投币口 %1$c：无\n
+Coin %1$c: NA (locked)\n => 投币口 %1$c：无（已锁定）\n
+Coin %1$c: %2$d\n => 投币口 %1$c：%2$d\n
+Coin %1$c: %2$d (locked)\n => 投币口 %1$c：%2$d（已锁定）\n
+
+[menu-pluginopts]
+Plugin Options => 插件选项
+Close Menu => 关闭菜单
+Return to Plugin Options Menu => 返回插件选项菜单
+
+[menu-quit]
+Are you sure you want to quit? => 确定要退出吗？
+Quit => 退出
+Return to emulation => 返回游戏
+
+[menu-savestate]
+%c => %Y-%m-%d %H:%M:%S
+Load State => 读取存档
+Save State => 保存存档
+Select state to load => 选择要读取的存档
+Press a key or joystick button, or select state to overwrite => 按下任意按键或摇杆按钮新建存档，或选择要覆盖的存档
+[no saved states found] => [没有找到存档]
+Press %1$s to delete => 按 %1$s 删除
+Delete saved state %1$s?\nPress %2$s to delete\nPress %3$s to cancel => 删除存档 %1$s？\n按 %2$s 删除\n按 %3$s 取消
+Error removing saved state file %1$s => 删除存档文件 %1$s 时出错
+Cancel => 取消
+
+[swlist-info]
+Required Operating System => 所需操作系统
+Required System RAM => 所需系统内存
+Language => 语言
+
+[machine-filter]
+Source File => 源文件
+
+[gfxview]
+Tilemap %1$d/%2$d => 图块映射 %1$d/%2$d
+ (%1$u %2$u) = GFX%3$u #%4$X:%5$X palette %6$X =>  (%1$u %2$u) = GFX%3$u #%4$X:%5$X 调色板 %6$X
+
+# 机器运行时弹出的提示
+[]
+Tray Open => 托盘打开
+Tray Close => 托盘关闭
+No disk inserted. => 未插入磁盘。
+Disk set to side %c => 磁盘换到 %c 面
+Done recording. => 录制完成。
+TEST MODE ENABLED! => 已启用测试模式！
+writing printer snapshot => 正在写入打印机快照
+expansion board not present => 没有扩展板
+\nCOLOR GRAPHICS ADAPTER INVOKED.  PLEASE TURN ON THE APPROPRIATE DIP SWITCH, THEN REBOOT.\n => \n正在使用彩色图形适配器。请打开相应的 DIP 开关，然后重新启动。\n
+Wrong IC Card password, card was locked!!!\n => IC 卡密码错误，卡已锁定！\n
+Wrong IC Card password !!!\n => IC 卡密码错误！\n
+Waiting to start MIDI playback... %d => 即将开始播放 MIDI…… %d
+Playing MIDI file: %d:%02d / %d:%02d => 正在播放 MIDI 文件：%d:%02d / %d:%02d
+End of MIDI file => MIDI 文件播放完毕
+SSB Card should be in slot 2!\n => SSB 卡应装在插槽 2！\n
+Recording PIN64 movie to pin64_%d.cap => 正在把 PIN64 影片录制到 pin64_%d.cap
+Capturing PIN64 snapshot to pin64_%d.cap => 正在把 PIN64 快照保存到 pin64_%d.cap
+Recording Newport to %s => 正在把 Newport 录制到 %s
+Newport recording stopped. => 已停止录制 Newport。
+Playing track %d at %d (disc %d) => 正在播放第 %d 轨，位置 %d（光盘 %d）
+Playing track %d at %02d:%02d.%02d (disc %02d:%02d.%02d) => 正在播放第 %d 轨，位置 %02d:%02d.%02d（光盘 %02d:%02d.%02d）
+Memory card port %s is disabled\n => 记忆卡插口 %s 已停用\n
+Left Motor   Right Motor\n%-4s         %-4s\n%02d\\100       %02d\\100 => 左电机   右电机\n%-4s         %-4s\n%02d\\100       %02d\\100
+Invalid piece drop! => 棋子不能放在这里！
+Error, unable to truncate image: %s => 错误，无法截断映像：%s
+Error, out of memory => 错误，内存不足
+DEC %u (%3.2f) MB HARD DISK REJECTED.\nGEOMETRY: %d HEADS (1..%d ARE OK).\n%d CYLINDERS (151 to %d ARE OK).\n%d SECTORS / TRACK (up to %d ARE OK). \n%d BYTES / SECTOR (128 to 1024 ARE OK).\n => 拒绝使用 DEC %u (%3.2f) MB 硬盘。\n几何参数：%d 个磁头（1 至 %d 可用）。\n%d 个柱面（151 至 %d 可用）。\n每磁道 %d 个扇区（最多 %d 个可用）。\n每扇区 %d 字节（128 至 1024 可用）。\n
+DEC %u (%3.2f) MB HARD DISK MOUNTED.\nGEOMETRY: %d HEADS (1..%d ARE OK).\n%d CYLINDERS (151 to %d ARE OK).\n%d SECTORS / TRACK (up to %d ARE OK). \n%d BYTES / SECTOR (128 to 1024 ARE OK).\n => 已装载 DEC %u (%3.2f) MB 硬盘。\n几何参数：%d 个磁头（1 至 %d 可用）。\n%d 个柱面（151 至 %d 可用）。\n每磁道 %d 个扇区（最多 %d 个可用）。\n每扇区 %d 字节（128 至 1024 可用）。\n
+CMT: Rewind => 磁带：倒带
+CMT: Record => 磁带：录音
+CMT: Play => 磁带：播放
+CMT: APSS Rewind => 磁带：APSS 倒带
+CMT: APSS Fast Forward => 磁带：APSS 快进
+CMT: Fast Forward => 磁带：快进
+CMT: Stop => 磁带：停止
+**** WATCHDOG TRIPPED:nVBL IRQ not acknowledged within (at least) 108 milliseconds. **** => **** 看门狗已触发：nVBL 中断在（至少）108 毫秒内没有得到响应。 ****
+Attempt to write disk with BM Mode 1\n => 试图在 BM 模式 1 下写入磁盘\n
+Attempt to read disk with BM Mode 0\n => 试图在 BM 模式 0 下读取磁盘\n
+%s: NetLink enabled => %s：已启用 NetLink
+%s Invalid Display Mode! => %s 显示模式无效！
+ Please: Start with <2> and <Z> buttons pressed to run system properly =>  请按住 <2> 和 <Z> 按钮启动，系统才能正常运行

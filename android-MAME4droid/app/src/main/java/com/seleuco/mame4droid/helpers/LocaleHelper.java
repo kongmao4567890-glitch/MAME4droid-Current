@@ -53,7 +53,7 @@ import java.util.Locale;
 
 /**
  * App-wide language support. The user's choice lives in the default shared
- * preferences ("" = follow the device language). Every activity applies the
+ * preferences ("" = follow the device language, "zh" until one is chosen). Every activity applies the
  * chosen locale in attachBaseContext() via applyLocale() so Android resources
  * resolve against it, the help picks the matching asset folder, and native
  * MAME receives the matching -language option. Unsupported device languages
@@ -69,7 +69,7 @@ public class LocaleHelper {
 
 	public static String getLanguagePref(Context ctx) {
 		return PreferenceManager.getDefaultSharedPreferences(ctx)
-				.getString(PREF_LANGUAGE, "");
+				.getString(PREF_LANGUAGE, "zh");
 	}
 
 	/** Register a locale-only override on the activity so its resources use the

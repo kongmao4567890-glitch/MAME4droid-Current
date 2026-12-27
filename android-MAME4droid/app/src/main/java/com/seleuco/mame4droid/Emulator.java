@@ -185,6 +185,10 @@ public class Emulator {
 	final static public int NETPLAY_ROLLBACKS = 87;
 	final static public int NETPLAY_ROLLBACK_FRAMES = 88;
 
+	/* How far ROM sets of older MAME versions are accepted: 0 off, 1 only
+	 * replacements that behave the same, 2 also sets with undumped extras. */
+	final static public int ROMCOMPAT = 89;
+
 	//set str
 	final static public int SAF_PATH = 1;
 	final static public int ROM_NAME = 2;

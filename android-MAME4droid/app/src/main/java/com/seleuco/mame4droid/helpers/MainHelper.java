@@ -93,6 +93,7 @@ import android.view.WindowMetrics;
 import android.widget.FrameLayout;
 import android.widget.Toast;
 
+import com.seleuco.mame4droid.BuildConfig;
 import com.seleuco.mame4droid.Emulator;
 import com.seleuco.mame4droid.MAME4droid;
 import com.seleuco.mame4droid.R;
@@ -222,7 +223,7 @@ public class MainHelper {
         if (res_dir.exists() == false) {
             if (!res_dir.mkdirs()) {
                 mm.getDialogHelper().setErrorMsg(
-                        "Can't find/create: '" + dir + "' Is it writable?.\nReverting...");
+                        mm.getString(R.string.cant_create_reverting, dir));
                 mm.showDialog(DialogHelper.DIALOG_ERROR_WRITING);
                 return false;
             } else {
@@ -235,7 +236,7 @@ public class MainHelper {
         if (sav_dir.exists() == false) {
             if (!sav_dir.mkdirs()) {
                 mm.getDialogHelper().setErrorMsg(
-                        "Can't find/create: '" + str_sav_dir + "' Is it writable?.\nReverting...");
+                        mm.getString(R.string.cant_create_reverting, str_sav_dir));
                 mm.showDialog(DialogHelper.DIALOG_ERROR_WRITING);
                 return false;
             } else {
@@ -251,7 +252,7 @@ public class MainHelper {
 				dummy_file.createNewFile();
 			} catch (IOException e) {
 				mm.getDialogHelper().setErrorMsg(
-					"Can't find/create: '" + dummy_file + "' Is it writable?.\nReverting...");
+					mm.getString(R.string.cant_create_reverting, dummy_file));
 				mm.showDialog(DialogHelper.DIALOG_ERROR_WRITING);
 				return false;
 			}
@@ -313,7 +314,7 @@ public class MainHelper {
             String roms_dir = mm.getMainHelper().getInstallationDIR();
 
             File fm = new File(roms_dir + File.separator + "saves/"
-                    + "dont-delete-" + getVersion() + ".bin");
+                    + "dont-delete-" + getVersion() + "-" + BuildConfig.ASSETS + ".bin");
             if (fm.exists())
                 return;
 
@@ -363,6 +364,12 @@ public class MainHelper {
             }
             zis.close();
 
+			// the data of the other variant may still be there
+			if (!BuildConfig.CHEATS) {
+				new File(zip_dir, "cheat.7z").delete();
+				new File(zip_dir, "cheat.txt").delete();
+			}
+
 			File f1 = new File(zip_dir, "ui.ini");
 			if(!f1.exists())
 			{
@@ -379,6 +386,9 @@ public class MainHelper {
                     .getPrefsHelper().getROMsDIR() : dir + "roms";
             String msg = mm.getString(R.string.created_updated_msg,
                     dir, rompath, mm.getString(R.string.mame_version));
+			if (BuildConfig.CHEATS)
+				msg += "\n\n" + mm.getString(R.string.cheats_hint);
+			msg += "\n\n" + mm.getString(R.string.localization_credit);
 
 			if(mm.getMainHelper().getDeviceDetected() == MainHelper.DEVICE_METAQUEST){
 				msg = mm.getString(R.string.welcome_quest) + msg;
@@ -527,6 +537,9 @@ public class MainHelper {
 
 		Emulator.setValue(Emulator.HISCORE, mm.getPrefsHelper()
 			.isHiscore() ? 1 : 0);
+
+		Emulator.setValue(Emulator.ROMCOMPAT, mm.getPrefsHelper()
+			.getRomCompat());
 
         Emulator.setValue(Emulator.VBEAM2X, mm.getPrefsHelper()
                 .isVectorBeam2x() ? 1 : 0);

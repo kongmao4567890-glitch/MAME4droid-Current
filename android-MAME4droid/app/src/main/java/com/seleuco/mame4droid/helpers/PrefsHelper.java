@@ -53,6 +53,7 @@ import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.preference.PreferenceManager;
 
+import com.seleuco.mame4droid.BuildConfig;
 import com.seleuco.mame4droid.Emulator;
 import com.seleuco.mame4droid.MAME4droid;
 import com.seleuco.mame4droid.input.GameController;
@@ -85,6 +86,7 @@ public class PrefsHelper implements OnSharedPreferenceChangeListener {
 	// (off), since leaving it enabled is a known source of netplay desyncs.
 	final static public String PREF_SPEED_HACKS = "PREF_SPEED_HACKS_2";
 	final static public String PREF_HISCORE = "PREF_HISCORE";
+	final static public String PREF_ROMCOMPAT = "PREF_ROMCOMPAT";
 	final static public String PREF_INPUTMACRO = "PREF_INPUTMACRO";
 	final static public String PREF_AUTOFIRE = "PREF_AUTOFIRE";
 
@@ -418,7 +420,11 @@ public class PrefsHelper implements OnSharedPreferenceChangeListener {
 	}
 
 	public boolean isCheats() {
-		return getSharedPreferences().getBoolean(CHEATS, false);
+		return BuildConfig.CHEATS && getSharedPreferences().getBoolean(CHEATS, true);
+	}
+
+	public int getRomCompat() {
+		return Integer.parseInt(getSharedPreferences().getString(PREF_ROMCOMPAT, "2"));
 	}
 
 	public boolean isSkipGameInfo() {

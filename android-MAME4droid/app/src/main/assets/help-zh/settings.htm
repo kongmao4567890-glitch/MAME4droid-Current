@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<title>MAME4Droid (Current) 帮助</title>
+
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" href="mystyle.css">
+
+</head>
+<body class="view">
+<div class="page">
+	<div class="header">
+<h1 class="title">设置</h1>
+  </div><!-- /header -->
+	<div class="content">
+      <h3>游戏筛选</h3>
+      <ul>
+        <li><strong>仅显示收藏：</strong>在 ROM 管理器中只显示收藏的游戏。要收藏游戏，请选中游戏后按 A 按钮（也可以用同样的方法删除文件）。收藏保存在 Favorites.ini 中，格式与标准 MAME 的 Favorites.ini 兼容，因此可以从电脑版 MAME 直接复制过来。</li>
+        <li><strong>关键词：</strong>输入关键词来筛选游戏（例如 Mario）。</li>
+        <li><strong>隐藏克隆版：</strong>隐藏克隆版，只显示原版。例如 Shao-Lin's Road 是 Kicker 的克隆版，启用后会隐藏 Shao-Lin's Road，只显示 Kicker。</li>
+        <li><strong>隐藏无法运行的游戏：</strong>隐藏 MAME 标记为无法运行的游戏。</li>
+        <li><strong>年份 &gt;=：</strong>只显示该年或之后发行的游戏。</li>
+        <li><strong>年份 &lt;=：</strong>只显示该年或之前发行的游戏。</li>
+        <li><strong>制造商：</strong>只显示指定制造商的游戏。</li>
+        <li><strong>驱动源码：</strong>许多游戏共用同一个驱动，此项只显示指定驱动的游戏。例如 <em>williams</em> 会显示 Robotron、Defender、Bubbles 等。</li>
+        <li><strong>分类：</strong>只显示指定分类的游戏。</li>
+        <li><strong>恢复默认筛选：</strong>重置所有筛选条件。</li>
+      </ul>
+      <h3>模拟</h3>
+      <ul>
+        <li><strong>自动切换分辨率：</strong>自动切换到街机原始分辨率，而不使用模拟分辨率。可以提高性能，并让街机画面比例贴合屏幕边界。</li>
+        <li><strong>模拟分辨率：</strong>强制指定 MAME 内部绘图分辨率。使用高分辨率可以改善美术素材的显示或减少 4:3 缩放瑕疵，但会降低性能。</li>
+        <li><strong>刷新速度（视频同步）：</strong>更改默认游戏速度，使其与所选刷新率同步。可以避免部分游戏或设备上的抖动。</li>
+        <li><strong>音频同步：</strong>启用后，某些情况下游戏更流畅、声音更好。此时应关闭限速，必要时把跳帧手动设为 6 或 8。</li>
+        <li><strong>模拟速度：</strong>改变 MAME 的限速方式，使游戏以原速的某个倍数运行。降低标称速度（例如 80%）可以让要求较高的游戏也能玩。</li>
+        <li><strong>限速：</strong>设定默认的限速状态。限速开启时，MAME 会尽量让游戏保持原本的速度；关闭时，MAME 会以最快速度运行游戏。请注意，最快速度多半受显卡限制，老游戏尤其如此。</li>
+        <li><strong>跳帧：</strong>指定跳帧值，即每 12 帧中丢弃的帧数。例如选择 2，MAME 每 12 帧会显示 10 帧。对性能要求超过设备能力的游戏，跳帧可能让它达到全速。默认值为自动跳帧，会在游戏过程中不断调整跳帧程度，尽力保持全速。</li>
+        <li><strong>声音：</strong>启用或关闭声音，并设定采样率。较低的数值（例如 11025）音质较差但模拟更快；较高的数值（例如 48000）音质较好但模拟较慢。</li>
+        <li><strong>显示 FPS：</strong>显示或隐藏每秒帧数，适合测试性能。</li>
+        <li><strong>显示信息/警告：</strong>选择游戏时显示游戏信息和警告。</li>
+        <li><strong>金手指：</strong>启用金手指数据库，并在 MAME 菜单中加入“金手指选项”（游戏中同时按 COIN + START）。详见<a class="link" href="cheats.htm" rel="external">金手指使用说明</a>。</li>
+        <li><strong>旧版 ROM 兼容：</strong>允许用为旧版 MAME（0.180 及以后，例如 0.265）制作的 ROM 运行游戏。
+          <ul>
+            <li><strong>关闭：</strong>只接受与当前版本完全一致的 ROM。</li>
+            <li><strong>仅限行为相同的 ROM：</strong>只接受已知不影响运行的差异。</li>
+            <li><strong>最大兼容：</strong>（默认）尽量运行。启动时会列出缺少或不同的文件，个别游戏可能缺少声音或部分功能。</li>
+          </ul>
+        </li>
+        <li><strong>省电：</strong>限速开启时，允许 MAME 把空闲时间交还系统（休眠）。游戏没有占满 CPU 时，其他程序可以得到 CPU 时间。如果有其他高负荷程序在运行，可能造成性能波动。</li>
+        <li><strong>画面比例</strong>
+          <ul>
+            <li><strong>MAME（街机原始）：</strong>使用原始画面比例。</li>
+            <li><strong>强制像素比例（和分辨率）：</strong>强制使用像素比例，忽略 MAME 的视频选择。</li>
+            <li><strong>强制像素比例（智能，固定分辨率）：</strong>效果更好时才强制使用像素比例，忽略 MAME 的视频选择。</li>
+          </ul>
+        </li>
+        <li><strong>强制刷新率（Hz）：</strong>强制指定游戏的默认刷新率，使其与设备屏幕同步。请注意，更改刷新率后部分游戏可能无法运行。</li>
+        <li><strong>保存高分：</strong>启用后，为不使用 NVRAM 保存的部分游戏保存高分。可能会影响某些游戏或存档。</li>
+        <li><strong>自定义 BIOS：</strong>用于 NeoGeo 游戏，可以使用 Unibios 等其他 BIOS 文件代替默认的 MVS BIOS。</li>
+        <li><strong>矢量</strong>
+          <ul>
+            <li><strong>光束 2x：</strong>把矢量线条宽度设为 2 倍。</li>
+            <li><strong>抗锯齿：</strong>为矢量游戏启用抗锯齿线条渲染。</li>
+            <li><strong>闪烁：</strong>模拟矢量“闪烁”效果，类似需要调校的矢量显示器。</li>
+          </ul>
+        </li>
+      </ul>
+      <h3>输入</h3>
+      <ul>
+        <li><strong>触摸手柄</strong>
+          <ul>
+            <li><strong>模式</strong>（触摸类型）
+              <ul>
+                <li><strong>数字方向键：</strong>手柄为数字方向键。部分游戏需要或更适合这种手柄。</li>
+                <li><strong>数字摇杆：</strong>旧式的仿模拟摇杆。</li>
+                <li><strong>模拟-数字（性能）：</strong>手柄为完整的模拟摇杆，需要时 MAME 会映射为数字摇杆。以性能优先的方式绘制。</li>
+                <li><strong>模拟-数字（美观）：</strong>手柄为完整的模拟摇杆。</li>
+              </ul>
+            </li>
+            <li><strong>自定义布局：</strong>自定义横屏触摸控制布局。完成后请按“返回”。</li>
+            <li><strong>默认触摸布局：</strong>把横屏控制布局恢复为默认值。</li>
+            <li><strong>按钮大小：</strong>选择全屏（横屏）时的按钮大小。</li>
+            <li><strong>摇杆和方向键大小：</strong>选择全屏（横屏）时的摇杆和方向键大小。</li>
+            <li><strong>按钮数量（全屏）：</strong>设定屏幕上的按钮数量（横屏）。</li>
+            <li><strong>隐藏摇杆：</strong>在全屏模式中隐藏摇杆。</li>
+            <li><strong>动画：</strong>方向键/摇杆的动画开关。关闭可以提高性能。</li>
+            <li><strong>震动：</strong>触摸按钮、方向键或摇杆时是否震动。</li>
+            <li><strong>数字死区：</strong>是否在方向键触摸中心设置死区。对部分游戏效果更好，不喜欢可以关闭。</li>
+            <li><strong>模拟死区：</strong>选择摇杆触摸中心的死区大小。</li>
+          </ul>
+        </li>
+        <li><strong>外部手柄</strong>
+          <ul>
+            <li><strong>模式</strong>
+              <ul>
+                <li><strong>键盘或输入法：</strong>使用外接键盘，或 WiiController 等基于键盘输入法的设备。</li>
+                <li><strong>自动检测手柄：</strong>即插即用，可识别多种 USB / 蓝牙手柄，支持多个手柄。</li>
+                <li><strong>原版 iCade：</strong>使用 iON 的 iCade 手柄。选择此项前请先通过蓝牙配对。</li>
+                <li><strong>iCP、Gametel 或 iCade 兼容：</strong>使用与 iCade 兼容的布局。手柄应设为 iCade 模式。</li>
+              </ul>
+            </li>
+            <li><strong>映射按键：</strong>把硬件按键映射到模拟器控制。如果手柄已被自动检测，应先关闭自动检测再重新定义按键。四位玩家的控制都可以在这里重新映射。</li>
+            <li><strong>默认按键：</strong>把按键映射恢复为默认设置。</li>
+            <li><strong>自动映射选项：</strong>自动检测到手柄时，定义摇杆按键或 L1、L2 按键的作用。可以在多种方案中更改投币和开始按键。</li>
+            <li><strong>退出时警告：</strong>游戏中按下外部手柄的退出按键时给出警告。</li>
+            <li><strong>禁用右摇杆：</strong>自动检测到右摇杆时将其禁用。</li>
+            <li><strong>模拟死区：</strong>选择外部手柄模拟摇杆的死区大小。</li>
+          </ul>
+        </li>
+        <li><strong>倾斜控制</strong>
+          <ul>
+            <li><strong>倾斜传感器：</strong>使用内置陀螺仪和加速度计来模拟摇杆控制。很适合射击游戏，比触摸屏更有挑战性。</li>
+            <li><strong>倾斜传感器死区：</strong>选择倾斜传感器的死区大小。</li>
+            <li><strong>倾斜传感器灵敏度：</strong>设定倾斜传感器在 X 轴和 Z 轴上的灵敏度。</li>
+            <li><strong>倾斜传感器垂直中立位置：</strong>设定 Z 轴的静止位置。</li>
+            <li><strong>倾斜作为模拟：</strong>启用后把倾斜传感器作为模拟设备使用，关闭则作为数字设备使用。</li>
+            <li><strong>触摸任意位置：</strong>启用后点击屏幕任意位置即可开火。第一根手指为主要开火；按住第一根手指时，第二根手指为辅助开火。</li>
+            <li><strong>反转 X 轴：</strong>反转 X 轴，让倾斜控制更像操纵杆（例如 Star Wars）。</li>
+            <li><strong>交换 Z、Y 轴：</strong>交换 Z 轴和 Y 轴，可以修正部分设备的垂直倾斜。</li>
+          </ul>
+        </li>
+        <li><strong>触摸光枪：</strong>把点击触摸屏当作光枪使用。第一根手指为主要开火；按住第一根手指时，第二根手指为辅助开火。
+          <ul>
+            <li><strong>模式</strong>
+              <ul>
+                <li><strong>自动：</strong>MAME4droid 会自动检测光枪游戏并启用触摸光枪。</li>
+                <li><strong>禁用：</strong>关闭触摸光枪。</li>
+                <li><strong>启用：</strong>打开触摸光枪。适合 MAME4droid 未能检测到的光枪游戏。</li>
+              </ul>
+            </li>
+            <li><strong>底部作为装弹：</strong>启用后可以向屏幕底部射击，而不必向屏幕外射击（例如横屏完全缩放模式下的 Lethal Enforcers）。</li>
+          </ul>
+        </li>
+        <li><strong>Nvidia Shield</strong>
+          <ul>
+            <li><strong>Nvidia Shield 鼠标：</strong>在 Nvidia Shield 设备上启用鼠标支持。也可以使用高级街机控制器的功能，例如 X-Arcade Tankstick 的轨迹球。</li>
+            <li><strong>Shield 手柄作为鼠标：</strong>把 Shield 手柄的右摇杆当作鼠标，而不是第二摇杆。这样更适合玩 Arkanoid 等游戏，但 Robotron 等游戏会失去第二摇杆。</li>
+          </ul>
+        </li>
+        <li><strong>按钮 A 作为连发：</strong>把 A 按钮设为连发，有九种速度可选。</li>
+        <li><strong>摇杆类型：</strong>限制摇杆的活动方向：8 向、4 向或 2 向。街机控制面板经常改装给其他游戏使用，有些要求 4 向的游戏无法与 8 向摇杆正常配合。典型的例子是吃豆人：它原本为 4 向摇杆设计，只在出现新输入时才响应。如果玩家按住“下”再突然转向“右”，摇杆往往会先经过“右下”斜向。由于“下”仍被按住，游戏不会把它当作新输入；而此时“右”也已算作按下，等玩家完全转到“右”时，这也不是新输入，吃豆人就会继续向“下”移动。</li>
+        <li><strong>P4、P3、P2 作为 P1：</strong>把玩家 1 的输入同时发送给玩家 2、3、4，可以同时使用 2 至 4 位玩家。很有趣，但在“龙与地下城”等部分 ROM 上会出现奇怪的问题。</li>
+        <li><strong>存档/读档组合键：</strong>启用后按 START+R1 读取存档，按 START+L1 保存存档。</li>
+      </ul>
+      <h3>常规</h3>
+      <ul>
+        <li><strong>更改 ROM 路径：</strong>更改当前的 ROM 路径。这不会改变 MAME4droid 的应用文件夹，只改变查找 ROM 的位置，因此需要自行移动 ROM。适合把 ROM 放在外部存储，而把游戏设置等保留在内部。如果要更改整个应用文件夹，请看“高级”。需要重启应用。</li>
+        <li><strong>存档保存在 ROM 路径：</strong>把游戏存档保存在 ROM 文件夹中。使用外部存储存放 ROM 时，可以避免 Android 11 及以上版本在卸载应用时删除存档。</li>
+        <li><strong>图像增强：</strong>对游戏画面使用 HQx 位图平滑技术，减少像素感。支持 HQ2x 至 HQ4x。想了解 HQx，请看<a class="link" href="http://en.wikipedia.org/wiki/Hqx" target="new">这篇维基百科</a>。请注意 HQx 很耗 CPU，适合高端设备。</li>
+        <li><strong>真彩色 RGB：</strong>更准确地渲染真彩色，但会降低性能。也会提高美术素材的显示质量。需要重启应用。</li>
+        <li><strong>通知图标：</strong>MAME4droid 暂停时显示通知图标。</li>
+        <li><strong>导航栏模式：</strong>在 Android 4.2 及以上版本隐藏或调暗导航栏；Android 4.4 及以上版本可以选择沉浸模式。如果全屏模式有问题，请关闭。</li>
+        <li><strong>缩放超出边界：</strong>选择固定缩放模式时，允许画面超出屏幕边界。</li>
+        <li><strong>电视过扫描：</strong>保留 10% 的“安全区”，修正部分电视机的过扫描问题。</li>
+      </ul>
+      <h3>渲染器和着色器</h3>
+      <p>可以选择传统的软件渲染器（默认，兼容性最好）或原生渲染器（着色器、HDR，矢量游戏效果好得多）。各选项的完整说明请看<a class="link" href="renderer.htm" rel="external">渲染器和着色器</a>帮助页（着色器、矢量 CRT 模拟、HDR 校准）。</p>
+      <h3>高级</h3>
+      <ul>
+        <li><strong>视频引擎：</strong>底层的 Android 图形后端。目前固定为 OpenGL ES。</li>
+        <li><strong>声音引擎：</strong>设定音频引擎。AudioTrack 较稳妥；OpenSL 在支持的设备上性能更好、延迟更低。</li>
+        <li><strong>线程数：</strong>允许 MAME 核心使用的 CPU 线程数。没有特别原因时请保持“自动”。</li>
+        <li><strong>主线程优先级：</strong>没有问题时请使用默认值。需要重启应用。</li>
+        <li><strong>安装路径：</strong>高级/旧式选项，把整个 MAME4droid 数据文件夹迁移到手动输入的路径。请看<a class="link" href="installation.htm" rel="external">安装</a>帮助页。</li>
+        <li><strong>使用 mame.ini 设置路径：</strong>使用 mame.ini 定义外部存储上的 ROM/资源路径，而不使用 MAME4droid 自动设定的值。设置不当可能导致 ROM 不再显示，仅供高级用户使用。</li>
+        <li><strong>调试模式：</strong>启用调试模式，仅供开发者使用。</li>
+      </ul>
+      <h3>显示设置</h3>
+      <p>MAME4droid 可以分别为竖屏和横屏设定显示选项。</p>
+      <ul>
+        <li><strong>缩放模式</strong>
+          <ul>
+            <li><strong>保持比例：</strong>保持画面比例。</li>
+            <li><strong>拉伸填满屏幕：</strong>使用整个屏幕。</li>
+            <li><strong>原始大小</strong></li>
+            <li><strong>整数缩放：</strong>适合追求原汁原味的玩家，缩放最准确。</li>
+            <li><strong>1.5X：</strong>原始大小的 1.5 倍。</li>
+            <li><strong>2X：</strong>原始大小的 2 倍。</li>
+            <li><strong>2.5X：</strong>原始大小的 2.5 倍。</li>
+            <li>（其余依此类推）</li>
+          </ul>
+        </li>
+        <li><strong>叠加效果：</strong>使用图像滤镜（扫描线、CRT），会降低性能。</li>
+        <li><strong>触摸手柄可见：</strong>隐藏或显示触摸手柄。使用键盘、蓝牙手柄或 Wii 遥控器等外部控制器时可以关闭。</li>
+        <li><strong>平滑缩放：</strong>启用位图过滤，会降低性能。</li>
+        <li><strong>全屏：</strong>启用全屏（仅竖屏）。</li>
+      </ul>
+  </div><!-- /content -->
+
+  <div class="header">
+<h4 class="title"><a class="link" href="javascript:history.go(-1)" data-direction="reverse">返回</a></h4>
+</div>
+
+</div><!-- /page -->
+</body>
+</html>

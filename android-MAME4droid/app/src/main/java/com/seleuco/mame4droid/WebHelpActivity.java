@@ -71,6 +71,8 @@ public class WebHelpActivity extends Activity {
 	protected void onCreate(Bundle savedInstanceState) {
 
 		super.onCreate(savedInstanceState);
+		// the manifest label follows the device language, not the chosen one
+		setTitle(com.seleuco.mame4droid.R.string.title_help);
 		String path = null;//"/storage/emulated/0/ROMs/MAME4droid/";
 		setContentView(R.layout.webhelp);
 		Bundle extras = getIntent().getExtras();

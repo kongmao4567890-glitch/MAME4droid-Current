@@ -61,6 +61,7 @@ import android.preference.PreferenceManager;
 import android.preference.PreferenceScreen;
 import android.view.KeyEvent;
 
+import com.seleuco.mame4droid.BuildConfig;
 import com.seleuco.mame4droid.Emulator;
 import com.seleuco.mame4droid.R;
 import com.seleuco.mame4droid.helpers.PrefsHelper;
@@ -132,10 +133,18 @@ public class UserPreferences extends PreferenceActivity implements OnSharedPrefe
 	protected void onCreate(Bundle savedInstanceState) {
 
 		super.onCreate(savedInstanceState);
+		// the manifest label follows the device language, not the chosen one
+		setTitle(com.seleuco.mame4droid.R.string.title_settings);
 
 		addPreferencesFromResource(R.xml.userpreferences);
 
 		settings = PreferenceManager.getDefaultSharedPreferences(this);
+
+		if (!BuildConfig.CHEATS) {
+			Preference cheats = getPreferenceScreen().findPreference(PrefsHelper.CHEATS);
+			if (cheats != null && cheats.getParent() != null)
+				cheats.getParent().removePreference(cheats);
+		}
 
 		mPrefGlobalVideoRenderMode = (ListPreference)getPreferenceScreen().findPreference(PrefsHelper.PREF_GLOBAL_VIDEO_RENDER_MODE);
 		mPrefResolution = (ListPreference)getPreferenceScreen().findPreference(PrefsHelper.PREF_EMU_RESOLUTION);

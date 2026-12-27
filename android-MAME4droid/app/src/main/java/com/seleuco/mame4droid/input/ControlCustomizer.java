@@ -343,7 +343,7 @@ public class ControlCustomizer {
 		canvas.drawRect(saveButtonRect, pButton);
 
 		// Dynamic text scaling to fit within the predefined button padding
-		String text = "SAVE LAYOUT";
+		String text = mm.getString(com.seleuco.mame4droid.R.string.save_layout);
 		float textWidth = pText.measureText(text);
 
 		if (textWidth + (2 * TEXT_PADDING) > saveButtonRect.width()) {
