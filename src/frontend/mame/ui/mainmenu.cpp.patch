@@ -1,0 +1,29 @@
+--- a/mainmenu.cpp
++++ b/mainmenu.cpp
+@@ -47,6 +47,7 @@
+ namespace ui {
+ 
+ enum : unsigned {
++	QUICK_SETTINGS = 1,
+ 	INPUT_OPTIONS,
+ 	SETTINGS_DIP_SWITCHES,
+ 	SETTINGS_DRIVER_CONFIG,
+@@ -114,6 +115,7 @@
+ {
+ 	m_phase = machine().phase();
+ 
++	item_append(_("menu-main", "Quick Settings"), 0, (void *)QUICK_SETTINGS);
+ 	item_append(_("menu-main", "Input Settings"), 0, (void *)INPUT_OPTIONS);
+ 
+ 	if (ui().machine_info().has_dips())
+@@ -221,6 +223,10 @@
+ 	{
+ 		switch (uintptr_t(ev->itemref))
+ 		{
++		case QUICK_SETTINGS:
++			menu::stack_push<menu_quick_settings>(ui(), target());
++			break;
++
+ 		case INPUT_OPTIONS:
+ 			menu::stack_push<menu_input_options>(ui(), target());
+ 			break;

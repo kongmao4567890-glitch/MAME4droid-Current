@@ -28,6 +28,21 @@ mkdir -p "$new/$(dirname $mo)"
 wait -n
 wait -n
 
+# the names of the systems, and settings that suit a phone
+cp "$here/names_zh.lst" "$new/"
+unzip -q "$base" ui.ini.bak -d "$work/old"
+set_option() {
+	grep -q "^$1 " "$new/ui.ini.bak" && sed -i "s/^$1 .*/$1 $2/" "$new/ui.ini.bak" || echo "$1 $2" >> "$new/ui.ini.bak"
+}
+tr -d '\r' < "$work/old/ui.ini.bak" > "$new/ui.ini.bak"
+set_option system_names names_zh.lst
+set_option skip_warnings 1
+set_option skip_biosmenu 1
+set_option skip_partsmenu 1
+set_option menu_pause 1
+set_option menu_opacity 60
+set_option cpu_overclock 100
+
 # plugins show the names of inputs: use the translated ones
 "$here/patch_plugins.py" "$work/old/plugins" "$new/plugins"
 

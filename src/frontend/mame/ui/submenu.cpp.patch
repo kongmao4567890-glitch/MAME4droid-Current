@@ -1,0 +1,29 @@
+--- a/submenu.cpp
++++ b/submenu.cpp
+@@ -461,7 +461,7 @@
+ 					arrow_flags = get_arrow_flags(0, int(unsigned(sm_option->value.size() - 1)), cur_value);
+ 					item_append(
+ 							_(sm_option->description),
+-							sm_option->options->value(sm_option->name),
++							std::string(_("option-value", std::string_view(sm_option->options->value(sm_option->name)))),
+ 							arrow_flags,
+ 							reinterpret_cast<void *>(&*sm_option));
+ 				}
+@@ -507,7 +507,16 @@
+ 		option &selected_sm_option(*reinterpret_cast<option *>(selectedref));
+ 		if (selected_sm_option.entry)
+ 		{
+-			char const *const bottomtext[] = { selected_sm_option.entry->description() };
++			char const *const description(selected_sm_option.entry->description());
++			std::string help(description ? _("option-help", description) : "");
++			std::string::size_type const colon(help.find(": "));
++			if (description && help == description && colon != std::string::npos)
++			{
++				// the choices behind the colon depend on the build
++				std::string const intro(help, 0, colon + 2);
++				help.replace(0, colon + 2, _("option-help", intro.c_str()));
++			}
++			char const *const bottomtext[] = { help.c_str() };
+ 			draw_text_box(
+ 					std::begin(bottomtext), std::end(bottomtext),
+ 					origx1, origx2, origy2 + tb_border(), origy2 + bottom,

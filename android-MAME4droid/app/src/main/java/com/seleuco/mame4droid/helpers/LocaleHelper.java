@@ -123,17 +123,9 @@ public class LocaleHelper {
 		switch (code) {
 			case "es":
 				return "Spanish";
-			case "zh": {
-				/* UI resources only ship Simplified, but MAME has both
-				 * scripts: honor Traditional devices (TW/HK/MO or Hant). */
-				Locale l = resolveLocale(ctx);
-				String script = l.getScript();
-				String country = l.getCountry();
-				if ("Hant".equals(script) || "TW".equals(country)
-						|| "HK".equals(country) || "MO".equals(country))
-					return "Chinese (Traditional)";
+			case "zh":
+				/* only the Simplified translation of the core is complete */
 				return "Chinese (Simplified)";
-			}
 			case "ja":
 				return "Japanese";
 			case "pt":

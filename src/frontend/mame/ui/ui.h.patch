@@ -1,0 +1,61 @@
+--- a/ui.h
++++ b/ui.h
+@@ -76,6 +76,7 @@
+ public:
+ 	rgb_t border_color() const { return m_border_color; }
+ 	rgb_t background_color() const { return m_background_color; }
++	rgb_t panel_color() const { return m_panel_color; }     // like the background, but never see-through
+ 	rgb_t gfxviewer_bg_color() const { return m_gfxviewer_bg_color; }
+ 	rgb_t unavailable_color() const { return m_unavailable_color; }
+ 	rgb_t text_color() const { return m_text_color; }
+@@ -91,11 +92,12 @@
+ 	rgb_t dipsw_color() const { return m_dipsw_color; }
+ 	rgb_t slider_color() const { return m_slider_color; }
+ 
+-	void refresh(const ui_options &options);
++	void refresh(const ui_options &options, bool see_through);
+ 
+ private:
+ 	rgb_t m_border_color;
+ 	rgb_t m_background_color;
++	rgb_t m_panel_color;
+ 	rgb_t m_gfxviewer_bg_color;
+ 	rgb_t m_unavailable_color;
+ 	rgb_t m_text_color;
+@@ -152,6 +154,18 @@
+ 	bool single_step() const { return m_single_step; }
+ 	ui_options &options() { return m_ui_options; }
+ 	ui_colors &colors() { return m_ui_colors; }
++
++	void refresh_colors();
++
++	// menus are see-through while a system is running
++	int menu_opacity() const { return m_ui_options.menu_opacity(); }
++	void set_menu_opacity(int percent);
++
++	// speed of the main CPU in percent, 0 to use the one for all systems
++	int cpu_overclock() const { return m_cpu_overclock; }
++	void set_cpu_overclock(int percent);
++	void set_default_cpu_overclock(int percent);
++	device_t *overclocked_cpu();
+ 	ui::machine_info &machine_info() const { assert(m_machine_info); return *m_machine_info; }
+ 
+ 	// setters
+@@ -312,6 +326,7 @@
+ 	active_pointer_vector   m_active_pointers;
+ 	display_pointer_vector  m_display_pointers;
+ 	bitmap_argb32           m_mouse_bitmap;
++	int                     m_cpu_overclock;
+ 	render_texture *        m_mouse_arrow_texture;
+ 	bool                    m_pointers_changed;
+ 
+@@ -348,6 +363,9 @@
+ 	void decrease_frameskip();
+ 	void config_load_warnings(config_type cfg_type, config_level cfg_level, util::xml::data_node const *parentnode);
+ 	void config_save_warnings(config_type cfg_type, util::xml::data_node *parentnode);
++	void config_load_overclock(config_type cfg_type, config_level cfg_level, util::xml::data_node const *parentnode);
++	void config_save_overclock(config_type cfg_type, util::xml::data_node *parentnode);
++	void apply_cpu_overclock();
+ 	void config_load_pointers(config_type cfg_type, config_level cfg_level, util::xml::data_node const *parentnode);
+ 	void config_save_pointers(config_type cfg_type, util::xml::data_node *parentnode);
+ 	template <typename... Params> void slider_alloc(Params &&...args) { m_sliders.push_back(std::make_unique<slider_state>(std::forward<Params>(args)...)); }

@@ -1,0 +1,21 @@
+--- a/text.h
++++ b/text.h
+@@ -69,6 +69,9 @@
+ 	void restyle(size_t start, size_t span, rgb_t const *fgcolor, rgb_t const *bgcolor);
+ 	void emit(render_container &container, float x, float y);
+ 	void emit(render_container &container, size_t start, size_t lines, float x, float y);
++
++	// draw a dark shadow behind text that has no background of its own
++	static void set_shadow(bool enable) { s_shadow = enable; }
+ 	void add_text(std::string_view text, rgb_t fgcolor = rgb_t::white(), rgb_t bgcolor = rgb_t::transparent(), float size = 1.0)
+ 	{
+ 		add_text(text, justify(), char_style{ fgcolor, bgcolor, size });
+@@ -79,6 +82,8 @@
+ 	}
+ 
+ private:
++	static bool s_shadow;
++
+ 	// text style information - in a struct to facilitate copying
+ 	struct char_style
+ 	{

@@ -654,6 +654,7 @@
     <string name="pref_romcompat_title">Older ROM sets</string>
     <string name="pref_romcompat_summary">Now: %s\nLets games start from ROM sets made for older MAME versions (0.180 and later)</string>
     <string name="cheats_hint">CHEATS: in a game, open the MAME menu (or press COIN + START) and choose Cheat Options. They can be turned on and off at any time.</string>
+    <string name="quick_settings_hint">QUICK SETTINGS: the first item of the MAME menu in a game changes the menu transparency, CPU overclock and fast forward. Changes take effect at once and are kept.</string>
     <string name="localization_credit">Chinese localization: 九尾猫</string>
     <string name="cant_create_reverting">Can\'t find or create: \'%1$s\'. Is it writable?\nReverting…</string>
     <string name="saf_caching_item">Caching: %1$s</string>

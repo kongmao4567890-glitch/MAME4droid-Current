@@ -8,6 +8,15 @@
  #include "romload.h"
  #include "softlist_dev.h"
  #include "uiinput.h"
+@@ -137,7 +138,7 @@
+ 	m_icons.clear();
+ 
+ 	// configure the custom rendering
+-	set_custom_space(3.0F * line_height() + 5.0F * tb_border(), 4.0F * line_height() + 3.0F * tb_border());
++	set_custom_space(4.0F * line_height() + 5.0F * tb_border(), 4.0F * line_height() + 3.0F * tb_border());
+ }
+ 
+ 
 @@ -194,6 +195,13 @@
  //  handle
  //-------------------------------------------------
@@ -22,7 +31,18 @@
  bool menu_select_game::handle(event const *ev)
  {
  	if (!m_prev_selected && (item_count() > 0))
-@@ -283,6 +291,16 @@
+@@ -269,7 +277,9 @@
+ 						else
+ 						{
+ 							ui_software_info const *const swinfo(reinterpret_cast<ui_software_info const *>(ev->itemref));
+-							machine().popmessage(_("%s\n removed from favorites list."), swinfo->longname);
++							machine().popmessage(
++									_("%s\n removed from favorites list."),
++									(swinfo->startempty == 1) ? m_persistent_data.systems()[driver_list::find(swinfo->driver->name)].description : swinfo->longname);
+ 							mfav.remove_favorite_software(*swinfo);
+ 							reset(reset_options::SELECT_FIRST);
+ 						}
+@@ -283,6 +293,16 @@
  			}
  		}
  	}
@@ -39,7 +59,7 @@
  
  	return changed;
  }
-@@ -453,6 +471,19 @@
+@@ -453,6 +473,19 @@
  		int const drivnum = driver_list::find(drivername);
  		if (0 <= drivnum)
  			included[drivnum] = true;
@@ -59,7 +79,7 @@
  	}
  
  	// now check and include NONE_NEEDED
-@@ -1015,12 +1046,25 @@
+@@ -1015,12 +1048,25 @@
  
  void menu_select_game::make_topbox_text(std::string &line0, std::string &line1, std::string &line2) const
  {
@@ -85,7 +105,7 @@
  
  	if (m_populated_favorites)
  	{
-@@ -1036,7 +1080,18 @@
+@@ -1036,7 +1082,18 @@
  			line1 = string_format(_("Search: %1$s_"), m_search);
  	}
  

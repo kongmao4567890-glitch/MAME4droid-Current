@@ -1,0 +1,121 @@
+--- a/miscmenu.cpp
++++ b/miscmenu.cpp
+@@ -48,6 +48,118 @@
+ ***************************************************************************/
+ 
+ /*-------------------------------------------------
++    menu_quick_settings - the settings people
++    look for during a game, all in one place
++-------------------------------------------------*/
++
++menu_quick_settings::menu_quick_settings(mame_ui_manager &mui, render_target &target) : menu(mui, target)
++{
++	set_heading(_("menu-quick", "Quick Settings"));
++}
++
++menu_quick_settings::~menu_quick_settings()
++{
++	ui().save_ui_options();
++}
++
++void menu_quick_settings::recompute_metrics(uint32_t width, uint32_t height, float aspect)
++{
++	menu::recompute_metrics(width, height, aspect);
++	set_custom_space(0.0F, (3.0F * line_height()) + (3.0F * tb_border()));
++}
++
++void menu_quick_settings::custom_render(uint32_t flags, void *selectedref, float top, float bottom, float x1, float y1, float x2, float y2)
++{
++	char const *help(nullptr);
++	switch (uintptr_t(selectedref))
++	{
++	case OPACITY:       help = _("menu-quick", "How much menus cover the picture during a game"); break;
++	case PAUSE:         help = _("menu-quick", "Stop the game while a menu is open"); break;
++	case CPU_SYSTEM:    help = _("menu-quick", "Main CPU speed of this game only.  Go left past the lowest value to use the one for all games.  Higher values cure slowdown in the original game but need a faster phone"); break;
++	case CPU_ALL:       help = _("menu-quick", "Main CPU speed of every game without a setting of its own.  Set it back to 100 if games run wrong"); break;
++	case FAST:          help = _("menu-quick", "Run as fast as the phone can, to skip long scenes"); break;
++	case SPEED:         help = _("menu-quick", "Show the emulation speed in the corner"); break;
++	}
++	if (help)
++	{
++		char const *const text[] = { help };
++		draw_text_box(
++				std::begin(text), std::end(text),
++				(std::min)(x1, 0.1F), (std::max)(x2, 0.9F), y2 + tb_border(), y2 + bottom,
++				text_layout::text_justify::CENTER, text_layout::word_wrapping::WORD, false,
++				ui().colors().text_color(), ui().colors().background_color());
++	}
++}
++
++void menu_quick_settings::populate()
++{
++	int const opacity(ui().menu_opacity());
++	item_append(_("menu-quick", "Menu Opacity"), string_format("%d%%", opacity), get_arrow_flags(10, 100, opacity), (void *)OPACITY);
++	item_append_on_off(_("menu-quick", "Pause While Menus Are Open"), ui().options().menu_pause(), 0, (void *)PAUSE);
++	item_append(menu_item_type::SEPARATOR);
++
++	if (ui().overclocked_cpu())
++	{
++		int const own(ui().cpu_overclock());
++		int const all(ui().options().cpu_overclock());
++		item_append(_("menu-quick", "CPU Speed (This Game)"), own ? string_format("%d%%", own) : std::string(_("menu-quick", "As Below")), get_arrow_flags(0, 400, own), (void *)CPU_SYSTEM);
++		item_append(_("menu-quick", "CPU Speed (All Games)"), string_format("%d%%", all), get_arrow_flags(50, 400, all), (void *)CPU_ALL);
++		item_append(menu_item_type::SEPARATOR);
++	}
++
++	item_append_on_off(_("menu-quick", "Fast Forward"), !machine().video().throttled(), 0, (void *)FAST);
++	item_append_on_off(_("menu-quick", "Show Speed"), ui().show_fps(), 0, (void *)SPEED);
++	item_append(menu_item_type::SEPARATOR);
++}
++
++bool menu_quick_settings::handle(event const *ev)
++{
++	if (!ev || !ev->itemref)
++		return false;
++
++	int const step((ev->iptkey == IPT_UI_LEFT) ? -1 : (ev->iptkey == IPT_UI_RIGHT) ? 1 : 0);
++	bool const toggle(step || (ev->iptkey == IPT_UI_SELECT));
++	bool const clear(ev->iptkey == IPT_UI_CLEAR);
++	if (!toggle && !clear)
++		return false;
++
++	switch (uintptr_t(ev->itemref))
++	{
++	case OPACITY:
++		ui().set_menu_opacity(clear ? 60 : ui().menu_opacity() + (step * 10));
++		break;
++	case PAUSE:
++		ui().options().set_value(OPTION_MENU_PAUSE, clear || !ui().options().menu_pause(), OPTION_PRIORITY_CMDLINE);
++		break;
++	case CPU_SYSTEM:
++		{
++			// 0 stands for the setting for all systems and comes before the lowest speed
++			int const now(ui().cpu_overclock());
++			if (clear || (step < 0 && now <= 50))
++				ui().set_cpu_overclock(0);
++			else if (step && !now)
++				ui().set_cpu_overclock(step > 0 ? 100 : 0);
++			else if (step)
++				ui().set_cpu_overclock(now + (step * 10));
++		}
++		break;
++	case CPU_ALL:
++		if (clear || step)
++			ui().set_default_cpu_overclock(clear ? 100 : ui().options().cpu_overclock() + (step * 10));
++		break;
++	case FAST:
++		machine().video().set_throttled(clear || !machine().video().throttled());
++		break;
++	case SPEED:
++		ui().set_show_fps(!clear && !ui().show_fps());
++		break;
++	}
++	reset(reset_options::REMEMBER_REF);
++	return false;
++}
++
++
++/*-------------------------------------------------
+     menu_bios_selection - populates the main
+     bios selection menu
+ -------------------------------------------------*/

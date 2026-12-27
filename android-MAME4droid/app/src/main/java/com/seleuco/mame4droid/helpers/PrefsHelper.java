@@ -428,7 +428,7 @@ public class PrefsHelper implements OnSharedPreferenceChangeListener {
 	}
 
 	public boolean isSkipGameInfo() {
-		return getSharedPreferences().getBoolean(SKIP_GAMEINFO, false);
+		return getSharedPreferences().getBoolean(SKIP_GAMEINFO, true);
 	}
 
 	public boolean isDisabledDRC() {
@@ -768,7 +768,7 @@ public class PrefsHelper implements OnSharedPreferenceChangeListener {
 	}
 
 	public boolean isAutofire() {
-		return getSharedPreferences().getBoolean(PREF_AUTOFIRE, false);
+		return getSharedPreferences().getBoolean(PREF_AUTOFIRE, true);
 	}
 
 	public boolean isInputMacro() {
@@ -776,7 +776,7 @@ public class PrefsHelper implements OnSharedPreferenceChangeListener {
 	}
 
 	public boolean isHiscore() {
-		return getSharedPreferences().getBoolean(PREF_HISCORE, false);
+		return getSharedPreferences().getBoolean(PREF_HISCORE, true);
 	}
 
 	public boolean isVectorBeam2x() {

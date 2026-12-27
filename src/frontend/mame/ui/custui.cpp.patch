@@ -1,0 +1,11 @@
+--- a/custui.cpp
++++ b/custui.cpp
+@@ -602,7 +602,7 @@
+ 	}
+ 
+ 	// refresh our cached colors
+-	ui().colors().refresh(ui().options());
++	ui().refresh_colors();
+ }
+ 
+ //-------------------------------------------------

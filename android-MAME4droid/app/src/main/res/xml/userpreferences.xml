@@ -55,7 +55,7 @@
 
 		<com.seleuco.mame4droid.prefs.CheckBoxPrefWithWarn  android:key="PREF_HISCORE"
 			android:title="@string/pref_hiscore_title" android:summary="@string/pref_hiscore_summary"
-			android:defaultValue="False" />
+			android:defaultValue="true" />
 
 		<com.seleuco.mame4droid.prefs.CheckBoxPrefWithWarn  android:key="PREF_INPUTMACRO"
 			android:title="@string/pref_inputmacro_title" android:summary="@string/pref_inputmacro_summary"
@@ -63,11 +63,11 @@
 
 		<com.seleuco.mame4droid.prefs.CheckBoxPrefWithWarn  android:key="PREF_AUTOFIRE"
 			android:title="@string/pref_autofire_title" android:summary="@string/pref_autofire_summary"
-			android:defaultValue="False" />
+			android:defaultValue="true" />
 
 		<com.seleuco.mame4droid.prefs.CheckBoxPrefWithWarn android:key="SKIP_GAMEINFO"
 			android:title="@string/pref_skip_gameinfo_title" android:summary="@string/pref_skip_gameinfo_summary"
-			android:defaultValue="false" />
+			android:defaultValue="true" />
 
 		<com.seleuco.mame4droid.prefs.CheckBoxPrefWithWarn android:key="PREF_FRAME_PACING"
 			android:title="@string/pref_frame_pacing_title" android:summary="@string/pref_frame_pacing_summary"

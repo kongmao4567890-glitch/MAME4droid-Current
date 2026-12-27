@@ -1,6 +1,14 @@
 --- a/cheatopt.cpp
 +++ b/cheatopt.cpp
-@@ -23,7 +23,8 @@
+@@ -11,6 +11,7 @@
+ #include "emu.h"
+ #include "ui/cheatopt.h"
+ 
++#include "ui/textbox.h"
+ #include "ui/ui.h"
+ 
+ #include "cheat.h"
+@@ -23,7 +24,8 @@
  #define ITEMREF_CHEATS_ENABLE               ((void *) 0x0001)
  #define ITEMREF_CHEATS_RESET_ALL            ((void *) 0x0002)
  #define ITEMREF_CHEATS_RELOAD_ALL           ((void *) 0x0003)
@@ -10,15 +18,14 @@
  
  
  /*-------------------------------------------------
-@@ -94,6 +95,20 @@
+@@ -94,6 +96,19 @@
  		}
  	}
  
 +	// explain how it all works
 +	if (ev->itemref == ITEMREF_CHEATS_HELP && ev->iptkey == IPT_UI_SELECT)
 +	{
-+		ui().popup_time(30, "%s", _("menu-cheat",
-+				"How to use cheats\n\n"
++		stack_push<menu_fixed_textbox>(ui(), target(), _("menu-cheat", "How to Use Cheats"), _("menu-cheat",
 +				"Up/Down: choose a cheat\n"
 +				"Left/Right: turn it off or on, or change its value\n"
 +				"Select: use a cheat marked Set, which works once each time\n"

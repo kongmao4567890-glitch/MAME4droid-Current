@@ -48,12 +48,15 @@ import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.StringTokenizer;
 import java.util.zip.ZipEntry;
@@ -305,6 +308,35 @@ public class MainHelper {
         }
     }
 
+	/** Bring the settings saved by an older version up to the new defaults, once. */
+	private void updateSettings(File ini) throws IOException {
+		final String[][] changes = {
+			{"system_names", "", "names_zh.lst"},
+			{"skip_warnings", "0", "1"},
+			{"skip_biosmenu", "0", "1"},
+			{"skip_partsmenu", "0", "1"},
+			{"menu_pause", "0", "1"},
+		};
+		StringBuilder text = new StringBuilder();
+		try (BufferedReader in = new BufferedReader(new InputStreamReader(new FileInputStream(ini), StandardCharsets.UTF_8))) {
+			String line;
+			while ((line = in.readLine()) != null) {
+				String[] part = line.trim().split("\\s+", 2);
+				String value = part.length > 1 ? part[1].replace("\"", "") : "";
+				if (part[0].equals("menu_opacity"))
+					return;		// already written by this version
+				for (String[] c : changes)
+					if (part[0].equals(c[0]) && value.equals(c[1]))
+						line = c[0] + " " + c[2];
+				text.append(line).append('\n');
+			}
+		}
+		text.append("menu_opacity 60\n");
+		try (OutputStream out = new FileOutputStream(ini)) {
+			out.write(text.toString().getBytes(StandardCharsets.UTF_8));
+		}
+	}
+
     public void copyFiles() {
 
 		WarnWidget pw = null;
@@ -376,6 +408,8 @@ public class MainHelper {
 				File f2 = new File(zip_dir, "ui.ini.bak");
 				f2.renameTo(f1);
 			}
+			else
+				updateSettings(f1);
 
 			pw.end();
 			pw=null;
@@ -388,6 +422,7 @@ public class MainHelper {
                     dir, rompath, mm.getString(R.string.mame_version));
 			if (BuildConfig.CHEATS)
 				msg += "\n\n" + mm.getString(R.string.cheats_hint);
+			msg += "\n\n" + mm.getString(R.string.quick_settings_hint);
 			msg += "\n\n" + mm.getString(R.string.localization_credit);
 
 			if(mm.getMainHelper().getDeviceDetected() == MainHelper.DEVICE_METAQUEST){

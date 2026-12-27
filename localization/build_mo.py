@@ -17,6 +17,17 @@ POSITIONAL = re.compile(r'%(\d+)\$([-+ #0]*)(\*\d+\$|\d*)(\.\*?\d*\$?\d*)?([a-zA
 PLAIN = re.compile(r'%[-+ #0]*\d*(?:\.\d+)?(?:ll|l|z|h)*[a-zA-Z]')
 
 
+# Taiwanese or odd wording in MAME's own translation => what mainland players expect
+WORDING = (
+    ('映像档', '镜像'), ('样本档', '采样文件'), ('档案', '文件'), ('类比', '模拟量'), ('光线枪', '光枪'),
+    ('十字准星', '准星'), ('水平延展', '水平拉伸'), ('垂直延展', '垂直拉伸'), ('指拨开关', 'DIP 开关'),
+    ('缺省', '默认'), ('除错', '调试'), ('介面', '界面'), ('视窗', '窗口'), ('条码', '条形码'), ('按下 %', '按 %'),
+    ('无法执行', '未实现'), ('区域网络', '局域网'), ('设定', '设置'), ('打孔带', '穿孔带'), ('略过', '跳过'),
+    ('用户介面', '用户界面'), ('网路', '网络'), ('画格', '帧'), ('外挂', '插件'), ('操纵杆', '挡板旋钮'),
+    ('方向盘', '旋钮'), ('卷轴', '转轮'), ('作弊码', '金手指'), ('作弊', '金手指'), ('菜单 ', '界面 '), ('UI 向', '界面 向'),
+)
+
+
 def read_mo(path):
     data = open(path, 'rb').read()
     order = '<' if data[:4] == b'\xde\x12\x04\x95' else '>'
@@ -30,6 +41,12 @@ def read_mo(path):
         ctx, sep, en = strings[0].rpartition('\x04')
         res[ctx if sep else None, en] = strings[1]
     return res
+
+
+def polish(zh):
+    for old, new in WORDING:
+        zh = zh.replace(old, new)
+    return zh
 
 
 def unescape(s):
@@ -60,7 +77,7 @@ def placeholders(text):
 
 
 def main(base, out):
-    entries = read_mo(base)
+    entries = {key: polish(zh) for key, zh in read_mo(base).items()}
     entries.update(read_table(os.path.join(HERE, 'ioport_zh.txt')))
     own = read_table(os.path.join(HERE, 'core_zh.txt'))
     entries.update(own)

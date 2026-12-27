@@ -43,6 +43,7 @@ def _load_lines(name):
 COMMON, NAMES = _load_terms('terms.txt')
 TERMS = dict(COMMON)
 LINES = _load_lines('lines.txt')
+LEARNED = {}
 MACHINE_LINES = _load_lines('machine_lines.txt')
 MACHINE_WORDS = _load_lines('machine_words.txt')
 LONGEST = max(len(k.split()) for k in TERMS)
@@ -82,7 +83,7 @@ def _spell(word):
     m = re.fullmatch(r'([a-z]{3,})(\d[\d\-]*|0x[0-9a-f]+)', w)      # Key1-0, Unknown0400
     if m and m[1] in TERMS:
         return TERMS[m[1]] + m[2]
-    m = re.fullmatch(r'(\d+)([a-z]{3,})', w)                          # 25sec
+    m = re.fullmatch(r'(\d+(?:\.\d+)?)([a-z]{3,})', w)                          # 25sec
     if m and m[2] in TERMS:
         return m[1] + TERMS[m[2]]
     if '-' in w:
@@ -135,11 +136,19 @@ def _glossary(text):
     return res
 
 
+def _numbered(word, number):
+    zh = STAGES[word]
+    if '-' in number and zh.startswith('第'):       # world 8-1
+        return {'关': '关卡', '场': '场次', '圈': '圈数', '天': '天数'}.get(zh[3:], zh[3:]) + number
+    return zh % number
+
+
 def _stage(m):
     word = m[1].lower()
-    return STAGES[word] % m[2]
+    return _numbered(word, m[2])
 
 
+ARROWS = {'B': '←', 'F': '→', 'D': '↓', 'U': '↑', 'DF': '↘', 'DB': '↙', 'UF': '↗', 'UB': '↖'}
 STAGE_WORDS = '|'.join(re.escape(w) for w in sorted(STAGES, key=len, reverse=True))
 COUNT_WORDS = '|'.join(re.escape(w) for w in sorted(COUNTS, key=len, reverse=True))
 
@@ -151,7 +160,7 @@ def _where(s):
     s = s.strip()
     m = re.fullmatch(r'(%s)\s*#?\s*([A-Z]?\d[\w\-]*)(.*)' % STAGE_WORDS, s, re.I)
     if m:
-        return STAGES[m[1].lower()] % m[2] + (T(m[3]) if m[3].strip() else '')
+        return _numbered(m[1].lower(), m[2]) + (T(m[3]) if m[3].strip() else '')
     return T(s)
 
 
@@ -159,6 +168,18 @@ def _where(s):
 RULES = [(re.compile(p, re.I), f) for p, f in [
     # punctuation that splits a label
     (r'(.*\S)\s*!+', lambda m: T(m[1])),
+    (r'(?:infinite|unlimited) (\S.*?) (?:in|at|on) (?:the )?(?!the\b)(\S.*)', lambda m: '无限' + T(m[1]) + '（' + T(m[2]) + '）'),
+    (r'easy ((?:(?:[DU]?[BF]|[DU])[,+ ]*)+)moves', lambda m: '简易' + re.sub('[BDFU]+', lambda d: ARROWS[d[0].upper()], m[1].strip(), flags=re.I).replace(',', '') + '招式'),
+    (r'(P[1-8]|\d+(?:st|nd|rd|th)) (\S.*) always (red|green|blue|yellow|orange|pink|white|black)', lambda m: T(m[1] + ' ' + m[2]) + '始终为' + T(m[3])),
+    (r'(\S.*?) \(?a\.?k\.?a\.? (\S[^()]*)\)?', lambda m: T(m[1]) + '（又名' + T(m[2]) + '）'),
+    (r'lots of (\S.*)', lambda m: '大量' + T(m[1])),
+    (r'(\S.*?) (?:is|are) free', lambda m: T(m[1]) + '免费'),
+    (r'(\S.*?) (P[1-8]|CPU) only', lambda m: T(m[1]) + '（仅' + m[2] + '）'),
+    (r'play (\S.* (?:course|track|level|stage|game|mode))', lambda m: '游玩' + T(m[1])),
+    (r'Key ?(\d+-\d+)', lambda m: '按键' + m[1]),
+    (r'(\d+) ?Coins?/(\d+) ?or ?(\d+) ?Players?', lambda m: '%s币可玩%s或%s人' % (m[1], m[2], m[3])),
+    (r'(\d+)Players?/(\d+)Players?', lambda m: '%s人/%s人' % (m[1], m[2])),
+    (r'(\d+)[:.](\d\d)/coin', lambda m: '每币%s分%s秒' % (m[1], m[2]) if m[2] != '00' else '每币%s分钟' % m[1]),
     (r'(P[1-8]|PL[1-8]|[1-8]P)[ :]+(?!Start\b|vs\b|and\b|&)(\S.*)', lambda m: m[1].upper() + ' ' + T(m[2])),
     (r'([A-Z][a-z]{4,})-([A-Z])', lambda m: T(m[1]) + '-' + m[2]),
     (r'%p[ :]+(\S.*)', lambda m: '%p ' + T(m[1])),
@@ -279,12 +300,12 @@ RULES = [(re.compile(p, re.I), f) for p, f in [
     (r'(\S.*?) always (\S.*)', lambda m: T(m[1]) + '始终' + T(m[2])),
     (r'((?!\d+/\d)[^/]*[A-Za-z)][^/]*?|\d+) ?/ ?(\S.*[A-Za-z].*)', lambda m: T(m[1]) + '/' + T(m[2])),
     (r'([A-Za-z][^\\]*)\\([A-Za-z].*)', lambda m: T(m[1]) + '\\' + T(m[2])),
-    (r'(level|stage|round|world|area|mission) (\d[\w\-]*) (\S.*)', lambda m: STAGES[m[1].lower()] % m[2] + T(m[3])),
+    (r'(level|stage|round|world|area|mission) (\d[\w\-]*) (\S.*)', lambda m: _numbered(m[1].lower(), m[2]) + T(m[3])),
     (r'(\S.*?) (%s)' % NUM, lambda m: T(m[1]) + m[2]),
 ]]
 
 # nothing in these to translate
-PLAIN = re.compile(r"[\W\d_]*|[\W\d_]*[A-Za-z]?[\W\d_]*|(?:0x)?[0-9A-Fa-f]{1,4}h?|\W*[A-Z]{1,2}\d+\W*|[$£€]?\d[\d,.]*\s?(?:%|p|c|x|K|k|M|kHz|MHz|Hz|KHz|cps|pts|KB|MB|s|ms)?")
+PLAIN = re.compile(r"[\W\d_]*|[\W\d_]*[A-Za-z]?[\W\d_]*|(?:0x)?[0-9A-Fa-f]{1,4}h?|\W*[A-Z]{1,2}\d+\W*|[$£€]?\d[\d,.]*\s?(?:%|p|c|x|K|k|M|kHz|MHz|Hz|KHz|KB|MB|s|ms)?")
 
 
 @functools.lru_cache(maxsize=None)
@@ -292,6 +313,8 @@ def phrase(text):
     text = re.sub(r'\s+', ' ', text).strip()
     if not text or text in LINES:
         return LINES.get(text, text)
+    if text in LEARNED:
+        return LEARNED[text]
     low = text.lower()
     if low in TERMS and text not in ('A', 'US'):
         return TERMS[low]
@@ -313,6 +336,18 @@ def use(name=None):
     phrase.cache_clear()
 
 
+def learn(lines):
+    """use these lines too, and the names in them; for the cheats only"""
+    LEARNED.update(lines)
+    NAMES.update(_load_terms('terms_names.txt')[0])
+    TERMS.update({k: v for k, v in _load_terms('terms_names.txt')[0].items() if k not in TERMS})
+    for en, zh in lines.items():
+        low = en.lower()
+        if low in NAMES or (low not in TERMS and len(en.split()) <= 3 and re.fullmatch(r"[A-Za-z][A-Za-z' .\\-]+", en)):
+            TERMS[low] = zh
+    phrase.cache_clear()
+
+
 def tidy(text):
     text = re.sub(r'(?<=[\u3400-\u9fff，。；：（）“”])\s+(?=[\u3400-\u9fff，。；：（）“”])', '', text)
     text = re.sub(r'\s{2,}', ' ', text)
@@ -327,11 +362,13 @@ def leftovers(text):
 
 def label(text):
     """translate a label, keeping the blanks around it; None if it stays as it is"""
-    core = text.strip()
+    core = text.replace('Û', ' -').replace('  -', ' -').strip()     # a long dash in some files
     if not core:
         return None
-    if core in LINES or core in MACHINE_LINES:
-        zh = LINES.get(core) or MACHINE_LINES[core]
+    for lines in (LINES, LEARNED, MACHINE_LINES):
+        if core in lines:
+            zh = lines[core]
+            break
     else:
         zh = tidy(phrase(QUOTED.sub('“\\1”', core)))
     if zh == core or not HAN.search(zh):

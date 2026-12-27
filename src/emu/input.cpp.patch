@@ -1,0 +1,58 @@
+--- a/input.cpp
++++ b/input.cpp
+@@ -23,6 +23,7 @@
+ #include "inputdev.h"
+ 
+ #include "corestr.h"
++#include "util/language.h"
+ 
+ #include <cstdio>
+ 
+@@ -809,7 +810,7 @@
+ 	if ((device_class != DEVICE_CLASS_KEYBOARD) || (m_class[device_class]->maxindex() > 0))
+ 	{
+ 		// determine the devclass part
+-		str = (*devclass_string_table)[code.device_class()];
++		str = util::lang_translate("input-code", (*devclass_string_table)[code.device_class()]);
+ 
+ 		// if we're unifying all devices, don't display a number
+ 		if (m_class[code.device_class()]->multi())
+@@ -826,14 +827,14 @@
+ 			(code.item_modifier() <= ITEM_MODIFIER_DOWN);
+ 	if (joydir)
+ 	{
+-		str.append((*modifier_string_table)[code.item_modifier()]);
++		str.append(util::lang_translate("input-code", (*modifier_string_table)[code.item_modifier()]));
+ 	}
+ 	else
+ 	{
+-		str.append(item->name());
++		str.append(util::lang_translate((device_class == DEVICE_CLASS_MOUSE) ? "input-mouse" : "input-code", item->name()));
+ 		char const *const modifier = (*modifier_string_table)[code.item_modifier()];
+ 		if (modifier && *modifier)
+-			str.append(" ").append(modifier);
++			str.append(" ").append(util::lang_translate("input-code", modifier));
+ 	}
+ 
+ 	return str;
+@@ -1188,7 +1189,7 @@
+ 
+ 	// special case: empty
+ 	if (cleaned_seq[0] == input_seq::end_code)
+-		return std::string(seq.empty() ? "None" : "n/a");
++		return std::string(util::lang_translate("input-code", seq.empty() ? "None" : "n/a"));
+ 
+ 	// start with an empty buffer
+ 	std::string str;
+@@ -1203,9 +1204,9 @@
+ 		// handle OR/NOT codes here
+ 		input_code code = cleaned_seq[codenum];
+ 		if (code == input_seq::or_code)
+-			str.append("or");
++			str.append(util::lang_translate("input-code", "or"));
+ 		else if (code == input_seq::not_code)
+-			str.append("not");
++			str.append(util::lang_translate("input-code", "not"));
+ 
+ 		// otherwise, assume it is an input code and ask the input system to generate it
+ 		else

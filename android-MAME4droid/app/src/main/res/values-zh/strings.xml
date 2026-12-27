@@ -631,6 +631,7 @@
     <string name="pref_romcompat_title">旧版 ROM 兼容</string>
     <string name="pref_romcompat_summary">当前：%s\n允许使用为旧版 MAME（0.180 及以后，例如 0.265）制作的 ROM 运行游戏</string>
     <string name="cheats_hint">金手指打开方法：进入游戏后打开 MAME 菜单（或同时按 COIN + START），选择“金手指选项”，左右切换即可随时开关。详细说明见“帮助 - 金手指使用说明”。</string>
+    <string name="quick_settings_hint">常用设置：游戏中打开 MAME 菜单，第一项“常用设置”可以调整菜单透明度、CPU 超频和快进，改动会立即生效并自动保存。</string>
     <string name="localization_credit">汉化作者：九尾猫</string>
     <string name="cant_create_reverting">找不到或无法创建：\'%1$s\'，请确认该位置可以写入。\n正在还原……</string>
     <string name="saf_caching_item">正在缓存：%1$s</string>

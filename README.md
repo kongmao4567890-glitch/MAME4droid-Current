@@ -7,6 +7,17 @@
 
 **MAME4droid (Current)** is an Android port of the **MAME 0.289** emulator. Developed by **David Valdeita (Seleuco)**, this project aims to provide a highly optimized, native Android experience for arcade and classic computer emulation. It supports over 40,000 ROMs and introduces several custom features and architectural improvements specifically tailored for modern mobile hardware.
 
+## 🀄 汉化版
+
+本分支由 **九尾猫** 汉化，界面、帮助、MAME 菜单、按键与 DIP 开关、金手指均为中文，并可使用旧版 MAME（0.180 及以后，例如 0.265）的 ROM。
+
+* **下载：** 在 GitHub 的 **Actions - 编译安卓版** 中打开最近一次成功的运行，下载“金手指版”“非金手指版”或“源码”。
+* **金手指：** 进入游戏后打开 MAME 菜单（或同时按 COIN + START），选择“金手指选项”。详见 [金手指使用说明](localization/金手指使用说明.txt)。
+* **常用设置：** 游戏菜单第一项，可调整菜单透明度（默认 60%）、CPU 超频（单个游戏或所有游戏，默认 100%）和快进，改动立即生效并自动保存。
+* **中文游戏列表：** 内置在安装包中，无需另外放入名称文件。英文名仍可搜索。
+* **签名：** 安装包使用仓库中公开的测试密钥签名，包名为 `com.seleuco.mame4d2024.zh`，可与原版同时安装。要使用自己的密钥，请在打包时设置 `KEYSTORE_FILE`、`KEYSTORE_PASSWORD`、`KEY_ALIAS` 和 `KEY_PASSWORD`。
+* **自行打包：** 先用 `tools/android/build_native.sh` 编译核心，再运行 `localization/package.sh <输出文件夹>`。源码包不含字库，自行打包时请把 `uismall.bdf`（MAME 0.289 源码中有）和 `unifont.bdf`（GNU Unifont）放回 `android-MAME4droid/app/src/main/res/raw/files.zip`。
+
 ---
 
 ## ✨ Notable Features
@@ -60,7 +71,7 @@ To save internal space and ensure fast boot times, it is highly recommended to s
 2. **Initial Launch**: Open the app for the first time.
 3. **Path Selection**: When asked for your ROMs location, select **EXTERNAL STORAGE**.
 4. **Grant Permission**: The Android file picker will open. Navigate to your created folder, tap **"Use this folder"**, and allow access.
-5. **Romset Version**: Ensure you are using the **0.289 romset** for proper compatibility.
+5. **Romset Version**: The **0.289 romset** is recommended. Most sets made for older versions (0.180 and later, such as 0.265) also run; see *Settings > Emulation > Older ROM sets*.
 
 *Note: You can change the path anytime in **Options > Settings > General > Change ROMs path**.*
 

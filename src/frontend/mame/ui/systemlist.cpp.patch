@@ -1,0 +1,21 @@
+--- a/systemlist.cpp
++++ b/systemlist.cpp
+@@ -17,6 +17,7 @@
+ #include "fileio.h"
+ 
+ #include "util/corestr.h"
++#include "util/language.h"
+ #include "util/unicode.h"
+ 
+ #include <algorithm>
+@@ -108,7 +109,9 @@
+ {
+ 	// try to open the titles file for optimisation reasons
+ 	emu_file titles_file(datpath, OPEN_FLAG_READ);
+-	bool const try_titles(!titles.empty() && !titles_file.open(titles));
++	// (the Chinese names are the default, but only suit the Chinese interface)
++	bool const unsuitable((titles == "names_zh.lst") && (std::string_view(_("system-names", "names")) != "names_zh"));
++	bool const try_titles(!titles.empty() && !unsuitable && !titles_file.open(titles));
+ 
+ 	// generate full list - initially ordered by shortname
+ 	populate_list(!try_titles);

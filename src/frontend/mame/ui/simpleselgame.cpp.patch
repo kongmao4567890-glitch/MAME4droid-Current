@@ -1,0 +1,29 @@
+--- a/simpleselgame.cpp
++++ b/simpleselgame.cpp
+@@ -46,7 +46,7 @@
+ 	, m_cached_machine_flags(machine_flags::ROT0)
+ 	, m_cached_emulation_flags(device_t::flags::NOT_WORKING)
+ 	, m_cached_unemulated(device_t::feature::NONE), m_cached_imperfect(device_t::feature::NONE)
+-	, m_cached_color(ui().colors().background_color())
++	, m_cached_color(ui().colors().panel_color())
+ {
+ 	set_process_flags(PROCESS_IGNOREPAUSE);
+ 	set_needs_prev_menu_item(false);
+@@ -333,7 +333,7 @@
+ 				tempbuf, tempbuf + 1,
+ 				origx1, origx2, origy1 - top, origy1 - tb_border(),
+ 				text_layout::text_justify::CENTER, text_layout::word_wrapping::TRUNCATE, false,
+-				ui().colors().text_color(), ui().colors().background_color());
++				ui().colors().text_color(), ui().colors().panel_color());
+ 
+ 		// determine the text to render below
+ 		game_driver const *const driver = (uintptr_t(selectedref) > 1) ? (const game_driver *)selectedref : nullptr;
+@@ -416,7 +416,7 @@
+ 				std::begin(tempbuf), std::end(tempbuf),
+ 				origx1, origx2, origy2 + tb_border(), origy2 + bottom,
+ 				text_layout::text_justify::CENTER, text_layout::word_wrapping::TRUNCATE, true,
+-				ui().colors().text_color(), driver ? m_cached_color : ui().colors().background_color());
++				ui().colors().text_color(), driver ? m_cached_color : ui().colors().panel_color());
+ 	}
+ 
+ 	// if we're in an error state, overlay an error message
