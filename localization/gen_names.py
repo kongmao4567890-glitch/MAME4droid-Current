@@ -263,6 +263,9 @@ class Names:
             return WORDS[low]
         rules = (
             (r'display ([A-Z]*\d[\w.]*)', lambda m: '显示程序 ' + m[1]),
+            (r'(\d(?:[/-]\d)?) [Pp]layers? ver(?:\.|sion)? (\w+)', lambda m: '%s 人游戏，版本 %s' % (m[1], m[2])),
+            (r'(\S[^,]*?) (?:rev\.?|Rev\.?|revision) ([A-Z0-9.]{1,4})', lambda m: '%s 修订版 %s' % (self.part(m[1]), m[2])),
+            (r'(?:ver\.?|version|Ver\.?|Version) ([A-Z0-9][\w.]*)', lambda m: '版本 ' + m[1]),
             (r'(?:Mod ?(\d) )?type (\w+)', lambda m: ('改 %s ' % m[1] if m[1] else '') + '类型 ' + m[2]),
             (r'([£\d/p]+) stake', lambda m: '赌注 ' + m[1]),
             (r'([£\d/p]+) stake (.*jackpot)', lambda m: '赌注 %s，%s' % (m[1], self.part(m[2]))),
