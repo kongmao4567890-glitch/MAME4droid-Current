@@ -32,6 +32,10 @@
     <string name="opt_load_state">Load State</string>
     <string name="opt_save_state">Save State</string>
     <string name="opt_settings">Settings</string>
+    <string name="opt_search">Search games</string>
+    <string name="search_hint">Name, English name or file name</string>
+    <string name="search_done">Done</string>
+    <string name="search_clear">Clear</string>
     <string name="opt_keyboard">Keyboard</string>
 
     <!-- DialogHelper -->

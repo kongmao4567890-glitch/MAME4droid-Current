@@ -61,7 +61,7 @@ import com.seleuco.mame4droid.input.ControlCustomizer;
 import com.seleuco.mame4droid.input.GameController;
 import com.seleuco.mame4droid.views.IEmuView;
 
-import java.util.Arrays;
+import java.util.ArrayList;
 
 public class DialogHelper {
 
@@ -242,74 +242,62 @@ public class DialogHelper {
 				final String sNetplay = mm.getString(R.string.netplay);
 				final String sSettings = mm.getString(R.string.opt_settings);
 				final String sKeyboard = mm.getString(R.string.opt_keyboard);
-				CharSequence[] items1 = {sHelp, sLoad, sSave, sNetplay, sSettings, sKeyboard};
-				CharSequence[] items2 = {sHelp, sNetplay, sSettings, sKeyboard};
-				CharSequence[] items3 = {sExit, sHelp, sLoad, sSave, sNetplay, sSettings, sKeyboard};
-				CharSequence[] items4 = {sExit, sHelp, sNetplay, sSettings, sKeyboard};
+				final String sSearch = mm.getString(R.string.opt_search);
 
-				boolean saveload = Emulator.isInGameButNotInMenu() && Emulator.getValue(Emulator.PAUSE)!=1;
-				/* Help only makes sense in the frontend (browsing ROMs, nothing
-				 * loaded yet); drop it from the menu once a game is running
-				 * (loaded, paused, or in MAME's own menu -- isInGame() covers
-				 * all three, unlike isEmulating() which is true the whole time
-				 * the app is alive). */
+				final boolean saveload = Emulator.isInGameButNotInMenu() && Emulator.getValue(Emulator.PAUSE)!=1;
+				/* Help and the search only make sense in the frontend (browsing
+				 * ROMs, nothing loaded yet); drop them from the menu once a game is
+				 * running (loaded, paused, or in MAME's own menu -- isInGame()
+				 * covers all three, unlike isEmulating() which is true the whole
+				 * time the app is alive). */
 				final boolean inGame = Emulator.isInGame();
 
 				final int a = id == DIALOG_FULLSCREEN ? 0 : 1;
-				final int b =  saveload ? 0 : 2;
-				final int c =  inGame ? 1 : 0;
 
 				if (a == 1)
 					builder.setTitle(mm.getString(R.string.menu_choose_option));
 
-				CharSequence[] items = saveload ? (id == DIALOG_OPTIONS ? items1 : items3) : (id == DIALOG_OPTIONS ? items2 : items4);
-
-				if (inGame) {
-					CharSequence[] filtered = new CharSequence[items.length - 1];
-					int w = 0;
-					for (CharSequence it : items)
-						if (!sHelp.equals(it)) filtered[w++] = it;
-					items = filtered;
-				}
-
 				boolean notKeyboard = !mm.getPrefsHelper().isVirtualKeyboardEnabled() || mm.getInputHandler().getKeyboard().isKeyboardConnected() || mm.getMainHelper().isAndroidTV();
 
-				if(notKeyboard)
-					items = Arrays.copyOf(items, items.length-1);
+				final ArrayList<String> items = new ArrayList<String>();
+				if (!inGame) items.add(sSearch);
+				if (a == 0) items.add(sExit);
+				if (!inGame) items.add(sHelp);
+				if (saveload) {
+					items.add(sLoad);
+					items.add(sSave);
+				}
+				items.add(sNetplay);
+				items.add(sSettings);
+				if (!notKeyboard) items.add(sKeyboard);
 
 				builder.setCancelable(true);
-				builder.setItems(items, new DialogInterface.OnClickListener() {
-					public void onClick(DialogInterface dialog, int item) {
+				builder.setItems(items.toArray(new CharSequence[0]), new DialogInterface.OnClickListener() {
+					public void onClick(DialogInterface dialog, int index) {
+						final String item = items.get(index);
 
-						if (item == 0 && a == 0) {
-
+						if (item.equals(sSearch)) {
+							Emulator.resume();
+							SearchDialog.show(mm);
+						} else if (item.equals(sExit)) {
 							mm.showDialog(DialogHelper.DIALOG_EXIT);
-
-						} else if (item == 1 - a && c == 0) {
+						} else if (item.equals(sHelp)) {
 							mm.getMainHelper().showHelp();
-						} else if (item == 2 - a - c && b == 0) {
+						} else if (item.equals(sLoad) || item.equals(sSave)) {
+							final int state = item.equals(sLoad) ? Emulator.LOADSTATE : Emulator.SAVESTATE;
 							Emulator.resume();
-							Emulator.setValue(Emulator.LOADSTATE, 1);
+							Emulator.setValue(state, 1);
 							Emulator.setSaveorload(true);
 							try {
 								Thread.sleep(PRESS_WAIT);
 							} catch (InterruptedException e) {
 							}
-							Emulator.setValue(Emulator.LOADSTATE, 0);
-						} else if (item == 3 - a - c && b == 0) {
-							Emulator.resume();
-							Emulator.setValue(Emulator.SAVESTATE, 1);
-							Emulator.setSaveorload(true);
-							try {
-								Thread.sleep(PRESS_WAIT);
-							} catch (InterruptedException e) {
-							}
-							Emulator.setValue(Emulator.SAVESTATE, 0);
-						} else if (item == 4 - a - b - c) {
+							Emulator.setValue(state, 0);
+						} else if (item.equals(sNetplay)) {
 							mm.getNetPlay().createDialog();
-						} else if (item == 5 - a - b - c) {
+						} else if (item.equals(sSettings)) {
 							mm.getMainHelper().showSettings();
-						} else if (item == 6 - a - b - c) {
+						} else if (item.equals(sKeyboard)) {
 							((IEmuView) mm.getEmuView()).showSoftKeyboard();
 							Emulator.resume();
 						}

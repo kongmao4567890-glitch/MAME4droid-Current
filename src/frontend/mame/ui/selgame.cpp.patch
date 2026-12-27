@@ -13,7 +13,7 @@
  
  	// configure the custom rendering
 -	set_custom_space(3.0F * line_height() + 5.0F * tb_border(), 4.0F * line_height() + 3.0F * tb_border());
-+	set_custom_space(4.0F * line_height() + 5.0F * tb_border(), 4.0F * line_height() + 3.0F * tb_border());
++	set_custom_space(header_space(stacked() ? 3 : 2), 4.0F * line_height() + 3.0F * tb_border()); // DAV HACK
  }
  
  
@@ -59,7 +59,57 @@
  
  	return changed;
  }
-@@ -453,6 +473,19 @@
+@@ -311,23 +331,7 @@
+ 		// if search is not empty, find approximate matches
+ 		if (!m_search.empty())
+ 		{
+-			populate_search();
+-			if (flt)
+-			{
+-				for (auto it = m_searchlist.begin(); (m_searchlist.end() != it) && (MAX_VISIBLE_SEARCH > m_displaylist.size()); ++it)
+-				{
+-					if (flt->apply(it->second))
+-						m_displaylist.emplace_back(it->second);
+-				}
+-			}
+-			else
+-			{
+-				std::transform(
+-						m_searchlist.begin(),
+-						std::next(m_searchlist.begin(), (std::min)(m_searchlist.size(), MAX_VISIBLE_SEARCH)),
+-						std::back_inserter(m_displaylist),
+-						[] (auto const &entry) { return entry.second; });
+-			}
++			populate_search(flt);
+ 		}
+ 		else
+ 		{
+@@ -356,7 +360,7 @@
+ 			if ((old_item_selected == -1) && (elem.driver->name == reselect_last::driver()))
+ 				old_item_selected = curitem;
+ 
+-			item_append(elem.description, elem.is_clone ? FLAG_DEEMPHASIZE : 0, (void *)&elem);
++			item_append(elem.description, system_item_note(*elem.driver), system_item_flags(*elem.driver, elem.is_clone), (void *)&elem); // DAV HACK
+ 			curitem++;
+ 		}
+ 	}
+@@ -385,13 +389,13 @@
+ 						}
+ 
+ 						ui_system_info const &sysinfo = m_persistent_data.systems()[driver_list::find(info.driver->name)];
+-						item_append(sysinfo.description, cloneof ? FLAG_DEEMPHASIZE : 0, (void *)&info);
++						item_append(sysinfo.description, system_item_note(*info.driver), system_item_flags(*info.driver, cloneof), (void *)&info); // DAV HACK
+ 					}
+ 					else
+ 					{
+ 						if (old_item_selected == -1 && info.shortname == reselect_last::driver())
+ 							old_item_selected = curitem;
+-						item_append(info.longname, info.devicetype, info.parentname.empty() ? 0 : FLAG_DEEMPHASIZE, (void *)&info);
++						item_append(info.longname, info.devicetype, (info.parentname.empty() ? 0 : FLAG_DEEMPHASIZE) | ((software_support::UNSUPPORTED == info.supported) ? FLAG_NOT_WORKING : 0), (void *)&info); // DAV HACK
+ 					}
+ 					curitem++;
+ 				});
+@@ -453,6 +457,19 @@
  		int const drivnum = driver_list::find(drivername);
  		if (0 <= drivnum)
  			included[drivnum] = true;
@@ -79,7 +129,65 @@
  	}
  
  	// now check and include NONE_NEEDED
-@@ -1015,12 +1048,25 @@
+@@ -730,16 +747,39 @@
+ //  populate search list
+ //-------------------------------------------------
+ 
+-void menu_select_game::populate_search()
++void menu_select_game::populate_search(machine_filter const *flt)
+ {
+-	// ensure search list is populated
+-	if (m_searchlist.empty())
++	// DAV HACK
++	// systems that have the text in a name, best kind of match first
++	auto const &sorted(m_persistent_data.sorted_list());
++	m_persistent_data.wait_search_key();
++	system_search const search(m_search);
++	std::vector<std::reference_wrapper<ui_system_info const> > found[system_search::NONE];
++	for (ui_system_info const &info : sorted)
+ 	{
+-		auto const &sorted(m_persistent_data.sorted_list());
+-		m_searchlist.reserve(sorted.size());
+-		for (ui_system_info const &info : sorted)
++		int const kind(search.match(info));
++		if ((system_search::NONE != kind) && (!flt || flt->apply(info)))
++			found[kind].emplace_back(info);
++	}
++	for (int kind = 0; system_search::NONE > kind; ++kind)
++	{
++		for (ui_system_info const &info : found[kind])
++		{
++			if (MAX_VISIBLE_SEARCH > m_displaylist.size())
++				m_displaylist.emplace_back(info);
++		}
++	}
++	if (!m_displaylist.empty())
++		return;
++
++	// nothing has it: list what looks similar, in case it was misspelt
++	m_searchlist.clear();
++	for (ui_system_info const &info : sorted)
++	{
++		if (!flt || flt->apply(info))
+ 			m_searchlist.emplace_back(1.0, std::ref(info));
+ 	}
++	// END DAV HACK
+ 
+ 	// keep track of what we matched against
+ 	const std::u32string ucs_search(ustr_from_utf8(normalize_unicode(m_search, unicode_normalization_form::D, true)));
+@@ -799,6 +839,11 @@
+ 			m_searchlist.begin(),
+ 			m_searchlist.end(),
+ 			[] (auto const &lhs, auto const &rhs) { return lhs.first < rhs.first; });
++	std::transform(
++			m_searchlist.begin(),
++			std::next(m_searchlist.begin(), (std::min)(m_searchlist.size(), MAX_VISIBLE_SEARCH)),
++			std::back_inserter(m_displaylist),
++			[] (auto const &entry) { return entry.second; });
+ }
+ 
+ 
+@@ -1015,28 +1060,61 @@
  
  void menu_select_game::make_topbox_text(std::string &line0, std::string &line1, std::string &line2) const
  {
@@ -93,35 +201,61 @@
  			m_persistent_data.bios_count());
 +*/
 +    //MAME4droid
-+
-+    line0 = string_format(_("%1$s(%2$s) %5$s by David Valdeita (Seleuco) Systems: %3$d/%4$d"),
-+                          "MAME4droid",
-+                          bare_build_version,
-+                          m_available_items,
-+                          (driver_list::total() - 1),
-+                          emulator_info::myosd_droid_version
-+                          );
-+// END DAV HACK
  
- 	if (m_populated_favorites)
- 	{
-@@ -1036,7 +1082,18 @@
- 			line1 = string_format(_("Search: %1$s_"), m_search);
+-	if (m_populated_favorites)
+-	{
+-		line1.clear();
++	// who made and translated this, and where the cheats are for those who have them on
++	std::string credits(_("translator-credits"));
++	if (credits == "translator-credits")
++		credits.clear();
++	std::string const cheats(machine().options().cheat() ? _("Cheats: in a game, open the menu and choose Cheat Options") : "");
++	auto const join =
++			[] (std::string &&left, std::string const &right)
++			{
++				if (!left.empty() && !right.empty())
++					left.append("    ");
++				return std::move(left.append(right));
++			};
++	if (stacked())
++	{
++		line0 = string_format(_("%1$s(%2$s) %5$s Systems: %3$d/%4$d"),
++							  "MAME4droid",
++							  bare_build_version,
++							  m_available_items,
++							  (driver_list::total() - 1),
++							  emulator_info::myosd_droid_version
++							  );
++		line1 = join(_("by David Valdeita (Seleuco)"), credits);
++		line2 = cheats;
  	}
+ 	else
+ 	{
+-		machine_filter const *const it(m_persistent_data.filter_data().get_current_filter());
+-		char const *const filter(it ? it->filter_text() : nullptr);
+-		if (filter)
+-			line1 = string_format(_("%1$s: %2$s - Search: %3$s_"), it->display_name(), filter, m_search);
+-		else
+-			line1 = string_format(_("Search: %1$s_"), m_search);
++		line0 = string_format(_("%1$s(%2$s) %5$s by David Valdeita (Seleuco) Systems: %3$d/%4$d"),
++							  "MAME4droid",
++							  bare_build_version,
++							  m_available_items,
++							  (driver_list::total() - 1),
++							  emulator_info::myosd_droid_version
++							  );
++		line1 = join(std::move(credits), cheats);
+ 	}
++// END DAV HACK
++}
++
  
 -	line2.clear();
-+	// DAV HACK
-+	// who translated this, and where the cheats are for those who have them on
-+	line2 = _("translator-credits");
-+	if (line2 == "translator-credits")
-+		line2.clear();
-+	if (machine().options().cheat())
-+	{
-+		if (!line2.empty())
-+			line2.append("    ");
-+		line2.append(_("Cheats: in a game, open the menu and choose Cheat Options"));
-+	}
-+	// END DAV HACK
++std::string menu_select_game::search_filter_text() const
++{
++	machine_filter const *const it(m_persistent_data.filter_data().get_current_filter());
++	char const *const filter(it ? it->filter_text() : nullptr);
++	return filter ? string_format(_("%1$s: %2$s"), it->display_name(), filter) : std::string();
  }
  
  

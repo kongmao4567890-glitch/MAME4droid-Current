@@ -6,8 +6,10 @@ names_base.lst is a list made by players for an older MAME.  Its titles are
 matched to the English ones of that version, so that sets which are new or were
 renamed since get the right title too; names_more.txt has titles it lacks.  The
 notes in brackets (region, revision, set) are translated here.  Every line is
-<short name> TAB <Chinese name> TAB <pinyin, for sorting and searching>, which is
-MAME's own format; it needs a UTF-8 byte order mark.
+<short name> TAB <Chinese name> TAB <pinyin, for sorting and searching> TAB
+<initials of the pinyin, for searching>.  That is MAME's own format but for the
+initials, which the patched ui/systemlist.cpp reads; it needs a UTF-8 byte order
+mark.
 """
 import collections
 import html
@@ -368,12 +370,45 @@ class Names:
         return text, bool(zh)
 
 
+# readings that the dictionary gets wrong
+pypinyin.load_phrases_dict({word: [[x] for x in reading.split()] for word, reading in {
+    '英雄传说': 'yīng xióng chuán shuō', '群雄传说': 'qún xióng chuán shuō', '英雄传送门': 'yīng xióng chuán sòng mén',
+    '多重': 'duō chóng', '重混': 'chóng hùn', '重放': 'chóng fàng', '七重天': 'qī chóng tiān', '弹跳': 'tán tiào',
+    '悠长': 'yōu cháng', '急行': 'jí xíng', '武藏': 'wǔ zàng', '颤悠': 'chàn yōu', '龟甲': 'guī jiǎ',
+}.items()})
+# characters that people read either way
+EITHER = {'骰': ('tou', 'shai'), '角': ('jiao', 'jue'), '血': ('xue', 'xie'), '伽': ('ga', 'jia')}
+
+
+def syllables(run, other=False):
+    result = pypinyin.lazy_pinyin(run)
+    if other:
+        result = [next(x for x in EITHER[c] if x != r) if c in EITHER and r in EITHER[c] else r for c, r in zip(run, result)]
+    return result
+
+
+def spell(text, write):
+    """replace the Chinese characters in a name"""
+    text = re.sub('[\u3400-\u9fff]+', lambda m: write(m[0]), text)
+    return re.sub(r'\s+', ' ', text.translate(str.maketrans('（），；？·！“”', '(),;? !""'))).replace('(', ' (').replace('  ', ' ').strip()
+
+
 def pinyin(text):
     """Hejindantou 1 ..., so that typing the pinyin finds a game"""
-    def run(m):
-        return ''.join(pypinyin.lazy_pinyin(m[0])).capitalize()
-    text = re.sub('[\u3400-\u9fff]+', run, text)
-    return re.sub(r'\s+', ' ', text.translate(str.maketrans('（），；？·！“”', '(),;? !""'))).replace('(', ' (').replace('  ', ' ').strip()
+    return spell(text, lambda run: ''.join(syllables(run)).capitalize())
+
+
+def initials(text):
+    """hjdt 1, and what else people may type for the title"""
+    text = text.split('（')[0]
+    if not HAN.search(text):
+        return ''
+    result = [spell(text, lambda run: ''.join(x[0] for x in syllables(run)))]
+    if any(c in text for c in EITHER):
+        for write in (lambda run: ''.join(x[0] for x in syllables(run, True)), lambda run: ''.join(syllables(run, True))):
+            if spell(text, write) not in result:
+                result.append(spell(text, write))
+    return ' / '.join(result)
 
 
 def main(old_xml, new_xml):
@@ -408,7 +443,7 @@ def main(old_xml, new_xml):
                 zh_title = re.sub(r'\((?=[^()]*）)', '（', zh_title)
             zh = zh_title.replace(' （', '（') + more
         if zh != en:
-            out.append('%s\t%s\t%s\n' % (short, zh, pinyin(zh)))
+            out.append('\t'.join(filter(None, (short, zh, pinyin(zh), initials(zh)))) + '\n')
     sys.stdout.buffer.write('\ufeff'.encode() + ''.join(sorted(out)).encode())
     print('%d of %d systems have a Chinese title, %d lines' % (done, len(new), len(out)), file=sys.stderr)
     return names, new

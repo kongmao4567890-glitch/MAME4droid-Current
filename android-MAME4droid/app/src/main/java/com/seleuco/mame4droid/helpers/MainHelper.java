@@ -716,6 +716,10 @@ public class MainHelper {
                 inputView.setVisibility(View.VISIBLE);
             }
 
+			// the list of games takes all of the area, or what the controls drawn over it leave
+			Emulator.setValue(Emulator.PORTRAIT_FILL,
+				Emulator.isPortraitFull() && state == TouchController.STATE_SHOWING_CONTROLLER ? 47 : 100);
+
             if (state == TouchController.STATE_SHOWING_CONTROLLER) {
                 if (Emulator.isPortraitFull()) {
                     inputView.bringToFront();

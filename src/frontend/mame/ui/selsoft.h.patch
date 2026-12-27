@@ -1,0 +1,10 @@
+--- a/selsoft.h
++++ b/selsoft.h
+@@ -56,6 +56,7 @@
+ 	virtual void show_config_menu(int index) override;
+ 
+ 	// text for main top/bottom panels
++	virtual std::string search_filter_text() const override;
+ 	virtual void make_topbox_text(std::string &line0, std::string &line1, std::string &line2) const override;
+ 	virtual std::string make_software_description(ui_software_info const &software, ui_system_info const *system) const override;
+ 

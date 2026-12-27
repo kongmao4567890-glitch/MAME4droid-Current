@@ -1,0 +1,10 @@
+--- a/simpleselgame.h
++++ b/simpleselgame.h
+@@ -53,6 +53,7 @@
+ 	bool                    m_error;
+ 	bool                    m_rerandomize;
+ 	std::string             m_search;
++	std::pair<float, float> m_search_vbounds; // DAV HACK: tap there to search
+ 	int                     m_matchlist[VISIBLE_GAMES_IN_LIST];
+ 	std::vector<const game_driver *>    m_driverlist;
+ 	std::unique_ptr<driver_enumerator>  m_drivlist;

@@ -133,6 +133,12 @@ static std::string myosd_droid_rom_name;
 static std::string myosd_droid_cli_params;
 static std::string myosd_droid_overlay_effect;
 static std::string myosd_droid_language;
+static pthread_mutex_t search_mutex = PTHREAD_MUTEX_INITIALIZER;
+static bool myosd_droid_search_requested = false;   // by the list, for the app to see
+static bool myosd_droid_search_pending = false;     // by the app, for the list to take
+static std::string myosd_droid_search_shown;
+static std::string myosd_droid_search_text;
+static int myosd_droid_portrait_fill = 100;         // share of an upright area for the list, percent
 static int myosd_droid_force_unifont = 0;
 static int myosd_droid_auto_frameskip = 0;
 static int myosd_droid_cheats = 0;
@@ -305,12 +311,22 @@ void myosd_droid_setNativeSize(int nativeWidth, int nativeHeight) {
 
     //out of game the target is always the raw OSD size
     bool osd_full_area = (myosd_droid_resolution_osd == 10);
-    myosd_set(MYOSD_DISPLAY_WIDTH_OSD,  osd_full_area ? nativeWidth  : myosd_droid_res_width_osd);
-    myosd_set(MYOSD_DISPLAY_HEIGHT_OSD, osd_full_area ? nativeHeight : myosd_droid_res_height_osd);
+    int osd_width = osd_full_area ? nativeWidth  : myosd_droid_res_width_osd;
+    int osd_height = osd_full_area ? nativeHeight : myosd_droid_res_height_osd;
+
+    //held upright, a 4:3 list leaves half of the area above the controls black
+    int fill_height = (int)((int64_t)nativeHeight * myosd_droid_portrait_fill / 100);
+    if (fill_height > nativeWidth) {
+        bool lowres = (myosd_droid_resolution_osd == 0 || myosd_droid_resolution == 0);
+        osd_width = MIN(nativeWidth, lowres ? 400 : 1080);
+        osd_height = (int)((int64_t)fill_height * osd_width / nativeWidth);
+    }
+    myosd_set(MYOSD_DISPLAY_WIDTH_OSD,  osd_width);
+    myosd_set(MYOSD_DISPLAY_HEIGHT_OSD, osd_height);
 
     __android_log_print(ANDROID_LOG_DEBUG, "libMAME4droid.so",
-                        "setNativeSize %dx%d (res:%d osd:%d zoom:%d game_full:%d osd_full:%d)",
-                        nativeWidth, nativeHeight,
+                        "setNativeSize %dx%d list:%dx%d (res:%d osd:%d zoom:%d game_full:%d osd_full:%d)",
+                        nativeWidth, nativeHeight, osd_width, osd_height,
                         myosd_droid_resolution, myosd_droid_resolution_osd,
                         myosd_droid_zoom_to_window, (int)game_full_area, (int)osd_full_area);
 }
@@ -524,6 +540,13 @@ void myosd_droid_setMyValue(int key, int i, int value) {
         case com_seleuco_mame4droid_Emulator_HISCORE:
             myosd_plugin_hiscore = value;
             break;
+        case com_seleuco_mame4droid_Emulator_PORTRAIT_FILL:
+            if (myosd_droid_portrait_fill != value) {
+                myosd_droid_portrait_fill = value;
+                if (myosd_droid_area_width > 0)
+                    myosd_droid_setNativeSize(myosd_droid_area_width, myosd_droid_area_height);
+            }
+            break;
         case com_seleuco_mame4droid_Emulator_ROMCOMPAT:
             myosd_droid_romcompat = value;
             break;
@@ -559,6 +582,13 @@ int myosd_droid_getMyValue(int key, int i) {
             return myosd_droid_inMenu;
         case com_seleuco_mame4droid_Emulator_IN_GAME:
             return myosd_droid_inGame;
+        case com_seleuco_mame4droid_Emulator_SEARCH_REQUEST: {
+            pthread_mutex_lock(&search_mutex);
+            bool const requested = myosd_droid_search_requested;
+            myosd_droid_search_requested = false;
+            pthread_mutex_unlock(&search_mutex);
+            return requested ? 1 : 0;
+        }
         case com_seleuco_mame4droid_Emulator_NETPLAY_KEEPS_GAME:
             /* 1 = a drop-in started now would carry on with the game on
              * screen; 0 = it would relaunch it to get the pinning. */
@@ -676,6 +706,12 @@ void myosd_droid_setMyValueStr(int key, int i, const char *value) {
         case com_seleuco_mame4droid_Emulator_GAME_SELECTED:
             myosd_netplay_selected_game = value;
             break;
+        case com_seleuco_mame4droid_Emulator_SEARCH_TEXT:
+            pthread_mutex_lock(&search_mutex);
+            myosd_droid_search_text = value;
+            myosd_droid_search_pending = true;
+            pthread_mutex_unlock(&search_mutex);
+            break;
         default:;
     }
 }
@@ -689,6 +725,14 @@ char *myosd_droid_getMyValueStr(int key, int i) {
             return (char*)myosd_netplay_selected_game.c_str();
         case com_seleuco_mame4droid_Emulator_MAME_VERSION:
             return (char*)myosd_get(MYOSD_MAME_VERSION_STRING);
+        case com_seleuco_mame4droid_Emulator_SEARCH_TEXT: {
+            // only the app's UI thread asks for it
+            static std::string shown;
+            pthread_mutex_lock(&search_mutex);
+            shown = myosd_droid_search_shown;
+            pthread_mutex_unlock(&search_mutex);
+            return (char*)shown.c_str();
+        }
         default:
             return nullptr;
     }
@@ -1571,6 +1615,23 @@ static void split_in_args(std::vector <std::string> &qargs, std::string command)
         }
         qargs.push_back(command.substr(start, arglen));
     }
+}
+
+void myosd_request_search(char const *text) {
+    pthread_mutex_lock(&search_mutex);
+    myosd_droid_search_shown = text;
+    myosd_droid_search_requested = true;
+    pthread_mutex_unlock(&search_mutex);
+}
+
+bool myosd_take_search_text(std::string &text) {
+    pthread_mutex_lock(&search_mutex);
+    bool const pending = myosd_droid_search_pending;
+    if (pending)
+        text = myosd_droid_search_text;
+    myosd_droid_search_pending = false;
+    pthread_mutex_unlock(&search_mutex);
+    return pending;
 }
 
 //main entry point to MAME

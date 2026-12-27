@@ -91,6 +91,12 @@ extern "C" {
 #define com_seleuco_mame4droid_Emulator_INPUTMACRO 72L
 #undef com_seleuco_mame4droid_Emulator_ROMCOMPAT
 #define com_seleuco_mame4droid_Emulator_ROMCOMPAT 89L
+#undef com_seleuco_mame4droid_Emulator_SEARCH_REQUEST
+#define com_seleuco_mame4droid_Emulator_SEARCH_REQUEST 90L
+#undef com_seleuco_mame4droid_Emulator_PORTRAIT_FILL
+#define com_seleuco_mame4droid_Emulator_PORTRAIT_FILL 91L
+#undef com_seleuco_mame4droid_Emulator_SEARCH_TEXT
+#define com_seleuco_mame4droid_Emulator_SEARCH_TEXT 8L
 #undef com_seleuco_mame4droid_Emulator_HISCORE
 #define com_seleuco_mame4droid_Emulator_HISCORE 73L
 #undef com_seleuco_mame4droid_Emulator_BITMAP_FILTERING

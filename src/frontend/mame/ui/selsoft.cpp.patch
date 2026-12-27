@@ -1,0 +1,42 @@
+--- a/selsoft.cpp
++++ b/selsoft.cpp
+@@ -493,7 +493,7 @@
+ 	menu_select_launch::recompute_metrics(width, height, aspect);
+ 
+ 	// configure the custom rendering
+-	set_custom_space(4.0F * line_height() + 5.0F * tb_border(), 4.0F * line_height() + 3.0F * tb_border());
++	set_custom_space(header_space(2), 4.0F * line_height() + 3.0F * tb_border()); // DAV HACK
+ }
+ 
+ //-------------------------------------------------
+@@ -573,7 +573,7 @@
+ 
+ 		item_append(
+ 				m_displaylist[curitem].get().longname, m_displaylist[curitem].get().devicetype,
+-				m_displaylist[curitem].get().parentname.empty() ? 0 : FLAG_DEEMPHASIZE, (void *)&m_displaylist[curitem].get());
++				(m_displaylist[curitem].get().parentname.empty() ? 0 : FLAG_DEEMPHASIZE) | ((software_support::UNSUPPORTED == m_displaylist[curitem].get().supported) ? FLAG_NOT_WORKING : 0), (void *)&m_displaylist[curitem].get());
+ 	}
+ 
+ 	m_skip_main_items = 0;
+@@ -724,14 +724,17 @@
+ 	int vis_item = !m_search.empty() ? m_available_items : (m_available_items - 1);
+ 	line0 = string_format(_("%1$s %2$s ( %3$d / %4$d software packages )"), emulator_info::get_appname(), bare_build_version, vis_item, m_data->swinfo().size() - 1);
+ 	line1 = string_format(_("%1$s - select software"), m_system.description);
++}
++
+ 
++// DAV HACK
++std::string menu_select_software::search_filter_text() const
++{
+ 	software_filter const *const it(m_data->current_filter());
+ 	char const *const filter(it ? it->filter_text() : nullptr);
+-	if (filter)
+-		line2 = string_format(_("%1$s: %2$s - Search: %3$s_"), it->display_name(), filter, m_search);
+-	else
+-		line2 = string_format(_("Search: %1$s_"), m_search);
++	return filter ? string_format(_("%1$s: %2$s"), it->display_name(), filter) : std::string();
+ }
++// END DAV HACK
+ 
+ 
+ std::string menu_select_software::make_software_description(ui_software_info const &software, ui_system_info const *system) const

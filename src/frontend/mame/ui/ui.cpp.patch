@@ -497,7 +497,19 @@
  	// always start clean
  	for (auto &target : machine().render().targets())
  	{
-@@ -1726,6 +2154,24 @@
+@@ -1034,6 +1462,11 @@
+ 	// compute the font pixel height at the nominal size
+ 	float const one_to_one_line_height = float(raw_font_pixel_height) / target_pixel_height;
+ 
++	// DAV HACK: on an upright list of games, fit the rows to the width or no name fits
++	if ((target.width() < target.height()) && (&machine().system() == &GAME_NAME(___empty)))
++		scale *= float(target.width()) / target_pixel_height;
++	// END DAV HACK
++
+ 	// determine the scale factor
+ 	float scale_factor = target_font_height() * scale / one_to_one_line_height;
+ 
+@@ -1726,6 +2159,24 @@
  		return 0;
  	}
  
@@ -522,7 +534,7 @@
  	// turn on menus if requested
  	if (inp.pressed(IPT_UI_MENU))
  	{
-@@ -1885,8 +2331,14 @@
+@@ -1885,8 +2336,14 @@
  		machine().video().set_fastforward(true);
  		show_fps_temp(0.5);
  	}
@@ -539,7 +551,7 @@
  
  	// update mute when unthrottled
  	if (m_unthrottle_mute)
-@@ -2293,7 +2745,12 @@
+@@ -2293,7 +2750,12 @@
  int32_t mame_ui_manager::slider_overclock(device_t &device, std::string *str, int32_t newval)
  {
  	if (newval != SLIDER_NOCHANGE)
@@ -553,7 +565,7 @@
  
  	int32_t curval = floor(device.clock_scale() * 1000.0 + 0.5);
  	if (str)
-@@ -2720,6 +3177,15 @@
+@@ -2720,6 +3182,15 @@
  			osd_printf_error("**Error loading ui.ini**\n");
  		}
  	}
@@ -569,7 +581,7 @@
  }
  
  //-------------------------------------------------
-@@ -2859,10 +3325,12 @@
+@@ -2859,10 +3330,12 @@
  }
  
  

@@ -1,6 +1,24 @@
 --- a/simpleselgame.cpp
 +++ b/simpleselgame.cpp
-@@ -46,7 +46,7 @@
+@@ -14,6 +14,7 @@
+ 
+ #include "ui/info.h"
+ #include "ui/optsmenu.h"
++#include "ui/systemlist.h"
+ #include "ui/ui.h"
+ #include "ui/utils.h"
+ 
+@@ -29,6 +30,9 @@
+ #include <cctype>
+ #include <string_view>
+ 
++// DAV HACK: ask the app for the text to search for
++void myosd_request_search(char const *text);
++// END DAV HACK
+ 
+ namespace ui {
+ 
+@@ -46,11 +50,12 @@
  	, m_cached_machine_flags(machine_flags::ROT0)
  	, m_cached_emulation_flags(device_t::flags::NOT_WORKING)
  	, m_cached_unemulated(device_t::feature::NONE), m_cached_imperfect(device_t::feature::NONE)
@@ -9,7 +27,85 @@
  {
  	set_process_flags(PROCESS_IGNOREPAUSE);
  	set_needs_prev_menu_item(false);
-@@ -333,7 +333,7 @@
+ 	build_driver_list();
++	system_list::instance().cache_data(mui.options()); // DAV HACK
+ 	if (gamename)
+ 		m_search.assign(gamename);
+ 	m_matchlist[0] = -1;
+@@ -221,7 +226,16 @@
+ {
+ 	// typed characters append to the buffer
+ 	size_t const old_size = m_search.size();
+-	if (input_character(m_search, menu_event.unichar, uchar_is_printable))
++	bool changed = input_character(m_search, menu_event.unichar, uchar_is_printable);
++	// DAV HACK: a text from the app comes all at once, and a reset loses what isn't read
++	while (ui_event::type::IME_CHAR == machine().ui_input().peek_event_type())
++	{
++		ui_event next;
++		machine().ui_input().pop_event(&next);
++		changed = input_character(m_search, next.ch, uchar_is_printable) || changed;
++	}
++	// END DAV HACK
++	if (changed)
+ 	{
+ 		if (m_search.size() < old_size)
+ 			m_rerandomize = true;
+@@ -249,7 +263,30 @@
+ 	if (matchcount)
+ 	{
+ 		assert(m_drivlist != nullptr);
+-		if (!m_search.empty() || m_matchlist[0] == -1 || m_rerandomize)
++		// DAV HACK: names that have the text first, whatever language it is in
++		bool found(false);
++		if (!m_search.empty())
++		{
++			auto const &sorted(system_list::instance().sorted_list());
++			system_list::instance().wait_search_key();
++			system_search const search(m_search);
++			std::vector<std::pair<int, int> > matches;
++			for (ui_system_info const &info : sorted)
++			{
++				int const kind(m_drivlist->included(info.index) ? search.match(info) : int(system_search::NONE));
++				if (system_search::NONE != kind)
++					matches.emplace_back(kind, info.index);
++			}
++			std::stable_sort(matches.begin(), matches.end(), [] (auto const &x, auto const &y) { return x.first < y.first; });
++			found = !matches.empty();
++			if (found)
++			{
++				for (curitem = 0; curitem < matchcount; curitem++)
++					m_matchlist[curitem] = (matches.size() > curitem) ? matches[curitem].second : -1;
++			}
++		}
++		// END DAV HACK
++		if (!found && (!m_search.empty() || m_matchlist[0] == -1 || m_rerandomize))
+ 			m_drivlist->find_approximate_matches(m_search, matchcount, m_matchlist);
+ 		m_rerandomize = false;
+ 
+@@ -259,11 +296,10 @@
+ 			int curmatch = m_matchlist[curitem];
+ 			if (curmatch != -1)
+ 			{
+-				int cloneof = m_drivlist->non_bios_clone(curmatch);
+ 				item_append(
+-						m_drivlist->driver(curmatch).type.fullname(),
++						system_list::instance().systems()[curmatch].description, // DAV HACK
+ 						m_drivlist->driver(curmatch).name,
+-						(cloneof == -1) ? 0 : FLAG_DEEMPHASIZE,
++						(m_drivlist->driver(curmatch).type.emulation_flags() & device_t::flags::NOT_WORKING) ? FLAG_DEEMPHASIZE : 0, // DAV HACK: grey if it doesn't work
+ 						(void *)&m_drivlist->driver(curmatch));
+ 			}
+ 		}
+@@ -326,21 +362,22 @@
+ 		if (!m_search.empty())
+ 			tempbuf[0] = string_format(_("Type name or select: %1$s_"), m_search);
+ 		else
+-			tempbuf[0] = _("Type name or select: (random)");
++			tempbuf[0] = _("Tap here to search, or select: (random)"); // DAV HACK
++		m_search_vbounds = std::make_pair(origy1 - top, origy1 - tb_border());
+ 
+ 		// draw the top box
+ 		draw_text_box(
  				tempbuf, tempbuf + 1,
  				origx1, origx2, origy1 - top, origy1 - tb_border(),
  				text_layout::text_justify::CENTER, text_layout::word_wrapping::TRUNCATE, false,
@@ -18,7 +114,15 @@
  
  		// determine the text to render below
  		game_driver const *const driver = (uintptr_t(selectedref) > 1) ? (const game_driver *)selectedref : nullptr;
-@@ -416,7 +416,7 @@
+ 		if (driver)
+ 		{
+ 			// first line is game name
+-			tempbuf[0] = string_format(_("%1$-.100s"), driver->type.fullname());
++			tempbuf[0] = system_list::instance().systems()[driver_list::find(driver->name)].description; // DAV HACK
+ 
+ 			// next line is year, manufacturer
+ 			tempbuf[1] = string_format(_("%1$s, %2$-.100s"), driver->year, driver->manufacturer);
+@@ -416,7 +453,7 @@
  				std::begin(tempbuf), std::end(tempbuf),
  				origx1, origx2, origy2 + tb_border(), origy2 + bottom,
  				text_layout::text_justify::CENTER, text_layout::word_wrapping::TRUNCATE, true,
@@ -27,3 +131,19 @@
  	}
  
  	// if we're in an error state, overlay an error message
+@@ -438,6 +475,15 @@
+ 
+ std::tuple<int, bool, bool> simple_menu_select_game::custom_pointer_updated(bool changed, ui_event const &uievt)
+ {
++	// DAV HACK: a tap on the heading starts a search
++	if (!m_error && (uievt.pointer_pressed & 0x01) && !(uievt.pointer_buttons & ~u32(0x01)))
++	{
++		auto const [x, y] = pointer_location();
++		if ((y >= m_search_vbounds.first) && (y < m_search_vbounds.second))
++			myosd_request_search(m_search.c_str());
++	}
++	// END DAV HACK
++
+ 	// only override mouse handling when error message is visible
+ 	if (!m_error || !uievt.pointer_buttons)
+ 		return std::make_tuple(IPT_INVALID, false, false);

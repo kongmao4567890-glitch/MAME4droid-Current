@@ -27,6 +27,10 @@
     <string name="opt_load_state">读取状态</string>
     <string name="opt_save_state">保存状态</string>
     <string name="opt_settings">设置</string>
+    <string name="opt_search">搜索游戏</string>
+    <string name="search_hint">汉字、拼音、首字母、英文名或文件名</string>
+    <string name="search_done">完成</string>
+    <string name="search_clear">清空</string>
     <string name="opt_keyboard">键盘</string>
 
     <string name="dlg_save_changes">要保存更改吗？</string>

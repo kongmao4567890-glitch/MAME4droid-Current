@@ -11,6 +11,8 @@
 // MAME headers
 #include "emu.h"
 #include "inputdev.h"
+#include "render.h"
+#include "unicode.h"
 #include "ui/uimain.h"
 //#include "emuopts.h"
 //#include "uiinput.h"
@@ -23,6 +25,7 @@
 #include "myosd.h"
 #include "netplay.h"
 #include "myosd_netplay.h"
+#include "droid/myosd_droid.h"
 
 //============================================================
 // global input state
@@ -266,6 +269,14 @@ void my_osd_interface::input_update(bool relative_reset)
     // and call host
     if (m_callbacks.input_poll != nullptr)
         m_callbacks.input_poll(relative_reset,&g_input, sizeof(g_input));
+
+    // a text to search for, from the app: typed over the one in the list
+    std::string search;
+    if (myosd_take_search_text(search) && in_menu && target()) {
+        target()->push_char_event(0x18);
+        for (char32_t const ch : ustr_from_utf8(search).substr(0, 100))
+            target()->push_char_event(ch);
+    }
 
     if (netplay_in_game) {
         if (myosd_netplay_input_update(handle, is_new_frame, is_paused))

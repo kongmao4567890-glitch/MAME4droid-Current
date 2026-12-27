@@ -1,0 +1,34 @@
+--- a/utils.h
++++ b/utils.h
+@@ -63,6 +63,15 @@
+ 	std::u32string ucs_manufacturer_reading_description;
+ 	std::u32string ucs_default_description;
+ 	std::u32string ucs_manufacturer_default_description;
++
++	// DAV HACK
++	// names without case, spaces and punctuation, one per line: names, then
++	// the initials of the pinyin, then the manufacturer (see system_search)
++	std::string initials;
++	std::string search_key;
++	std::uint16_t search_initials = 0;
++	std::uint16_t search_manufacturer = 0;
++	// END DAV HACK
+ };
+ 
+ struct ui_software_info
+@@ -405,6 +414,15 @@
+ 			return true;
+ 		}
+ 	}
++	else if (unichar == 0x18)
++	{
++		// DAV HACK: cancel - new text from the app replaces what is there
++		if (0 < buflen)
++		{
++			buffer.clear();
++			return true;
++		}
++	}
+ 	else if ((unichar >= ' ') && filter(unichar))
+ 	{
+ 		// append this character - check against the size first

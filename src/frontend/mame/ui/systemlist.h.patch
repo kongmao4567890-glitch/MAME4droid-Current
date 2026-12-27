@@ -1,0 +1,61 @@
+--- a/systemlist.h
++++ b/systemlist.h
+@@ -29,6 +29,39 @@
+ 
+ namespace ui {
+ 
++// DAV HACK
++/// Finds systems by any part of a name: Chinese characters, pinyin, the
++/// initials of the pinyin, the English name, the short name.
++class system_search
++{
++public:
++	enum : int
++	{
++		SHORTNAME,      // it is the short name
++		START,          // a name starts with it
++		WITHIN,         // it is part of a name
++		INITIALS,       // it is part of the initials
++		WORDS,          // manufacturer, or all the words are there in some order
++		SCATTERED,      // the characters are there in this order: an abbreviation
++		NONE
++	};
++
++	explicit system_search(std::string_view text);
++
++	int match(ui_system_info const &info) const;
++
++	static void make_key(ui_system_info &info);
++
++private:
++	static bool scattered(std::string_view text, std::string_view key);
++
++	std::vector<std::string> m_text;    // as typed, and with II for 2
++	std::vector<std::string> m_words;
++	bool m_abbreviation;
++};
++// END DAV HACK
++
++
+ class system_list
+ {
+ public:
+@@ -43,7 +76,8 @@
+ 		AVAIL_UCS_MANUF_DESC        = 1U << 5,
+ 		AVAIL_UCS_DFLT_DESC         = 1U << 6,
+ 		AVAIL_UCS_MANUF_DFLT_DESC   = 1U << 7,
+-		AVAIL_FILTER_DATA           = 1U << 8
++		AVAIL_FILTER_DATA           = 1U << 8,
++		AVAIL_SEARCH_KEY            = 1U << 9
+ 	};
+ 
+ 	using system_vector = std::vector<ui_system_info>;
+@@ -73,6 +107,8 @@
+ 		return m_sorted_list;
+ 	}
+ 
++	void wait_search_key() { wait_available(AVAIL_SEARCH_KEY); }
++
+ 	int bios_count()
+ 	{
+ 		wait_available(AVAIL_BIOS_COUNT);

@@ -1,0 +1,12 @@
+--- a/menu.h
++++ b/menu.h
+@@ -59,7 +59,8 @@
+ 		FLAG_DEEMPHASIZE    = 1U << 2,
+ 		FLAG_DISABLE        = 1U << 4,
+ 		FLAG_UI_HEADING     = 1U << 5,
+-		FLAG_COLOR_BOX      = 1U << 6
++		FLAG_COLOR_BOX      = 1U << 6,
++		FLAG_NOT_WORKING    = 1U << 7   // DAV HACK: for lists of systems and software
+ 	};
+ 
+ 	virtual ~menu();

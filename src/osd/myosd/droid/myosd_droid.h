@@ -11,6 +11,10 @@
 #define __MYOSD_DROID_H__
 
 #if defined(__cplusplus)
+#include <string>
+#endif
+
+#if defined(__cplusplus)
 extern "C" {
 #endif
 
@@ -51,6 +55,11 @@ int myosd_droid_main  (int argc, char **argv);
 // Boot-time UI rows policy (20 low-res OSD / 25 normal, user picks kept);
 // consumed by mame_ui_manager::load_ui_options(). 0 = keep current value
 int myosd_droid_adjust_ui_font_rows(int current);
+
+// Search: the list of games asks the app for a text (a touch on the search field),
+// and gets it as typed characters, with 0x18 (cancel) first to replace what is there
+void myosd_request_search(char const *text);
+bool myosd_take_search_text(std::string &text);
 
 // Netplay specific helpers (C++ linkage; see myosd_droid.cpp's Netplay
 // BRIDGE section).  Callers outside this file currently redeclare these

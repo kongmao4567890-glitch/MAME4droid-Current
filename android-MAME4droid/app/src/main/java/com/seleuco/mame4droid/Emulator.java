@@ -188,6 +188,10 @@ public class Emulator {
 	/* How far ROM sets of older MAME versions are accepted: 0 off, 1 only
 	 * replacements that behave the same, 2 also sets with undumped extras. */
 	final static public int ROMCOMPAT = 89;
+	// 1 once after a tap on the search field of the list of games
+	final static public int SEARCH_REQUEST = 90;
+	// share of an upright area for the list of games, percent (0: keep the 4:3 one)
+	final static public int PORTRAIT_FILL = 91;
 
 	//set str
 	final static public int SAF_PATH = 1;
@@ -197,6 +201,7 @@ public class Emulator {
 	final static public int CLI_PARAMS = 5;
 	final static public int GAME_SELECTED = 6;
 	final static public int LANGUAGE = 7;
+	final static public int SEARCH_TEXT = 8;
 
 	//get str
 	final static public int MAME_VERSION = 1;
@@ -457,6 +462,13 @@ public class Emulator {
 					}
 				}
 				oldInMenu = inMenu;
+				if (inMenu && Emulator.getValue(Emulator.SEARCH_REQUEST) == 1) {
+					mm.runOnUiThread(new Runnable() {
+						public void run() {
+							com.seleuco.mame4droid.helpers.SearchDialog.show(mm);
+						}
+					});
+				}
 				// target = MAME's declared refresh (native, boot/perf-immune); ADPF
 				// gets the real frame WORK time (native, pre-throttle-sleep) merged
 				// with the GL render time. Whole path dormant during rollback FF.

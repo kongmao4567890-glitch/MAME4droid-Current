@@ -1,12 +1,94 @@
 --- a/selmenu.h
 +++ b/selmenu.h
-@@ -412,6 +412,11 @@
+@@ -171,6 +171,18 @@
+ 		return (uintptr_t(selected_ref) > m_skip_main_items) ? selected_ref : m_prev_selected;
+ 	}
+ 
++	// DAV HACK
++	/// Height of the header with this many lines, the search field and the toolbar.
++	float header_space(int lines);
++	/// Whether the target is upright: pictures and information go below the list.
++	bool stacked() const { return m_stacked; }
++	// END DAV HACK
++
++	// DAV HACK: how a system is listed - grey, with the reason, if it can't be played
++	static uint32_t system_item_flags(game_driver const &driver, bool clone);
++	static std::string system_item_note(game_driver const &driver);
++	// END DAV HACK
++
+ 	bool show_left_panel() const { return !(m_panels_status & HIDE_LEFT_PANEL); }
+ 	bool show_right_panel() const { return !(m_panels_status & HIDE_RIGHT_PANEL); }
+ 	u8 right_panel() const { return m_right_panel; }
+@@ -213,6 +225,7 @@
+ 		RIGHT_SWITCH,
+ 		RIGHT_DRAG,
+ 		TOOLBAR_TRACK,
++		SEARCH_TRACK, // DAV HACK
+ 		DIVIDER_TRACK
+ 	};
+ 
+@@ -291,8 +304,19 @@
+ 	float right_arrows_bottom() const noexcept { return m_right_heading_top + (0.9F * line_height()); }
+ 	float left_divider_left() const noexcept { return lr_border() + m_left_panel_width; }
+ 	float left_divider_right() const noexcept { return lr_border() + m_left_panel_width + m_divider_width; }
+-	float right_divider_left() const noexcept { return 1.0F - lr_border() - m_right_panel_width - m_divider_width; }
+-	float right_divider_right() const noexcept { return 1.0F - lr_border() - m_right_panel_width; }
++	// DAV HACK: the right panel may be below the list, with the divider between them
++	float right_divider_left() const noexcept { return m_stacked ? (1.0F - lr_border()) : (1.0F - lr_border() - m_right_panel_width - m_divider_width); }
++	float right_divider_right() const noexcept { return m_stacked ? (1.0F - lr_border()) : (1.0F - lr_border() - m_right_panel_width); }
++	bool in_divider(bool right, float x, float y) const noexcept
++	{
++		if (right && m_stacked)
++			return (x >= lr_border()) && (x < (1.0F - lr_border())) && (y >= m_primary_vbounds.second) && (y < m_right_vbounds.first);
++		else
++			return
++					(x >= (right ? right_divider_left() : left_divider_left())) && (x < (right ? right_divider_right() : left_divider_right())) &&
++					(y >= m_primary_vbounds.first) && (y < m_primary_vbounds.second);
++	}
++	// END DAV HACK
+ 
+ 	bool snapx_valid() const { return m_cache.snapx_bitmap().valid(); }
+ 
+@@ -312,6 +336,7 @@
+ 	virtual void show_config_menu(int index) = 0;
+ 
+ 	virtual bool accept_search() const { return true; }
++	virtual std::string search_filter_text() const = 0; // DAV HACK: what else limits the list
+ 	void select_prev()
+ 	{
+ 		if (!m_prev_selected)
+@@ -340,6 +365,7 @@
+ 	std::pair<bool, bool> next_info_view();
+ 	std::pair<bool, bool> previous_info_view();
+ 
++	void draw_search(u32 flags, float x1, float y1, float x2, float y2); // DAV HACK
+ 	void draw_toolbar(u32 flags, float x1, float y1, float x2, float y2);
+ 	void draw_star(float x0, float y0);
+ 	void draw_icon(int linenum, void *selectedref, float x1, float y1);
+@@ -367,6 +393,7 @@
+ 	std::tuple<int, bool, bool> update_right_switch(bool changed, ui_event const &uievt);
+ 	std::tuple<int, bool, bool> update_right_drag(bool changed, ui_event const &uievt);
+ 	std::tuple<int, bool, bool> update_toolbar_track(bool changed, ui_event const &uievt);
++	std::tuple<int, bool, bool> update_search_track(bool changed, ui_event const &uievt); // DAV HACK
+ 	std::tuple<int, bool, bool> update_divider_track(bool changed, ui_event const &uievt);
+ 
+ 	bool main_force_visible_selection();
+@@ -412,6 +439,20 @@
  		return false;
  	}
  
 +	// DAV HACK: the artwork waits for the selection to settle
 +	void const                              *m_art_selection = nullptr;
 +	std::chrono::steady_clock::time_point   m_art_selected_at;
++
++	// the header with the search field, and the panel below the list
++	int                                     m_header_lines = 3;
++	float                                   m_search_height = 0.0F;
++	std::pair<float, float>                 m_search_vbounds;       // where a tap starts a search
++	float                                   m_search_clear_left = 0.0F;
++	bool                                    m_stacked = false;
++	bool                                    m_stacked_panel = false;
++	std::pair<float, float>                 m_right_vbounds;
 +	// END DAV HACK
 +
  	bool        m_ui_error;

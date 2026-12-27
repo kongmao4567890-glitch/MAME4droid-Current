@@ -8,7 +8,193 @@
  #include "util/unicode.h"
  
  #include <algorithm>
-@@ -108,7 +109,9 @@
+@@ -28,6 +29,185 @@
+ 
+ namespace ui {
+ 
++// DAV HACK
++namespace {
++
++/// Leave the letters, digits and characters of a name, in small letters. The
++/// second string has 2 where the first has ii: people type either.
++std::pair<std::string, std::string> fold_name(std::string_view name)
++{
++	static constexpr std::string_view ROMAN[] = { "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii", "xiii" };
++
++	std::pair<std::string, std::string> result;
++	std::string word;
++	auto const end_word =
++			[&result, &word] ()
++			{
++				result.first.append(word);
++				auto const number(std::find(std::begin(ROMAN), std::end(ROMAN), word));
++				if (std::end(ROMAN) != number)
++					result.second.append(std::to_string(std::distance(std::begin(ROMAN), number) + 2));
++				else
++					result.second.append(word);
++				word.clear();
++			};
++
++	for (char32_t const ch : ustr_from_utf8(normalize_unicode(name, unicode_normalization_form::KD, true)))
++	{
++		if (0x80 > ch)
++		{
++			if (((U'a' <= ch) && (U'z' >= ch)) || ((U'0' <= ch) && (U'9' >= ch)))
++				word.append(1, char(ch));
++			else
++				end_word();
++		}
++		else if ((0x300 > ch) || (0x36f < ch)) // accents go
++		{
++			end_word();
++			bool const symbol(
++					(0xc0 > ch) || (0xd7 == ch) || (0xf7 == ch) ||
++					((0x2000 <= ch) && (0x2bff >= ch)) ||
++					((0x3000 <= ch) && (0x303f >= ch) && (0x3005 != ch)) || (0x30fb == ch) ||
++					((0xfe10 <= ch) && (0xfe6f >= ch)));
++			if (!symbol)
++			{
++				std::string const utf8(utf8_from_uchar(ch));
++				result.first.append(utf8);
++				result.second.append(utf8);
++			}
++		}
++	}
++	end_word();
++	return result;
++}
++
++} // anonymous namespace
++
++
++system_search::system_search(std::string_view text) : m_abbreviation(false)
++{
++	auto [plain, arabic] = fold_name(text);
++	if (plain.empty())
++		return;
++
++	// a sequence of Chinese characters may be short for a longer name
++	std::size_t characters(0);
++	for (char const ch : plain)
++		characters += (0xc0 == (u8(ch) & 0xc0)) ? 1 : 0;
++	m_abbreviation = 2 <= characters;
++
++	bool const number(std::string::npos == arabic.find_first_not_of("0123456789"));
++	m_text.emplace_back(std::move(plain));
++	if ((arabic != m_text.front()) && !number)
++		m_text.emplace_back(std::move(arabic));
++
++	// words
++	while (!text.empty())
++	{
++		auto const length((std::min)(text.find(' '), text.length()));
++		std::string word(fold_name(text.substr(0, length)).first);
++		if (!word.empty())
++			m_words.emplace_back(std::move(word));
++		text.remove_prefix((std::min)(length + 1, text.length()));
++	}
++}
++
++
++int system_search::match(ui_system_info const &info) const
++{
++	std::string const &key(info.search_key);
++	int result(NONE);
++	for (std::string const &text : m_text)
++	{
++		for (auto found = key.find(text); std::string::npos != found; found = key.find(text, found + 1))
++		{
++			bool const start('\n' == key[found - 1]);
++			int rank;
++			if (found >= info.search_manufacturer)
++				rank = WORDS;
++			else if (found >= info.search_initials)
++				rank = start ? START : INITIALS;
++			else if (!start)
++				rank = WITHIN;
++			else if ((1 == found) && ('\n' == key[found + text.length()]))
++				return SHORTNAME;
++			else
++				rank = START;
++			result = (std::min)(result, rank);
++		}
++	}
++	if ((NONE == result) && (1 < m_words.size()))
++	{
++		if (std::all_of(m_words.begin(), m_words.end(), [&key] (std::string const &word) { return std::string::npos != key.find(word); }))
++			result = WORDS;
++	}
++	if ((NONE == result) && m_abbreviation)
++	{
++		std::string_view names(std::string_view(key).substr(0, info.search_initials));
++		for (std::string const &text : m_text)
++		{
++			if (scattered(text, names))
++				result = SCATTERED;
++		}
++	}
++	return result;
++}
++
++
++bool system_search::scattered(std::string_view text, std::string_view key)
++{
++	std::size_t matched(0);
++	for (std::size_t pos = 0; key.length() > pos; )
++	{
++		if ('\n' == key[pos])
++			matched = 0; // all of it has to be in one name
++		std::size_t length(1);
++		while (((pos + length) < key.length()) && (0x80 == (u8(key[pos + length]) & 0xc0)))
++			++length;
++		if (key.substr(pos, length) == text.substr(matched, length))
++		{
++			matched += length;
++			if (text.length() == matched)
++				return true;
++		}
++		pos += length;
++	}
++	return false;
++}
++
++
++void system_search::make_key(ui_system_info &info)
++{
++	std::string &key(info.search_key);
++	auto const add =
++			[&key] (std::string_view name)
++			{
++				auto const [plain, arabic] = fold_name(name);
++				key.append(plain).append(1, '\n');
++				if (plain != arabic)
++					key.append(arabic).append(1, '\n');
++			};
++
++	key.assign(1, '\n').append(info.driver->name).append(1, '\n');
++	add(info.description);
++	if (!info.reading_description.empty())
++		add(utf8_from_wstring(info.reading_description));
++	std::string_view const fullname(info.driver->type.fullname());
++	if (info.description != fullname)
++		add(fullname);
++	info.search_initials = key.length();
++	if (!info.initials.empty())
++	{
++		add(info.initials);
++		info.initials = std::string();
++	}
++	info.search_manufacturer = key.length();
++	add(info.driver->manufacturer);
++	key.shrink_to_fit();
++}
++// END DAV HACK
++
++
+ void system_list::cache_data(ui_options const &options)
+ {
+ 	std::unique_lock<std::mutex> lock(m_mutex);
+@@ -108,7 +288,9 @@
  {
  	// try to open the titles file for optimisation reasons
  	emu_file titles_file(datpath, OPEN_FLAG_READ);
@@ -19,3 +205,37 @@
  
  	// generate full list - initially ordered by shortname
  	populate_list(!try_titles);
+@@ -204,6 +386,12 @@
+ 			});
+ 	notify_available(AVAIL_SORTED_LIST);
+ 
++	// DAV HACK
++	for (ui_system_info &info : m_sorted_list)
++		system_search::make_key(info);
++	notify_available(AVAIL_SEARCH_KEY);
++	// END DAV HACK
++
+ 	// sort manufacturers and years
+ 	m_filter_data.finalise();
+ 	notify_available(AVAIL_FILTER_DATA);
+@@ -313,7 +501,7 @@
+ 	std::string convbuf;
+ 	while (file.gets(readbuf, std::size(readbuf)))
+ 	{
+-		// shortname, description, and description reading separated by tab
++		// shortname, description, description reading and initials separated by tab
+ 		auto const eoln(
+ 				std::find_if(
+ 					std::begin(readbuf),
+@@ -380,6 +568,11 @@
+ 			convbuf.append(reading);
+ 			found->ucs_manufacturer_reading_description = ustr_from_utf8(normalize_unicode(convbuf, unicode_normalization_form::D, true));
+ 		}
++
++		// DAV HACK: a fourth column has the initials of the reading
++		if (eoln != readend)
++			found->initials.assign(std::next(readend), std::find(std::next(readend), eoln, '\t'));
++		// END DAV HACK
+ 	}
+ 
+ 	// fill in untranslated descriptions
