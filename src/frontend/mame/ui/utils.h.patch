@@ -1,6 +1,6 @@
 --- a/utils.h
 +++ b/utils.h
-@@ -63,6 +63,15 @@
+@@ -63,8 +63,21 @@
  	std::u32string ucs_manufacturer_reading_description;
  	std::u32string ucs_default_description;
  	std::u32string ucs_manufacturer_default_description;
@@ -15,8 +15,14 @@
 +	// END DAV HACK
  };
  
++// DAV HACK: whether there is a game to play - it works, and isn't just the BIOS of others
++bool is_playable(game_driver const &driver);
++// END DAV HACK
++
  struct ui_software_info
-@@ -405,6 +414,15 @@
+ {
+ 	ui_software_info() { }
+@@ -405,6 +418,15 @@
  			return true;
  		}
  	}

@@ -32,6 +32,15 @@
  	if (gamename)
  		m_search.assign(gamename);
  	m_matchlist[0] = -1;
+@@ -94,7 +99,7 @@
+ 		*dst = 0;
+ 
+ 		int drivnum = m_drivlist->find(drivername);
+-		if (drivnum != -1)
++		if (drivnum != -1 && is_playable(driver_list::driver(drivnum))) // DAV HACK
+ 			m_drivlist->include(drivnum);
+ 	}
+ 
 @@ -221,7 +226,16 @@
  {
  	// typed characters append to the buffer
@@ -92,7 +101,7 @@
 +						system_list::instance().systems()[curmatch].description, // DAV HACK
  						m_drivlist->driver(curmatch).name,
 -						(cloneof == -1) ? 0 : FLAG_DEEMPHASIZE,
-+						(m_drivlist->driver(curmatch).type.emulation_flags() & device_t::flags::NOT_WORKING) ? FLAG_DEEMPHASIZE : 0, // DAV HACK: grey if it doesn't work
++						0, // DAV HACK: all of them work, and grey looks as if they didn't
  						(void *)&m_drivlist->driver(curmatch));
  			}
  		}

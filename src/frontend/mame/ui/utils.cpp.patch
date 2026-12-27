@@ -1,0 +1,26 @@
+--- a/utils.cpp
++++ b/utils.cpp
+@@ -673,7 +673,7 @@
+ public:
+ 	available_machine_filter_impl(machine_filter_data const &data, char const *value, util::core_file *file, unsigned indent) { }
+ 
+-	virtual bool apply(ui_system_info const &system) const override { return system.available; }
++	virtual bool apply(ui_system_info const &system) const override { return system.available && is_playable(*system.driver); } // DAV HACK
+ };
+ 
+ 
+@@ -2030,6 +2030,14 @@
+ }
+ 
+ 
++// DAV HACK
++bool is_playable(game_driver const &driver)
++{
++	return !(driver.type.emulation_flags() & device_t::flags::NOT_WORKING) && !(driver.flags & machine_flags::IS_BIOS_ROOT);
++}
++// END DAV HACK
++
++
+ ui_software_info::ui_software_info(
+ 		software_info const &sw,
+ 		software_part const &p,
