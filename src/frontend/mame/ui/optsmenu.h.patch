@@ -1,6 +1,17 @@
 --- a/optsmenu.h
 +++ b/optsmenu.h
-@@ -73,7 +73,11 @@
+@@ -58,7 +58,9 @@
+ 			mame_ui_manager &mui,
+ 			render_target &target,
+ 			machine_filter_data &filter_data,
+-			std::function<void ()> &&handler);
++			std::function<void ()> &&handler,
++			std::string &&system,
++			std::function<void ()> &&system_settings);
+ 	virtual ~menu_game_options() override;
+ 
+ protected:
+@@ -73,10 +75,18 @@
  		FILTER_MENU = 2001,
  		FILTER_ADJUST,
  		CONF_DIR,
@@ -9,7 +20,14 @@
 +		LIST_ROWS, // DAV HACK
 +		LIST_VERSIONS,
 +		ASK_PATCH,
-+		PREVIEW
++		PREVIEW,
++		PICTURE_SIZE,
++		SYSTEM_SETTINGS
  	};
  
  	machine_filter_data &m_filter_data;
++	std::string const m_system;                         // DAV HACK
++	std::function<void ()> const m_system_settings;     // DAV HACK
+ 	machine_filter::type m_main_filter;
+ };
+ 

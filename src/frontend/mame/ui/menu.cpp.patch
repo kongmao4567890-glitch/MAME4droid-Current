@@ -15,7 +15,17 @@
  	m_lr_border = std::floor(ui().box_lr_border() * aspect * float(width)) / float(width);
  
  	m_lr_arrow_width = 0.4F * m_line_height * aspect;
-@@ -1535,7 +1535,7 @@
+@@ -984,7 +984,8 @@
+ 
+ 	// don't accept pointer input until the menu has been redrawn
+ 	m_items_drawn = false;
+-	m_pointer_state = track_pointer::IDLE;
++	if (!keeps_pointer()) // DAV HACK
++		m_pointer_state = track_pointer::IDLE;
+ }
+ 
+ void menu::custom_render(uint32_t flags, void *selectedref, float top, float bottom, float origx1, float origy1, float origx2, float origy2)
+@@ -1535,7 +1536,7 @@
  
  	// anything other than a double-click just selects the item
  	m_selected = itemno;

@@ -183,9 +183,14 @@ Made for another version.  Select it to start that version with the patch:\n%1$s
 Some files of this patch are missing => 这个补丁缺少文件
 There are no ROMs for that version => 您的 ROM 里没有那个版本
 Game Preview => 游戏预览
-%1$dx Speed => %1$d 倍速
-Preview (%1$dx speed, tap for larger) => 实时预览（%1$d 倍速，点画面放大）
-Preview (%1$dx speed, tap for smaller) => 实时预览（%1$d 倍速，点画面缩小）
+Preview at %1$dx (drag or tap to resize) => 预览 %1$d 倍速（拖动或点画面改大小）
+Preview (drag or tap to resize) => 有声预览（拖动或点画面改大小）
+Mute, faster => 静音快进
+With sound => 开声音
+Muted, %1$dx speed => 静音，%1$d 倍速
+With sound, normal speed => 有声，正常速度
+Picture Size => 图片和预览大小
+Settings => 设置
 With a Patch => 补丁版
 Original => 原版
 Without Patches => 不使用补丁

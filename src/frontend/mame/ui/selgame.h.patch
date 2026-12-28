@@ -1,6 +1,14 @@
 --- a/selgame.h
 +++ b/selgame.h
-@@ -54,6 +54,8 @@
+@@ -42,7 +42,6 @@
+ 	enum
+ 	{
+ 		CONF_OPTS = 1,
+-		CONF_MACHINE,
+ 	};
+ 
+ 	using icon_cache = texture_lru<game_driver const *>;
+@@ -54,6 +53,8 @@
  
  	std::vector<std::pair<double, std::reference_wrapper<ui_system_info const> > > m_searchlist;
  	unsigned m_searched_fields;
@@ -9,7 +17,7 @@
  	bool m_populated_favorites;
  
  	static bool s_first_start;
-@@ -69,6 +71,9 @@
+@@ -69,6 +70,9 @@
  	virtual void get_selection(ui_software_info const *&software, ui_system_info const *&system) const override;
  	virtual void show_config_menu(int index) override;
  	virtual bool accept_search() const override { return !isfavorite(); }
@@ -19,13 +27,14 @@
  
  	// text for main top/bottom panels
  	virtual void make_topbox_text(std::string &line0, std::string &line1, std::string &line2) const override;
-@@ -83,7 +88,13 @@
+@@ -83,7 +87,14 @@
  	void build_available_list();
  
  	bool isfavorite() const;
 -	void populate_search();
 +	void populate_search(std::function<bool (ui_system_info const &)> const &shown);
 +	void populate_index();
++	void open_settings();
 +	bool choose_start(std::vector<ui_system_info const *> const &versions);
 +	bool start_system(ui_system_info const &system);
 +	bool scan_archives();

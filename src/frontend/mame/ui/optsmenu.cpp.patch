@@ -22,19 +22,55 @@
  
  namespace ui {
  
-@@ -186,6 +190,19 @@
+@@ -140,9 +144,13 @@
+ 		mame_ui_manager &mui,
+ 		render_target &target,
+ 		machine_filter_data &filter_data,
+-		std::function<void ()> &&handler)
++		std::function<void ()> &&handler,
++		std::string &&system,
++		std::function<void ()> &&system_settings)
+ 	: menu_simple_game_options(mui, target, std::move(handler))
+ 	, m_filter_data(filter_data)
++	, m_system(std::move(system))
++	, m_system_settings(std::move(system_settings))
+ 	, m_main_filter(filter_data.get_current_filter_type())
+ {
+ }
+@@ -171,6 +179,14 @@
+ 
+ void menu_game_options::populate()
+ {
++	// DAV HACK
++	if (m_system_settings)
++	{
++		item_append(_("System Settings"), m_system, 0, (void *)(uintptr_t)SYSTEM_SETTINGS);
++		item_append(menu_item_type::SEPARATOR);
++	}
++	// END DAV HACK
++
+ 	// set filter arrow
+ 	std::string fbuff;
+ 
+@@ -186,6 +202,25 @@
  		item_append(name, active_filter.adjust_text(), active_filter.arrow_flags(), (void *)(FILTER_ADJUST));
  	}
  
 +	// DAV HACK
 +	int const rows(ui().options().list_rows(target().width() < target().height()));
 +	bool const group(ui().options().list_group_versions());
-+	item_append(_("Games per Screen"), std::to_string(rows), get_arrow_flags(6, 30, rows), (void *)(uintptr_t)LIST_ROWS);
++	item_append(_("Games per Screen"), std::to_string(rows), get_arrow_flags(4, 30, rows), (void *)(uintptr_t)LIST_ROWS);
++	int const size(ui().options().picture_size(target().width() < target().height()) / 10);
++	item_append(_("Picture Size"), string_format("%d%%", size), get_arrow_flags(15, 70, size), (void *)(uintptr_t)PICTURE_SIZE);
 +	item_append(_("Other Versions of a Game"), group ? _("Ask When Starting") : _("Listed One by One"), group ? FLAG_LEFT_ARROW : FLAG_RIGHT_ARROW, (void *)(uintptr_t)LIST_VERSIONS);
 +	if (preview::available())
 +	{
-+		int const speed(ui().options().preview_speed());
-+		item_append(_("Game Preview"), speed ? string_format(_("%1$dx Speed"), speed) : std::string(_("Off")), get_arrow_flags(0, 8, speed), (void *)(uintptr_t)PREVIEW);
++		int const mode(ui().options().preview_mode());
++		int const speed((ui_options::PREVIEW_FAST == mode) ? ui().options().preview_speed() : mode);
++		item_append(
++				_("Game Preview"),
++				(1 < speed) ? string_format(_("Muted, %1$dx speed"), speed) : std::string(speed ? _("With sound, normal speed") : _("Off")),
++				get_arrow_flags(0, 8, speed), (void *)(uintptr_t)PREVIEW);
 +	}
 +	item_append_on_off(_("Choose IPS Patch When Starting"), ui().options().ask_patch(), 0, (void *)(uintptr_t)ASK_PATCH);
 +	// END DAV HACK
@@ -42,7 +78,7 @@
  	item_append(menu_item_type::SEPARATOR);
  
  	// add options items
-@@ -256,6 +273,39 @@
+@@ -256,6 +291,54 @@
  					});
  		}
  		break;
@@ -52,7 +88,19 @@
 +		{
 +			bool const upright(target().width() < target().height());
 +			int const rows(ui().options().list_rows(upright) + ((menu_event.iptkey == IPT_UI_RIGHT) ? 1 : -1));
-+			ui().options().set_value(upright ? OPTION_LIST_ROWS_UPRIGHT : OPTION_LIST_ROWS_WIDE, std::clamp(rows, 6, 30), OPTION_PRIORITY_CMDLINE);
++			ui().options().set_list_rows(upright, rows);
++			changed = true;
++		}
++		break;
++	case SYSTEM_SETTINGS:
++		if (menu_event.iptkey == IPT_UI_SELECT)
++			m_system_settings();
++		break;
++	case PICTURE_SIZE:
++		if (menu_event.iptkey == IPT_UI_LEFT || menu_event.iptkey == IPT_UI_RIGHT)
++		{
++			bool const upright(target().width() < target().height());
++			ui().options().set_picture_size(upright, ui().options().picture_size(upright) + ((menu_event.iptkey == IPT_UI_RIGHT) ? 30 : -30));
 +			changed = true;
 +		}
 +		break;
@@ -66,8 +114,11 @@
 +	case PREVIEW:
 +		if (menu_event.iptkey == IPT_UI_LEFT || menu_event.iptkey == IPT_UI_RIGHT)
 +		{
-+			int const speed(ui().options().preview_speed() + ((menu_event.iptkey == IPT_UI_LEFT) ? -1 : 1));
-+			ui().options().set_value(OPTION_PREVIEW_SPEED, std::clamp(speed, 0, 8), OPTION_PRIORITY_CMDLINE);
++			int const mode(ui().options().preview_mode());
++			int const speed(((ui_options::PREVIEW_FAST == mode) ? ui().options().preview_speed() : mode) + ((menu_event.iptkey == IPT_UI_LEFT) ? -1 : 1));
++			ui().options().set_value(OPTION_PREVIEW_MODE, std::clamp<int>(speed, ui_options::PREVIEW_OFF, ui_options::PREVIEW_FAST), OPTION_PRIORITY_CMDLINE);
++			if (2 <= speed)
++				ui().options().set_value(OPTION_PREVIEW_SPEED, (std::min)(speed, 8), OPTION_PRIORITY_CMDLINE);
 +			changed = true;
 +		}
 +		break;

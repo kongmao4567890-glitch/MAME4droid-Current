@@ -1658,7 +1658,7 @@ int myosd_droid_adjust_ui_font_rows(int current) {
  * Previews: a second process runs the game selected in the list, see
  * src/frontend/mame/preview.h and PreviewService.java
  * ============================================================ */
-namespace preview { bool wait_request(std::string &name); void finished(); }
+namespace preview { bool wait_request(std::string &name, bool &sound); void finished(); bool hurrying(); }
 
 std::string myosd_preview_file() { return myosd_droid_preview_file; }
 
@@ -1676,9 +1676,11 @@ extern "C" int myosd_droid_preview_main(void) {
     myosd_callbacks callbacks;
     memset(&callbacks, 0, sizeof(callbacks));
     callbacks.output_text = droid_preview_output_cb;
-    callbacks.sound_init = [] (int, int) { };
-    callbacks.sound_play = [] (void *, int) { };
-    callbacks.sound_exit = [] () { };
+    /* the other way needs the activity */
+    sound_engine = 2;
+    callbacks.sound_init = droid_sound_init_cb;
+    callbacks.sound_play = [] (void *buff, int len) { if (!preview::hurrying()) droid_sound_play_cb(buff, len); };
+    callbacks.sound_exit = droid_sound_exit_cb;
 
     /* there is a window, but nothing is drawn to it */
     myosd_set(MYOSD_DISPLAY_WIDTH, 640);
@@ -1687,10 +1689,10 @@ extern "C" int myosd_droid_preview_main(void) {
     myosd_set(MYOSD_DISPLAY_HEIGHT_OSD, 480);
 
     std::string name;
-    while (preview::wait_request(name)) {
+    bool sound = false;
+    while (preview::wait_request(name, sound)) {
         std::vector<std::string> args{
                 "mame4x", name,
-                "-sound", "none",
                 "-skip_gameinfo", "-nocheat", "-noplugins",
                 "-romcompat", "2",
                 "-uifont", "uismall.bdf",
@@ -1699,6 +1701,13 @@ extern "C" int myosd_droid_preview_main(void) {
                 "-cfg_directory", "/dev/null",
                 "-nvram_directory", "preview/nvram",
                 "-diff_directory", "preview/diff" };
+        if (sound) {
+            args.emplace_back("-samplerate");
+            args.emplace_back("48000");
+        } else {
+            args.emplace_back("-sound");
+            args.emplace_back("none");
+        }
         if (myosd_droid_using_saf && !myosd_droid_safpath.empty()) {
             args.emplace_back("-rompath");
             args.emplace_back(myosd_droid_safpath + ";./roms");

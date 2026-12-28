@@ -1,6 +1,17 @@
 --- a/moptions.cpp
 +++ b/moptions.cpp
-@@ -44,16 +44,28 @@
+@@ -12,6 +12,10 @@
+ #include "options.h"
+ #include "ui/moptions.h"
+ 
++#include "emuopts.h"
++
++#include <algorithm>
++
+ 
+ //**************************************************************************
+ //  UI EXTRA OPTIONS
+@@ -44,16 +48,30 @@
  
  	// misc options
  	{ nullptr,                              nullptr,            option_type::HEADER,     "UI MISC OPTIONS" },
@@ -10,10 +21,12 @@
  	{ OPTION_UNTHROTTLE_MUTE,               "0",                option_type::BOOLEAN,    "mute audio when running unthrottled or when fast-forwarding" },
 -	{ OPTION_MENU_PAUSE,                    "0",                option_type::BOOLEAN,    "automatically pause when showing menus" },
 +	{ OPTION_MENU_PAUSE,                    "1",                option_type::BOOLEAN,    "automatically pause when showing menus" },
-+	{ OPTION_LIST_ROWS_UPRIGHT "(6-30)",     "14",               option_type::INTEGER,    "systems to list at a time on an upright display" },
-+	{ OPTION_LIST_ROWS_WIDE "(6-30)",        "12",               option_type::INTEGER,    "systems to list at a time on a wide display" },
-+	{ OPTION_PREVIEW_SPEED "(0-8)",           "3",                option_type::INTEGER,    "speed to show the selected system running in place of its snapshot, 0 to only show pictures" },
-+	{ OPTION_LARGE_PICTURE,                  "1",                option_type::BOOLEAN,    "more room for the picture of the selected system, and less for the list" },
++	{ OPTION_LIST_ROWS_UPRIGHT "(4-30)",     "14",               option_type::INTEGER,    "systems to list at a time on an upright display" },
++	{ OPTION_LIST_ROWS_WIDE "(4-30)",        "12",               option_type::INTEGER,    "systems to list at a time on a wide display" },
++	{ OPTION_PREVIEW_MODE "(0-2)",            "2",                option_type::INTEGER,    "show the selected system running in place of its snapshot (0 = no, 1 = with sound, 2 = muted and faster)" },
++	{ OPTION_PREVIEW_SPEED "(2-8)",           "3",                option_type::INTEGER,    "how much faster" },
++	{ OPTION_PICTURE_SIZE_UPRIGHT "(0-700)",  "0",                option_type::INTEGER,    "height of the picture below an upright list, in thousandths of the display (0 for the default)" },
++	{ OPTION_PICTURE_SIZE_WIDE "(100-700)",  "450",              option_type::INTEGER,    "width of the picture beside a wide list, in thousandths of the display" },
 +	{ OPTION_ASK_PATCH,                      "1",                option_type::BOOLEAN,    "ask which IPS patch to use when a system that has some is started" },
 +	{ OPTION_LIST_GROUP_VERSIONS,            "1",                option_type::BOOLEAN,    "list each system once, and ask for the version when it is started" },
 +	{ OPTION_RECENT_SYSTEMS,                 "",                 option_type::STRING,     "systems that were started, last one first" },
@@ -32,3 +45,56 @@
  	{ OPTION_UI_BORDER_COLOR,               "ffffffff",         option_type::STRING,     "UI border color (ARGB)" },
  	{ OPTION_UI_BACKGROUND_COLOR,           "ef101030",         option_type::STRING,     "UI background color (ARGB)" },
  	{ OPTION_UI_CLONE_COLOR,                "ff808080",         option_type::STRING,     "UI clone color (ARGB)" },
+@@ -120,3 +138,52 @@
+ 	// convert to an rgb_t
+ 	return rgb_t((uint32_t)strtoul(value, nullptr, 16));
+ }
++
++
++// DAV HACK
++//-------------------------------------------------
++//  how the list and the picture share the display
++//-------------------------------------------------
++
++namespace {
++
++constexpr int DEFAULT_PICTURE_SIZE = 420;
++
++} // anonymous namespace
++
++
++int ui_options::picture_size(bool upright) const
++{
++	int const size(int_value(upright ? OPTION_PICTURE_SIZE_UPRIGHT : OPTION_PICTURE_SIZE_WIDE));
++	return size ? size : DEFAULT_PICTURE_SIZE;
++}
++
++
++int ui_options::list_rows(bool upright) const
++{
++	// the default number is for a small picture; once that was resized it's exact
++	int const rows(int_value(upright ? OPTION_LIST_ROWS_UPRIGHT : OPTION_LIST_ROWS_WIDE));
++	return (upright && !int_value(OPTION_PICTURE_SIZE_UPRIGHT)) ? (std::max)(((rows * 86) + 50) / 100, 5) : rows;
++}
++
++
++void ui_options::set_list_rows(bool upright, int rows)
++{
++	if (upright)
++		set_value(OPTION_PICTURE_SIZE_UPRIGHT, picture_size(true), OPTION_PRIORITY_CMDLINE);
++	set_value(upright ? OPTION_LIST_ROWS_UPRIGHT : OPTION_LIST_ROWS_WIDE, std::clamp(rows, 4, 30), OPTION_PRIORITY_CMDLINE);
++}
++
++
++void ui_options::set_picture_size(bool upright, int size)
++{
++	size = std::clamp(size, 150, 700);
++	if (upright)
++	{
++		// the text keeps its size, so the list gets shorter or longer
++		int const rows(((float(list_rows(true)) + UPRIGHT_OTHER_LINES) * float(1000 - size) / float(1000 - picture_size(true))) - UPRIGHT_OTHER_LINES + 0.5F);
++		set_value(OPTION_LIST_ROWS_UPRIGHT, std::clamp(rows, 4, 30), OPTION_PRIORITY_CMDLINE);
++	}
++	set_value(upright ? OPTION_PICTURE_SIZE_UPRIGHT : OPTION_PICTURE_SIZE_WIDE, size, OPTION_PRIORITY_CMDLINE);
++}
++// END DAV HACK

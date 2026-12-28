@@ -35,11 +35,11 @@ namespace preview {
 
 namespace {
 
-constexpr u32 VERSION = 0x50563031;
+constexpr u32 VERSION = 0x50563032;
 constexpr int PICTURES = 3;
 constexpr std::size_t LONGEST_NAME = 64;
 
-constexpr u32 STALE = 3000;             // the list is gone if it hasn't been drawn for this long (ms)
+constexpr u32 STALE = 1500;             // the list is gone if it hasn't been drawn for this long (ms)
 constexpr u32 STUCK = 3000;             // what doesn't let go of a system for this long is stopped (ms)
 constexpr u32 PICTURE_TIME = 33;        // between pictures (ms)
 constexpr double HIDDEN = 1.5;          // nothing to see before this (emulated seconds)
@@ -63,6 +63,7 @@ struct shared_area
 	std::atomic<u32>    request;        // changes with the name
 	std::atomic<u32>    alive;          // when it was drawn last
 	std::atomic<u32>    speed;
+	std::atomic<u32>    sound;
 	char                name[LONGEST_NAME];
 
 	// written by the other process
@@ -81,6 +82,7 @@ bool f_serving = false;
 
 // the list
 std::string f_name;
+bool f_sound = false;
 u32 f_requested = 0;
 u32 f_shown = 0;
 bool f_started = false;
@@ -192,18 +194,21 @@ bool available()
 }
 
 
-void show(char const *name, int speed)
+void show(char const *name, int speed, bool sound)
 {
 	if (!available())
 		return;
 
+	bool const back(f_started && (STALE <= since(f_shown))); // it has been stopped then
 	f_shown = now();
 	f_shared->alive = f_shown;
 	f_shared->speed = speed;
-	if (!f_started || (f_name != name))
+	if (!f_started || back || (f_name != name) || (f_sound != sound))
 	{
 		f_started = true;
 		f_name = name;
+		f_sound = sound;
+		f_shared->sound = sound ? 1 : 0;
 		f_requested = f_shown;
 		std::strncpy(f_shared->name, name, std::size(f_shared->name) - 1);
 		f_shared->request.fetch_add(1, std::memory_order_release);
@@ -219,6 +224,18 @@ void show(char const *name, int speed)
 		f_requested = f_shown;
 	}
 #endif
+}
+
+
+void stop()
+{
+	if (f_shared && f_started)
+	{
+		f_started = false;
+		f_name.clear();
+		f_shared->name[0] = 0;
+		f_shared->request.fetch_add(1, std::memory_order_release);
+	}
 }
 
 
@@ -259,7 +276,13 @@ bool serving()
 }
 
 
-bool wait_request(std::string &name)
+bool hurrying()
+{
+	return f_serving && !f_show_begin;
+}
+
+
+bool wait_request(std::string &name, bool &sound)
 {
 	if (!map())
 		return false;
@@ -282,7 +305,14 @@ bool wait_request(std::string &name)
 			char buffer[LONGEST_NAME];
 			std::copy(std::begin(f_shared->name), std::end(f_shared->name), std::begin(buffer));
 			buffer[std::size(buffer) - 1] = 0;
-			if (request == f_shared->request.load(std::memory_order_acquire))
+			sound = f_shared->sound != 0;
+			if ((request == f_shared->request.load(std::memory_order_acquire)) && !buffer[0])
+			{
+				// nothing at the moment
+				f_request = request;
+				f_shared->serving = request;
+			}
+			else if (request == f_shared->request.load(std::memory_order_acquire))
 			{
 				f_request = request;
 				f_shared->serving = request;

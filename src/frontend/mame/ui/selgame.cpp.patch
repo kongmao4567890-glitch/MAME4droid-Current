@@ -206,7 +206,7 @@
  			curitem++;
  		}
  	}
-@@ -385,18 +455,20 @@
+@@ -385,25 +455,26 @@
  						}
  
  						ui_system_info const &sysinfo = m_persistent_data.systems()[driver_list::find(info.driver->name)];
@@ -229,7 +229,16 @@
  	// add special items
  	if (stack_has_special_main_menu())
  	{
-@@ -428,6 +500,151 @@
+ 		item_append(menu_item_type::SEPARATOR, 0);
+-		item_append(_("General Settings"), 0, (void *)(uintptr_t)CONF_OPTS);
+-		item_append(_("System Settings"), 0, (void *)(uintptr_t)CONF_MACHINE);
+-		m_skip_main_items = 3;
++		item_append(_("Settings"), 0, (void *)(uintptr_t)CONF_OPTS); // DAV HACK: shown among the tabs
++		m_skip_main_items = 2;
+ 
+ 		if (m_prev_selected && !have_prev_selected && (item_count() > 0))
+ 			m_prev_selected = item(0).ref();
+@@ -428,6 +499,151 @@
  	}
  }
  
@@ -381,7 +390,7 @@
  //-------------------------------------------------
  //  build a list of available drivers
  //-------------------------------------------------
-@@ -437,23 +654,107 @@
+@@ -437,23 +653,107 @@
  	std::size_t const total = driver_list::total();
  	std::vector<bool> included(total, false);
  
@@ -504,19 +513,67 @@
  
  	// now check and include NONE_NEEDED
  	if (!ui().options().hide_romless())
-@@ -569,8 +870,34 @@
- 			menu::stack_push<menu_machine_configure>(ui(), target(), *reinterpret_cast<const ui_system_info *>(m_prev_selected));
+@@ -555,22 +855,73 @@
+ 	if (uintptr_t(system) == CONF_OPTS)
+ 	{
+ 		// special case for configure options
+-		menu::stack_push<menu_game_options>(
+-				ui(),
+-				target(),
+-				m_persistent_data.filter_data(),
+-				[this] () { reset(reset_options::SELECT_FIRST); });
++		open_settings();
  		return false;
  	}
+-	else if (uintptr_t(system) == CONF_MACHINE)
 +	// DAV HACK
 +	else if (choose_start((m_versions.size() > selected_index()) ? m_versions[selected_index()] : std::vector<ui_system_info const *>{ system }))
-+	{
-+		return false;
-+	}
+ 	{
+-		// special case for configure machine
+-		if (m_prev_selected)
+-			menu::stack_push<menu_machine_configure>(ui(), target(), *reinterpret_cast<const ui_system_info *>(m_prev_selected));
+ 		return false;
+ 	}
  	else
  	{
 +		return start_system(*system);
 +	}
++}
++
++// general settings, with the ones of the selected system as the first item
++void menu_select_game::open_settings()
++{
++	ui_software_info const *software;
++	ui_system_info const *system;
++	get_selection(software, system);
++	if (!system && software)
++		system = &m_persistent_data.systems()[driver_list::find(software->driver->name)];
++
++	std::function<void ()> system_settings;
++	if (system)
++	{
++		bool const first(software && software->startempty);
++		system_settings =
++				[this, system, first] ()
++				{
++					menu::stack_push<menu_machine_configure>(
++							ui(),
++							target(),
++							*system,
++							[this, first] (bool fav, bool changed)
++							{
++								if (changed && m_populated_favorites)
++									reset(first ? reset_options::SELECT_FIRST : reset_options::REMEMBER_REF);
++							});
++				};
++	}
++	menu::stack_push<menu_game_options>(
++			ui(),
++			target(),
++			m_persistent_data.filter_data(),
++			[this] () { reset(reset_options::SELECT_FIRST); },
++			system ? std::string(system->description) : std::string(),
++			std::move(system_settings));
 +}
 +
 +// asks for the version and the patch if there's more than one way to start
@@ -539,7 +596,7 @@
  		// anything else is a driver
  		driver_enumerator enumerator(machine().options(), *system->driver);
  		enumerator.next();
-@@ -593,7 +920,11 @@
+@@ -593,7 +944,11 @@
  		if (audit_passed(summary))
  		{
  			if (!select_bios(*system->driver, false))
@@ -551,20 +608,44 @@
  			return false;
  		}
  		else
-@@ -642,6 +973,12 @@
- 		}
+@@ -616,32 +971,15 @@
+ 	if ((uintptr_t)ui_swinfo == CONF_OPTS)
+ 	{
+ 		// special case for configure options
+-		menu::stack_push<menu_game_options>(
+-				ui(),
+-				target(),
+-				m_persistent_data.filter_data(),
+-				[this] () { reset(reset_options::SELECT_FIRST); });
++		open_settings();
  		return false;
  	}
+-	else if ((uintptr_t)ui_swinfo == CONF_MACHINE)
 +	// DAV HACK
 +	else if (ui_swinfo->startempty && choose_start({ &m_persistent_data.systems()[driver_list::find(ui_swinfo->driver->name)] }))
-+	{
-+		return false;
-+	}
+ 	{
+-		// special case for configure machine
+-		if (m_prev_selected)
+-		{
+-			ui_software_info *swinfo = reinterpret_cast<ui_software_info *>(m_prev_selected);
+-			ui_system_info const &sysinfo = m_persistent_data.systems()[driver_list::find(swinfo->driver->name)];
+-			menu::stack_push<menu_machine_configure>(
+-					ui(),
+-					target(),
+-					sysinfo,
+-					[this, empty = swinfo->startempty] (bool fav, bool changed)
+-					{
+-						if (changed)
+-							reset(empty ? reset_options::SELECT_FIRST : reset_options::REMEMBER_REF);
+-					});
+-		}
+ 		return false;
+ 	}
 +	// END DAV HACK
  	else if (ui_swinfo->startempty)
  	{
  		driver_enumerator enumerator(machine().options(), *ui_swinfo->driver);
-@@ -730,16 +1067,39 @@
+@@ -730,16 +1068,39 @@
  //  populate search list
  //-------------------------------------------------
  
@@ -586,7 +667,10 @@
 +			found[kind].emplace_back(info);
 +	}
 +	for (int kind = 0; system_search::NONE > kind; ++kind)
-+	{
+ 	{
+-		auto const &sorted(m_persistent_data.sorted_list());
+-		m_searchlist.reserve(sorted.size());
+-		for (ui_system_info const &info : sorted)
 +		for (ui_system_info const &info : found[kind])
 +		{
 +			if (MAX_VISIBLE_SEARCH > m_displaylist.size())
@@ -599,10 +683,7 @@
 +	// nothing has it: list what looks similar, in case it was misspelt
 +	m_searchlist.clear();
 +	for (ui_system_info const &info : sorted)
- 	{
--		auto const &sorted(m_persistent_data.sorted_list());
--		m_searchlist.reserve(sorted.size());
--		for (ui_system_info const &info : sorted)
++	{
 +		if (shown(info))
  			m_searchlist.emplace_back(1.0, std::ref(info));
  	}
@@ -610,7 +691,7 @@
  
  	// keep track of what we matched against
  	const std::u32string ucs_search(ustr_from_utf8(normalize_unicode(m_search, unicode_normalization_form::D, true)));
-@@ -799,6 +1159,11 @@
+@@ -799,6 +1160,11 @@
  			m_searchlist.begin(),
  			m_searchlist.end(),
  			[] (auto const &lhs, auto const &rhs) { return lhs.first < rhs.first; });
@@ -622,7 +703,7 @@
  }
  
  
-@@ -1015,29 +1380,132 @@
+@@ -1015,29 +1381,138 @@
  
  void menu_select_game::make_topbox_text(std::string &line0, std::string &line1, std::string &line2) const
  {
@@ -703,21 +784,26 @@
 -			line1 = string_format(_("Search: %1$s_"), m_search);
 +		char const *const text(it ? it->filter_text() : nullptr);
 +		result.emplace_back((text && *text) ? std::string(text) : std::string(machine_filter::display_name(type)));
- 	}
++	}
++	if (stack_has_special_main_menu())
++		result.emplace_back(_("Settings"));
 +	return result;
 +}
- 
--	line2.clear();
++
 +void menu_select_game::tab_selected(int index)
 +{
 +	if (std::size(TAB_FILTERS) > index)
 +	{
 +		m_search.clear();
 +		set_filter(TAB_FILTERS[index]);
+ 	}
++	else if (std::size(TAB_FILTERS) == index)
++	{
++		toggle_left_panel();
 +	}
 +	else
 +	{
-+		toggle_left_panel();
++		open_settings();
 +	}
 +}
 +
@@ -734,7 +820,8 @@
 +//-------------------------------------------------
 +//  first system for each letter
 +//-------------------------------------------------
-+
+ 
+-	line2.clear();
 +void menu_select_game::populate_index()
 +{
 +	m_index_items.clear();
