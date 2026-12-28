@@ -1,5 +1,17 @@
 --- a/menu.cpp
 +++ b/menu.cpp
+@@ -880,9 +880,9 @@
+ 
+ 					// customize subitem text color
+ 					if (!core_stricmp(pitem.subtext(), _("On")))
+-						fgcolor2 = rgb_t(0x00, 0xff, 0x00);
++						fgcolor2 = rgb_t(0x50, 0xff, 0x50); // DAV HACK: lighter ones are easier to read over a game
+ 					else if (!core_stricmp(pitem.subtext(), _("Off")))
+-						fgcolor2 = rgb_t(0xff, 0x00, 0x00);
++						fgcolor2 = rgb_t(0xff, 0x70, 0x70);
+ 					else if (!core_stricmp(pitem.subtext(), _("Auto")))
+ 						fgcolor2 = rgb_t(0xff, 0xff, 0x00);
+ 
 @@ -971,12 +971,12 @@
  
  void menu::recompute_metrics(uint32_t width, uint32_t height, float aspect)

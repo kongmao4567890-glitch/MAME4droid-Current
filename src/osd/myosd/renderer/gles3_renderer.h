@@ -171,6 +171,8 @@ private:
 	GLint m_loc_quad_raster_hdr_mult = -1;
 	GLint m_loc_quad_paper_white = -1;
 	GLint m_loc_quad_device_peak = -1;
+	GLint m_loc_quad_sharp = -1;
+	int m_last_sharp = -1;
 	
 	GLuint m_white_texture = 0;
 	
@@ -225,6 +227,7 @@ private:
 	GLuint m_vao = 0;
 
 	void flush_batch();
+	void reset_sharp();
 	void push_quad(const float* verts, const float* uv, const render_color& color);
 
 	GLuint m_current_texture = 0;

@@ -105,6 +105,7 @@ public class PrefsHelper implements OnSharedPreferenceChangeListener {
 	final static public String PREF_SCRAPE_ALL = "PREF_SCRAPE_ALL";
 	final static public String PREF_SCRAPE_RESIZE = "PREF_SCRAPE_RESIZE";
 	final static public String PREF_BITMAP_FILTERING = "PREF_BITMAP_FILTERING";
+	final static public String PREF_SHARP_SCALING = "PREF_SHARP_SCALING";
 	final static public String PREF_VECTOR_IMPROVED = "PREF_VECTOR_IMPROVED";
 	final static public String PREF_HDR_DISPLAY = "PREF_HDR";
 	final static public String PREF_FRAME_PACING = "PREF_FRAME_PACING";
@@ -290,6 +291,13 @@ public class PrefsHelper implements OnSharedPreferenceChangeListener {
 				&& !am.isLowRamDevice();
 			if (e == null) e = p.edit();
 			e.putBoolean(PREF_SHADERS_ENABLED, gl3);
+			// the graphics chip does the scaling then, so the best resolution costs
+			// nothing; with the other renderer it would be a lot of work for the CPU
+			if (gl3 && !p.contains(PREF_EMU_RESOLUTION))
+				e.putString(PREF_EMU_RESOLUTION, "10");
+		} else if (!p.contains(PREF_EMU_RESOLUTION) && p.getBoolean(PREF_SHADERS_ENABLED, false)) {
+			if (e == null) e = p.edit();
+			e.putString(PREF_EMU_RESOLUTION, "10");
 		}
 
 		if (e != null) e.apply();
@@ -317,6 +325,10 @@ public class PrefsHelper implements OnSharedPreferenceChangeListener {
 	public SharedPreferences getSharedPreferences() {
 		Context context = mm.getApplicationContext();
 		return PreferenceManager.getDefaultSharedPreferences(context);
+	}
+
+	public boolean isSharpScaling() {
+		return getSharedPreferences().getBoolean(PREF_SHARP_SCALING, true);
 	}
 
 	public boolean isBitmapFiltering() {

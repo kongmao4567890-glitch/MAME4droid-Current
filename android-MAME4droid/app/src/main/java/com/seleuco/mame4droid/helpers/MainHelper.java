@@ -508,6 +508,8 @@ public class MainHelper {
 
         PrefsHelper prefsHelper = mm.getPrefsHelper();
 
+		Emulator.setValue(Emulator.SHARP_SCALING,
+			prefsHelper.isSharpScaling() ? 1 : 0);
 		Emulator.setValue(Emulator.BITMAP_FILTERING,
 			prefsHelper.isBitmapFiltering() ? 1 : 0);
 

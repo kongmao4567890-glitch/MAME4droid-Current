@@ -194,6 +194,8 @@ public class Emulator {
 	final static public int PORTRAIT_FILL = 91;
 	// 1 while the list shows a game running, see PreviewService
 	final static public int PREVIEW_WANTED = 92;
+	// enlarge the pixels of games as squares, for the native renderer
+	final static public int SHARP_SCALING = 93;
 
 	//set str
 	final static public int SAF_PATH = 1;

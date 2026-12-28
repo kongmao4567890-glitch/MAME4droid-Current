@@ -49,6 +49,7 @@
 // MYOSD globals
 //============================================================
 int myosd_display_width;
+int myosd_sharp_scaling = 1;
 float myosd_pointer_scale[2] = { 1.0f, 1.0f };
 int myosd_display_height;
 int myosd_display_width_osd;

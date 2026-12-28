@@ -384,6 +384,11 @@
 				android:title="@string/pref_smooth_scaling_title" android:summary="@string/pref_smooth_scaling_summary"
 				android:defaultValue="true" />
 
+			<CheckBoxPreference android:key="PREF_SHARP_SCALING"
+				android:dependency="PREF_SHADERS_ENABLED_2"
+				android:title="@string/pref_sharp_scaling_title" android:summary="@string/pref_sharp_scaling_summary"
+				android:defaultValue="true" />
+
 			<PreferenceScreen
 				android:key="PREFSCR_HDR_SETTINGS"
 				android:dependency="PREF_SHADERS_ENABLED_2"

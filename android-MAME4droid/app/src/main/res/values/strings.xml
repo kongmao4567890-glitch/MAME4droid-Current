@@ -436,6 +436,8 @@
     <string name="pref_effect_shader_title">Effect shader</string>
     <string name="pref_smooth_scaling_title">Smooth scaling</string>
     <string name="pref_smooth_scaling_summary">Select to turn bitmap filtering on</string>
+    <string name="pref_sharp_scaling_title">Sharp scaling</string>
+    <string name="pref_sharp_scaling_summary">Keeps the pixels of games crisp when the picture is enlarged. Turn it off for a softer picture. Not used together with an effect shader</string>
 
     <string name="prefscr_hdr_title">HDR Settings</string>
     <string name="prefscr_hdr_summary">Configure True HDR for vector games and Auto HDR for raster games.</string>

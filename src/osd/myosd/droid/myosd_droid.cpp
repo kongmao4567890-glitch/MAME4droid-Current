@@ -422,6 +422,9 @@ static void droid_pause(int doPause) {
 void myosd_droid_setMyValue(int key, int i, int value) {
     //__android_log_print(ANDROID_LOG_DEBUG, "libMAME4droid.so", "setMyValue  %d,%d:%d",key,i,value);
     switch (key) {
+        case com_seleuco_mame4droid_Emulator_SHARP_SCALING:
+            myosd_sharp_scaling = value;
+            break;
         case com_seleuco_mame4droid_Emulator_BITMAP_FILTERING:
             myosd_droid_bitmap_filtering = value;
             //__android_log_print(ANDROID_LOG_DEBUG, "libMAME4droid.so", "setMyValue  %d,%d:%d",key,i,value);
@@ -1648,6 +1651,11 @@ bool myosd_take_search_text(std::string &text) {
 /* Boot-time UI rows policy for mame_ui_manager::load_ui_options(): 20/25
  * are mode-managed (low-res OSD / normal) and swap when the mode changes;
  * any other count is a user pick. Returns the count to force, 0 = keep. */
+/* Held upright the picture is small, and so would be the text over it. */
+bool myosd_is_upright(void) {
+    return myosd_droid_area_height > myosd_droid_area_width;
+}
+
 int myosd_droid_adjust_ui_font_rows(int current) {
     if ((current == 20 || current == 25) && current != myosd_droid_ui_font_rows)
         return myosd_droid_ui_font_rows;

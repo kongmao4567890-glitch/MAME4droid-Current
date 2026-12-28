@@ -517,6 +517,7 @@ gles3_renderer::gles3_renderer(int width, int height, bool use_hdr_display, floa
     m_loc_quad_raster_hdr_mult = glGetUniformLocation(m_quad_program, "u_raster_hdr_mult");
     m_loc_quad_paper_white = glGetUniformLocation(m_quad_program, "u_paper_white");
 	m_loc_quad_device_peak = glGetUniformLocation(m_quad_program, "u_device_peak_nits");	
+	m_loc_quad_sharp = glGetUniformLocation(m_quad_program, "u_sharp");
 
 	auto sampler_uniform = glGetUniformLocation(m_quad_program, "s_texture");
 	glUseProgram(m_quad_program);
@@ -1383,6 +1384,7 @@ void gles3_renderer::switch_fbo_target(int target_fbo, int& current_fbo, bool re
 
     // Flush any pending geometry before switching contexts
     flush_batch();
+    reset_sharp();
 
     // --- PIPELINE UNWINDING (Cascading Resolve) ---
 
@@ -2291,7 +2293,10 @@ void gles3_renderer::render()
         int needed_blend = PRIMFLAG_GET_BLENDMODE(prim.flags);
 		int needed_is_vector = is_vector ? 1 : 0;
 
-		if (m_current_texture != needed_tex || m_last_blendmode != needed_blend || m_last_is_vector != needed_is_vector) {
+		// the picture of the game, unless a shader takes care of it (see process_quad_primitive)
+		int const needed_sharp = (is_screen && !m_usefilter && prim.texture && myosd_sharp_scaling && myosd_get(MYOSD_BITMAP_FILTERING)) ? 1 : 0;
+
+		if (m_current_texture != needed_tex || m_last_blendmode != needed_blend || m_last_is_vector != needed_is_vector || m_last_sharp != needed_sharp) {
             flush_batch();
             m_current_texture = needed_tex; set_blendmode(needed_blend);
 			
@@ -2300,6 +2305,8 @@ void gles3_renderer::render()
             // Upload the Linear vs sRGB Gamma flag to the active shader
             glUseProgram(m_quad_program);
             glUniform1i(m_uniform_is_vector_quad, m_last_is_vector);
+            m_last_sharp = needed_sharp;
+            glUniform1i(m_loc_quad_sharp, needed_sharp);
             					
 			if (needed_blend == BLENDMODE_RGB_MULTIPLY) {
                 // 1. OVERLAYS (Transparent cellophane/gels)
@@ -2355,6 +2362,17 @@ void gles3_renderer::render()
 	glBindTexture(GL_TEXTURE_2D, 0);
     m_current_texture = 0;
 	m_last_is_vector = -1;
+	reset_sharp();
+}
+
+// only for the picture of the game, not for whatever else is drawn with the same program
+void gles3_renderer::reset_sharp()
+{
+    if (m_last_sharp > 0) {
+        glUseProgram(m_quad_program);
+        glUniform1i(m_loc_quad_sharp, 0);
+    }
+    m_last_sharp = 0;
 }
 
 

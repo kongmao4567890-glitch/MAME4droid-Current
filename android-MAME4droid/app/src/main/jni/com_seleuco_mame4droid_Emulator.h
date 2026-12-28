@@ -97,6 +97,8 @@ extern "C" {
 #define com_seleuco_mame4droid_Emulator_PORTRAIT_FILL 91L
 #undef com_seleuco_mame4droid_Emulator_PREVIEW_WANTED
 #define com_seleuco_mame4droid_Emulator_PREVIEW_WANTED 92L
+#undef com_seleuco_mame4droid_Emulator_SHARP_SCALING
+#define com_seleuco_mame4droid_Emulator_SHARP_SCALING 93L
 #undef com_seleuco_mame4droid_Emulator_SEARCH_TEXT
 #define com_seleuco_mame4droid_Emulator_SEARCH_TEXT 8L
 #undef com_seleuco_mame4droid_Emulator_PREVIEW_FILE

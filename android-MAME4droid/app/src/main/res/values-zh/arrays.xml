@@ -55,7 +55,7 @@
 	<string-array name="pref_resolution_options">
 		<item>自动（机器原始 / 最佳性能）</item>
 		<item>640x480（性能均衡）</item>
-		<item>设备原生（适合 artworks 和边框）</item>
+		<item>设备原生（最清晰）</item>
 	</string-array>
 
 	<string-array name="pref_osd_resolution_options">

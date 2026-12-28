@@ -415,6 +415,8 @@
     <string name="pref_effect_shader_title">效果着色器</string>
     <string name="pref_smooth_scaling_title">平滑缩放</string>
     <string name="pref_smooth_scaling_summary">选择以打开位图过滤</string>
+    <string name="pref_sharp_scaling_title">清晰缩放</string>
+    <string name="pref_sharp_scaling_summary">放大游戏画面时保持像素边缘清晰。关闭后画面更柔和。选择了效果着色器时不起作用</string>
 
     <string name="prefscr_hdr_title">HDR 设置</string>
     <string name="prefscr_hdr_summary">为矢量游戏配置 True HDR，为光栅游戏配置 Auto HDR。</string>
