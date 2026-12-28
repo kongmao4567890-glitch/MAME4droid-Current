@@ -1,5 +1,14 @@
 --- a/menu.cpp
 +++ b/menu.cpp
+@@ -844,7 +844,7 @@
+ 				ui().draw_text_full(
+ 						target(),
+ 						itemtext,
+-						effective_left, line_y0, effective_width,
++						effective_left, line_y0, effective_width - (shortens_titles() ? (get_string_width(pitem.subtext()) + (2.1F * gutter_width())) : 0.0F), // DAV HACK
+ 						text_layout::text_justify::LEFT, text_layout::word_wrapping::TRUNCATE,
+ 						mame_ui_manager::NORMAL, item_deemphasize ? fgcolor3 : fgcolor, bgcolor,
+ 						&item_width, nullptr,
 @@ -880,9 +880,9 @@
  
  					// customize subitem text color
@@ -12,7 +21,21 @@
  					else if (!core_stricmp(pitem.subtext(), _("Auto")))
  						fgcolor2 = rgb_t(0xff, 0xff, 0x00);
  
-@@ -971,12 +971,12 @@
+@@ -959,10 +959,11 @@
+ 		ui().draw_text_full(
+ 				target(),
+ 				pitem.subtext(),
+-				target_x, target_y, target_width,
++				target_x, target_y, target_width * 1.001F, // DAV HACK: exactly as wide as it is may not be enough
+ 				text_layout::text_justify::RIGHT, text_layout::word_wrapping::WORD,
+ 				mame_ui_manager::NORMAL, ui().colors().selected_color(), ui().colors().selected_bg_color(),
+-				nullptr, nullptr);
++				nullptr, nullptr,
++				line_height()); // DAV HACK: the size it was measured with
+ 	}
+ 
+ 	// if there is something special to add, do it by calling the virtual method
+@@ -971,12 +972,12 @@
  
  void menu::recompute_metrics(uint32_t width, uint32_t height, float aspect)
  {
@@ -27,7 +50,7 @@
  	m_lr_border = std::floor(ui().box_lr_border() * aspect * float(width)) / float(width);
  
  	m_lr_arrow_width = 0.4F * m_line_height * aspect;
-@@ -984,7 +984,8 @@
+@@ -984,7 +985,8 @@
  
  	// don't accept pointer input until the menu has been redrawn
  	m_items_drawn = false;
@@ -37,7 +60,7 @@
  }
  
  void menu::custom_render(uint32_t flags, void *selectedref, float top, float bottom, float origx1, float origy1, float origx2, float origy2)
-@@ -1535,7 +1536,7 @@
+@@ -1535,7 +1537,7 @@
  
  	// anything other than a double-click just selects the item
  	m_selected = itemno;
@@ -46,3 +69,59 @@
  		return std::make_pair(IPT_INVALID, true);
  
  	// activate regular items by simulating UI Select
+@@ -2154,6 +2156,55 @@
+ }
+ 
+ 
++// DAV HACK
++//-------------------------------------------------
++//  draw_help_box - text about the selected item
++//-------------------------------------------------
++
++void menu::draw_help_box(std::string_view text, float x0, float x1, float y0, float y1)
++{
++	// leave a margin, also at the sides of the display
++	x0 = (std::max)(x0, 2.0F * lr_border());
++	x1 = (std::min)(x1, 1.0F - (2.0F * lr_border()));
++	ui().draw_outlined_box(container(), x0, y0, x1, y1, ui().colors().background_color());
++
++	// (enough at the sides for the arrows)
++	float const left(x0 + lr_border() + line_height() * x_aspect());
++	text_layout layout(create_layout(x1 - x0 - (2.0F * (left - x0)), text_layout::text_justify::CENTER));
++	layout.add_text(text, ui().colors().text_color());
++	int const lines(layout.lines());
++	int const space((std::max)(int(((y1 - y0 - (2.0F * tb_border())) / line_height()) + 0.01F), 1));
++
++	auto const now(std::chrono::steady_clock::now());
++	if (m_help_text != text)
++	{
++		m_help_text = text;
++		m_help_since = now;
++	}
++
++	// what doesn't fit follows line by line, with some time to read the beginning and the end
++	int first(0);
++	int const more(lines - space);
++	if (0 < more)
++	{
++		constexpr float WAIT = 3.0F, STEP = 1.5F;
++		float const time(std::fmod(std::chrono::duration<float>(now - m_help_since).count(), (2.0F * WAIT) + (STEP * float(more - 1))));
++		first = (WAIT > time) ? 0 : (std::min)(int((time - WAIT) / STEP) + 1, more);
++
++		// is there more above or below?
++		float const width(0.6F * line_height() * x_aspect());
++		float const height(0.4F * line_height());
++		float const middle(x1 - (0.5F * (left - x0)));
++		if (first)
++			draw_arrow(middle - (0.5F * width), y0 + (2.0F * tb_border()), middle + (0.5F * width), y0 + (2.0F * tb_border()) + height, ui().colors().text_color(), ROT0);
++		if (first < more)
++			draw_arrow(middle - (0.5F * width), y1 - (2.0F * tb_border()) - height, middle + (0.5F * width), y1 - (2.0F * tb_border()), ui().colors().text_color(), ROT0 ^ ORIENTATION_FLIP_Y);
++	}
++	layout.emit(container(), first, (std::min)(space, lines), left, y0 + tb_border());
++}
++// END DAV HACK
++
++
+ //-------------------------------------------------
+ //  extra_text_draw_box - generically adds header
+ //  or footer text

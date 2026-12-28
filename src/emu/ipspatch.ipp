@@ -187,6 +187,12 @@ public:
 
 	std::vector<listing> const &files() const { return m_files; }
 
+	// folders may come in any order, but some patches belong to the one before
+	void sort()
+	{
+		std::stable_sort(m_files.begin(), m_files.end(), [] (listing const &a, listing const &b) { return lower(a.set + '/' + a.name) < lower(b.set + '/' + b.name); });
+	}
+
 	location locate(listing const &from, std::string const &name) const
 	{
 		// names with a folder start at the top, others are next to the .dat
@@ -523,7 +529,8 @@ std::vector<patch> find(emu_options const &options, game_driver const &driver)
 {
 	std::vector<patch> result;
 	std::vector<game_driver const *> const systems(versions(driver));
-	library const files(options, systems);
+	library files(options, systems);
+	files.sort();
 	for (listing const &source : files.files())
 	{
 		patch item(parse(files, source));

@@ -33,7 +33,7 @@
  namespace ui {
  
  /***************************************************************************
-@@ -48,6 +56,496 @@
+@@ -48,6 +56,487 @@
  ***************************************************************************/
  
  /*-------------------------------------------------
@@ -71,12 +71,7 @@
 +	}
 +	if (help)
 +	{
-+		char const *const text[] = { help };
-+		draw_text_box(
-+				std::begin(text), std::end(text),
-+				(std::min)(x1, 0.1F), (std::max)(x2, 0.9F), y2 + tb_border(), y2 + bottom,
-+				text_layout::text_justify::CENTER, text_layout::word_wrapping::WORD, false,
-+				ui().colors().text_color(), ui().colors().background_color());
++		draw_help_box(help, (std::min)(x1, 0.1F), (std::max)(x2, 0.9F), y2 + tb_border(), y2 + bottom);
 +	}
 +}
 +
@@ -148,11 +143,11 @@
 +}
 +
 +
-+// menus shouldn't jump around, so only as much of a description as there is space for
-+static std::string first_lines(std::string_view text, int count)
++// descriptions come with empty lines between the paragraphs, which there is no space for
++static std::string without_empty_lines(std::string_view text)
 +{
 +	std::string result;
-+	while (count && !text.empty())
++	while (!text.empty())
 +	{
 +		auto const length((std::min)(text.find('\n'), text.length()));
 +		if (length)
@@ -160,7 +155,6 @@
 +			if (!result.empty())
 +				result.append(1, '\n');
 +			result.append(text.substr(0, length));
-+			--count;
 +		}
 +		text.remove_prefix((std::min)(length + 1, text.length()));
 +	}
@@ -275,15 +269,16 @@
 +
 +	std::string help;
 +	if (selected && (m_choices.size() >= selected))
-+		help = first_lines(m_choices[selected - 1].description, 4);
++	{
++		choice const &item(m_choices[selected - 1]);
++		help = without_empty_lines(item.description);
++		// the item shows less of a long title
++		if ((0.95F - (6.0F * gutter_width())) < (get_string_width(item.title) + get_string_width(item.note)))
++			help = item.title + '\n' + help;
++	}
 +	if (help.empty())
 +		help = _("Your choice is remembered\nTo start without being asked, turn off \"Choose IPS Patch When Starting\" in General Settings");
-+	std::string_view const text[] = { help };
-+	draw_text_box(
-+			std::begin(text), std::end(text),
-+			(std::min)(x1, 0.05F), (std::max)(x2, 0.95F), y2 + tb_border(), y2 + bottom,
-+			text_layout::text_justify::CENTER, text_layout::word_wrapping::WORD, false,
-+			ui().colors().text_color(), ui().colors().background_color());
++	draw_help_box(help, (std::min)(x1, 0.05F), (std::max)(x2, 0.95F), y2 + tb_border(), y2 + bottom);
 +}
 +
 +void menu_start_choice::populate()
@@ -402,20 +397,16 @@
 +		}
 +		else
 +		{
-+			help = first_lines(item.description, 6);
++			help = without_empty_lines(item.description);
 +			if (help.empty())
 +				help = item.id;
++			if ((0.9F - (6.0F * gutter_width())) < get_string_width(item.title))
++				help = item.title + '\n' + help;
 +		}
 +	}
 +	if (!help.empty())
 +	{
-+		// (one text, as lines may wrap)
-+		std::string_view const text[] = { help };
-+		draw_text_box(
-+				std::begin(text), std::end(text),
-+				(std::min)(x1, 0.05F), (std::max)(x2, 0.95F), y2 + tb_border(), y2 + bottom,
-+				text_layout::text_justify::CENTER, text_layout::word_wrapping::WORD, false,
-+				ui().colors().text_color(), ui().colors().background_color());
++		draw_help_box(help, (std::min)(x1, 0.05F), (std::max)(x2, 0.95F), y2 + tb_border(), y2 + bottom);
 +	}
 +}
 +
@@ -530,7 +521,7 @@
      menu_bios_selection - populates the main
      bios selection menu
  -------------------------------------------------*/
-@@ -836,6 +1334,9 @@
+@@ -836,6 +1325,9 @@
  				if (ev->iptkey == IPT_UI_SELECT)
  					menu::stack_push<submenu>(ui(), target(), submenu::control_options(), m_sys.driver, &m_opts);
  				break;
@@ -540,7 +531,7 @@
  			case ADVANCED:
  				if (ev->iptkey == IPT_UI_SELECT)
  					menu::stack_push<submenu>(ui(), target(), submenu::advanced_options(), m_sys.driver, &m_opts);
-@@ -876,6 +1377,7 @@
+@@ -876,6 +1368,7 @@
  	item_append(_(submenu::advanced_options()[0].description), 0, (void *)(uintptr_t)ADVANCED);
  	item_append(_(submenu::video_options()[0].description), 0, (void *)(uintptr_t)VIDEO);
  	item_append(_(submenu::control_options()[0].description), 0, (void *)(uintptr_t)CONTROLLER);
