@@ -16,18 +16,18 @@
  	bool hard_reset_pending() const { return m_hard_reset_pending; }
  	const std::string &basename() const { return m_basename; }
 +	std::string saves_name() const; // the same, but another one for patched ROMs
-+	bool saves_known() const { return m_saves_known; } // or may there be old files from patched ROMs?
++	bool has_progress() const; // is there a state that was saved automatically?
  	int sample_rate() const { return m_sample_rate; }
  	bool save_or_load_pending() const { return !m_saveload_pending_file.empty(); }
  
-@@ -296,6 +302,7 @@
- 	u32                     m_rand_seed;            // current random number seed
- 	time_t                  m_base_time;            // real time at initial emulation time
- 	std::string             m_basename;             // basename used for game-related paths
-+	bool                    m_saves_known = true;   // nothing saved for this system can be from patched ROMs
- 	int                     m_sample_rate;          // the digital audio sample rate
- 	std::unique_ptr<emu_file>  m_logfile;           // pointer to the active error.log file
- 	std::unique_ptr<emu_file>  m_debuglogfile;      // pointer to the active debug.log file
+@@ -244,6 +250,7 @@
+ 	template <typename T> struct is_null<T *> { template <typename U> static bool value(U &&x) { return !x; } };
+ 	void start();
+ 	void set_saveload_filename(std::string &&filename);
++	void save_state_picture();
+ 	void handle_saveload();
+ 	void soft_reset(s32 param = 0);
+ 	std::string nvram_filename(device_t &device) const;
 @@ -381,7 +388,13 @@
  	if (is_null<Format>::value(fmt))
  		popup_clear();

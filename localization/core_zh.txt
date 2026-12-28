@@ -91,6 +91,8 @@ Source file: %1$s => 源文件：%1$s
 Some ROMs are missing or from another MAME version, most games run anyway => 部分 ROM 缺少或来自其他 MAME 版本，多数游戏不受影响
 Saved automatically on exit => 退出时自动保存
 Quick save => 快速保存
+MAME4droid\t%1$d games => MAME4droid\t共 %1$d 个游戏
+Continued from where you left => 已接着上次的进度继续
 The selected system is missing one or more required ROMs/disk images. Please select a different system.\n\nPress any key to continue. => 所选系统缺少一个或多个必需的 ROM/磁盘映像，请选择其他系统。\n\n按任意键继续。
 Open menus in the active window => 在活动窗口中打开菜单
 Hide systems that don't require ROMs in available filter => 在“可用”筛选中隐藏不需要 ROM 的系统
@@ -497,9 +499,18 @@ Quit => 退出
 Return to emulation => 返回游戏
 
 [menu-savestate]
+Progress %1$s => 存档 %1$s
+New => 新存档
+No picture => 没有画面
+Choose New, or a picture to replace => 点“新存档”保存，或点已有的存档覆盖它
+Choose a picture to go on from there => 点一个存档，从那里接着玩
+Delete this one? => 删除这个存档？
+Replace this one? => 覆盖这个存档？
+Replace => 覆盖
+Delete => 删除
 %c => %Y-%m-%d %H:%M:%S
-Load State => 读取存档
-Save State => 保存存档
+Load State => 读取进度
+Save State => 保存进度
 Select state to load => 选择要读取的存档
 Press a key or joystick button, or select state to overwrite => 按下任意按键或摇杆按钮新建存档，或选择要覆盖的存档
 [no saved states found] => [没有找到存档]
@@ -1148,6 +1159,11 @@ names => names_zh
 [menu-main]
 Quick Settings => 常用设置
 [menu-quick]
+Save on Exit, Continue Next Time => 退出时自动保存，下次接着玩
+Saves the progress when you leave the game or the app, and goes on from there the next time.  To start from the beginning, turn this off or reset the game => 退出游戏或切换到其他应用时自动保存进度，下次进入直接接着玩。想从头开始时，关闭此项或重新启动游戏
+Buttons that fire again and again while you hold them => 按住按钮时自动连续按下
+Rapid Fire => 连发设置
+%1$d buttons => %1$d 个按钮
 Quick Settings => 常用设置
 Menu Opacity => 菜单不透明度
 Pause While Menus Are Open => 打开菜单时暂停游戏
@@ -1248,3 +1264,13 @@ enable waiting for the start of VBLANK before flipping screens (reduces tearing 
 enable window mode; otherwise, full screen mode is assumed => 使用窗口模式，否则为全屏
 how opaque menus are while a system is running (percent) => 游戏运行时菜单的不透明度（百分比）
 main CPU speed of systems without a setting of their own (percent) => 没有单独设置的系统所用的主 CPU 速度（百分比）
+
+[menu-rapid]
+Slow, 5 per second => 慢（每秒 5 次）
+Medium, 10 per second => 中（每秒 10 次）
+Fast, 15 per second => 快（每秒 15 次）
+Fastest, 30 per second => 极速（每秒 30 次）
+Button %1$d => 按钮 %1$d
+Button %1$d (%2$s) => 按钮 %1$d（%2$s）
+Turn All Off => 全部关闭
+Hold a button and it fires by itself.  Set for each game, and the same for all players.  If the fastest one doesn't work, the game looks at its buttons less often: use the next one => 按住按钮就会自动连发。每个游戏分别记住，对所有玩家有效。个别游戏不响应“极速”，改用“快”即可

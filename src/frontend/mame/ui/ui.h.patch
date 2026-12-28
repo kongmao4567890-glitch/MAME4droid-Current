@@ -1,6 +1,35 @@
 --- a/ui.h
 +++ b/ui.h
-@@ -76,6 +76,7 @@
+@@ -24,6 +24,7 @@
+ 
+ #include "interface/uievents.h"
+ 
++#include <array>
+ #include <any>
+ #include <cassert>
+ #include <chrono>
+@@ -59,9 +60,17 @@
+ #define UI_LINE_WIDTH           (1.0F / 500.0F)
+ 
+ /* handy colors */
+-#define UI_GREEN_COLOR          rgb_t(0xef,0x0a,0x66,0x0a)
+-#define UI_YELLOW_COLOR         rgb_t(0xef,0xcc,0x7a,0x28)
+-#define UI_RED_COLOR            rgb_t(0xef,0xb2,0x00,0x00)
++// DAV HACK: calmer ones that go with the rest
++#define UI_GREEN_COLOR          rgb_t(0xf4,0x1c,0x3f,0x57)
++#define UI_YELLOW_COLOR         rgb_t(0xf4,0x7d,0x58,0x1a)
++#define UI_RED_COLOR            rgb_t(0xf4,0x86,0x2b,0x33)
++
++#define UI_ACCENT_COLOR         rgb_t(0xff,0x3d,0xb2,0xe8)      // what is chosen or can be adjusted
++#define UI_ACCENT_DARK_COLOR    rgb_t(0xff,0x1b,0x6f,0x9c)      // the same behind white text
++#define UI_RAISED_COLOR         rgb_t(0xff,0x26,0x30,0x4a)      // fields and buttons on a panel
++#define UI_GOLD_COLOR           rgb_t(0xff,0xff,0xc2,0x4b)
++#define UI_DIM_COLOR            rgb_t(0xff,0x93,0xa3,0xbd)
++#define UI_RULE_COLOR           rgb_t(0x2a,0xff,0xff,0xff)      // lines between things
+ 
+ 
+ /***************************************************************************
+@@ -76,6 +85,7 @@
  public:
  	rgb_t border_color() const { return m_border_color; }
  	rgb_t background_color() const { return m_background_color; }
@@ -8,7 +37,7 @@
  	rgb_t gfxviewer_bg_color() const { return m_gfxviewer_bg_color; }
  	rgb_t unavailable_color() const { return m_unavailable_color; }
  	rgb_t text_color() const { return m_text_color; }
-@@ -91,11 +92,12 @@
+@@ -91,11 +101,12 @@
  	rgb_t dipsw_color() const { return m_dipsw_color; }
  	rgb_t slider_color() const { return m_slider_color; }
  
@@ -22,7 +51,7 @@
  	rgb_t m_gfxviewer_bg_color;
  	rgb_t m_unavailable_color;
  	rgb_t m_text_color;
-@@ -152,6 +154,18 @@
+@@ -152,6 +163,26 @@
  	bool single_step() const { return m_single_step; }
  	ui_options &options() { return m_ui_options; }
  	ui_colors &colors() { return m_ui_colors; }
@@ -37,24 +66,52 @@
 +	int cpu_overclock() const { return m_cpu_overclock; }
 +	void set_cpu_overclock(int percent);
 +	void set_default_cpu_overclock(int percent);
++
++	// DAV HACK: buttons (1 for the first one) of this system with what they are for, and how often they are
++	// pressed while they are held
++	std::vector<std::pair<int, std::string> > rapid_fire_buttons() const;
++	bool keep_progress() const;
++	void set_keep_progress(bool keep);
++	int rapid_fire(int button) const;                   // frames from one press to the next, or 0
++	void set_rapid_fire(int button, int frames);
 +	device_t *overclocked_cpu();
  	ui::machine_info &machine_info() const { assert(m_machine_info); return *m_machine_info; }
  
  	// setters
-@@ -312,6 +326,7 @@
+@@ -178,6 +209,13 @@
+ 	// drawing boxes and text
+ 	void draw_outlined_box(render_container &container, float x0, float y0, float x1, float y1, rgb_t backcolor);
+ 	void draw_outlined_box(render_container &container, float x0, float y0, float x1, float y1, rgb_t fgcolor, rgb_t bgcolor);
++	// DAV HACK: boxes with round corners; the radius is in lines of text
++	enum : unsigned { ROUND_TOP = 3U, ROUND_BOTTOM = 12U, ROUND_LEFT = 5U, ROUND_RIGHT = 10U, ROUND_ALL = 15U };
++	void draw_round_box(render_container &container, float x0, float y0, float x1, float y1, rgb_t color, float radius = 0.38F, unsigned corners = ROUND_ALL);
++	void draw_round_frame(render_container &container, float x0, float y0, float x1, float y1, rgb_t color, float radius = 0.38F, float width = 1.0F);
++	void draw_shadow(render_container &container, float x0, float y0, float x1, float y1, float radius = 0.38F);
++	void draw_switch(render_container &container, float x0, float y0, float x1, float y1, bool on);
++	// END DAV HACK
+ 	void draw_textured_box(render_container &container, float x0, float y0, float x1, float y1, rgb_t backcolor, rgb_t linecolor, render_texture *texture = nullptr, uint32_t flags = PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
+ 	void draw_text(render_target &target, std::string_view buf, float x, float y);
+ 	void draw_text_full(render_target &target, std::string_view origs, float x, float y, float origwrapwidth, ui::text_layout::text_justify justify, ui::text_layout::word_wrapping wrap, draw_mode draw, rgb_t fgcolor, rgb_t bgcolor, float *totalwidth = nullptr, float *totalheight = nullptr);
+@@ -312,7 +350,11 @@
  	active_pointer_vector   m_active_pointers;
  	display_pointer_vector  m_display_pointers;
  	bitmap_argb32           m_mouse_bitmap;
 +	int                     m_cpu_overclock;
  	render_texture *        m_mouse_arrow_texture;
++	render_texture *        m_corner_texture = nullptr;     // DAV HACK
++	render_texture *        m_frame_texture = nullptr;      // DAV HACK
++	std::array<float, 4> box_corner(float &x0, float &y0, float &x1, float &y1, float radius);
  	bool                    m_pointers_changed;
  
-@@ -348,6 +363,9 @@
+ 	ui_options              m_ui_options;
+@@ -348,6 +390,11 @@
  	void decrease_frameskip();
  	void config_load_warnings(config_type cfg_type, config_level cfg_level, util::xml::data_node const *parentnode);
  	void config_save_warnings(config_type cfg_type, util::xml::data_node *parentnode);
 +	void config_load_overclock(config_type cfg_type, config_level cfg_level, util::xml::data_node const *parentnode);
 +	void config_save_overclock(config_type cfg_type, util::xml::data_node *parentnode);
++	void config_load_rapid_fire(config_type cfg_type, config_level cfg_level, util::xml::data_node const *parentnode);
++	void config_save_rapid_fire(config_type cfg_type, util::xml::data_node *parentnode);
 +	void apply_cpu_overclock();
  	void config_load_pointers(config_type cfg_type, config_level cfg_level, util::xml::data_node const *parentnode);
  	void config_save_pointers(config_type cfg_type, util::xml::data_node *parentnode);

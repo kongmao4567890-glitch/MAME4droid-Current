@@ -33,7 +33,7 @@
  namespace ui {
  
  /***************************************************************************
-@@ -48,6 +56,487 @@
+@@ -48,6 +56,598 @@
  ***************************************************************************/
  
  /*-------------------------------------------------
@@ -64,6 +64,8 @@
 +	{
 +	case OPACITY:       help = _("menu-quick", "How much menus cover the picture during a game"); break;
 +	case PAUSE:         help = _("menu-quick", "Stop the game while a menu is open"); break;
++	case PROGRESS:      help = _("menu-quick", "Saves the progress when you leave the game or the app, and goes on from there the next time.  To start from the beginning, turn this off or reset the game"); break;
++	case RAPID_FIRE:    help = _("menu-quick", "Buttons that fire again and again while you hold them"); break;
 +	case CPU_SYSTEM:    help = _("menu-quick", "Main CPU speed of this game only.  Go left past the lowest value to use the one for all games.  Higher values cure slowdown in the original game but need a faster phone"); break;
 +	case CPU_ALL:       help = _("menu-quick", "Main CPU speed of every game without a setting of its own.  Set it back to 100 if games run wrong"); break;
 +	case FAST:          help = _("menu-quick", "Run as fast as the phone can, to skip long scenes"); break;
@@ -77,6 +79,15 @@
 +
 +void menu_quick_settings::populate()
 +{
++	item_append_on_off(_("menu-quick", "Save on Exit, Continue Next Time"), ui().keep_progress(), 0, (void *)PROGRESS);
++	auto const buttons(ui().rapid_fire_buttons());
++	if (!buttons.empty())
++	{
++		auto const count(std::count_if(buttons.begin(), buttons.end(), [this] (auto const &button) { return 0 != ui().rapid_fire(button.first); }));
++		item_append(_("menu-quick", "Rapid Fire"), count ? string_format(_("menu-quick", "%1$d buttons"), int(count)) : std::string(_("Off")), 0, (void *)RAPID_FIRE);
++	}
++	item_append(menu_item_type::SEPARATOR);
++
 +	int const opacity(ui().menu_opacity());
 +	item_append(_("menu-quick", "Menu Opacity"), string_format("%d%%", opacity), get_arrow_flags(10, 100, opacity), (void *)OPACITY);
 +	item_append_on_off(_("menu-quick", "Pause While Menus Are Open"), ui().options().menu_pause(), 0, (void *)PAUSE);
@@ -115,6 +126,13 @@
 +	case PAUSE:
 +		ui().options().set_value(OPTION_MENU_PAUSE, clear || !ui().options().menu_pause(), OPTION_PRIORITY_CMDLINE);
 +		break;
++	case PROGRESS:
++		ui().set_keep_progress(!clear && !ui().keep_progress());
++		break;
++	case RAPID_FIRE:
++		if (IPT_UI_SELECT == ev->iptkey)
++			menu::stack_push<menu_rapid_fire>(ui(), target());
++		return false;
 +	case CPU_SYSTEM:
 +		{
 +			// 0 stands for the setting for all systems and comes before the lowest speed
@@ -138,6 +156,99 @@
 +		ui().set_show_fps(!clear && !ui().show_fps());
 +		break;
 +	}
++	reset(reset_options::REMEMBER_REF);
++	return false;
++}
++
++
++/*-------------------------------------------------
++    menu_rapid_fire - buttons that are pressed
++    again and again while they are held
++-------------------------------------------------*/
++
++namespace {
++
++// frames from one press to the next (an even number, for as much time down as up)
++constexpr std::pair<int, char const *> RAPID_FIRE_SPEEDS[] = {
++		{ 0,    N_("Off") },
++		{ 12,   N_p("menu-rapid", "Slow, 5 per second") },
++		{ 6,    N_p("menu-rapid", "Medium, 10 per second") },
++		{ 4,    N_p("menu-rapid", "Fast, 15 per second") },
++		{ 2,    N_p("menu-rapid", "Fastest, 30 per second") } };
++
++} // anonymous namespace
++
++menu_rapid_fire::menu_rapid_fire(mame_ui_manager &mui, render_target &target) : menu(mui, target)
++{
++	set_heading(_("menu-quick", "Rapid Fire"));
++}
++
++menu_rapid_fire::~menu_rapid_fire()
++{
++}
++
++void menu_rapid_fire::recompute_metrics(uint32_t width, uint32_t height, float aspect)
++{
++	menu::recompute_metrics(width, height, aspect);
++	set_custom_space(0.0F, (3.0F * line_height()) + (3.0F * tb_border()));
++}
++
++void menu_rapid_fire::custom_render(uint32_t flags, void *selectedref, float top, float bottom, float x1, float y1, float x2, float y2)
++{
++	draw_help_box(
++			_("menu-rapid", "Hold a button and it fires by itself.  Set for each game, and the same for all players.  If the fastest one doesn't work, the game looks at its buttons less often: use the next one"),
++			(std::min)(x1, 0.1F), (std::max)(x2, 0.9F), y2 + tb_border(), y2 + bottom);
++}
++
++void menu_rapid_fire::populate()
++{
++	bool any(false);
++	for (auto const &[number, name] : ui().rapid_fire_buttons())
++	{
++		int const frames(ui().rapid_fire(number));
++		any = any || frames;
++		std::size_t speed(0);
++		while ((std::size(RAPID_FIRE_SPEEDS) > (speed + 1)) && (RAPID_FIRE_SPEEDS[speed].first != frames))
++			++speed;
++		item_append(
++				string_format(name.empty() ? _("menu-rapid", "Button %1$d") : _("menu-rapid", "Button %1$d (%2$s)"), number, name),
++				speed ? _("menu-rapid", RAPID_FIRE_SPEEDS[speed].second) : _("Off"),
++				get_arrow_flags(std::size_t(0), std::size(RAPID_FIRE_SPEEDS) - 1, speed),
++				reinterpret_cast<void *>(uintptr_t(number)));
++	}
++	item_append(menu_item_type::SEPARATOR);
++	if (any)
++		item_append(_("menu-rapid", "Turn All Off"), 0, reinterpret_cast<void *>(uintptr_t(ALL_OFF)));
++}
++
++bool menu_rapid_fire::handle(event const *ev)
++{
++	if (!ev || !ev->itemref)
++		return false;
++
++	int const button(reinterpret_cast<uintptr_t>(ev->itemref));
++	if (ALL_OFF == button)
++	{
++		if (IPT_UI_SELECT != ev->iptkey)
++			return false;
++		for (auto const &known : ui().rapid_fire_buttons())
++			ui().set_rapid_fire(known.first, 0);
++		reset(reset_options::SELECT_FIRST);
++		return false;
++	}
++
++	int speed(0);
++	while ((std::size(RAPID_FIRE_SPEEDS) > (speed + 1)) && (RAPID_FIRE_SPEEDS[speed].first != ui().rapid_fire(button)))
++		++speed;
++	switch (ev->iptkey)
++	{
++	case IPT_UI_LEFT:   speed = (std::max)(speed - 1, 0); break;
++	case IPT_UI_RIGHT:  speed = (std::min)(speed + 1, int(std::size(RAPID_FIRE_SPEEDS)) - 1); break;
++	case IPT_UI_SELECT: speed = (speed + 1) % int(std::size(RAPID_FIRE_SPEEDS)); break;
++	case IPT_UI_CLEAR:  speed = 0; break;
++	default:            return false;
++	}
++	ui().set_rapid_fire(button, RAPID_FIRE_SPEEDS[speed].first);
 +	reset(reset_options::REMEMBER_REF);
 +	return false;
 +}
@@ -521,7 +632,7 @@
      menu_bios_selection - populates the main
      bios selection menu
  -------------------------------------------------*/
-@@ -836,6 +1325,9 @@
+@@ -836,6 +1436,9 @@
  				if (ev->iptkey == IPT_UI_SELECT)
  					menu::stack_push<submenu>(ui(), target(), submenu::control_options(), m_sys.driver, &m_opts);
  				break;
@@ -531,7 +642,7 @@
  			case ADVANCED:
  				if (ev->iptkey == IPT_UI_SELECT)
  					menu::stack_push<submenu>(ui(), target(), submenu::advanced_options(), m_sys.driver, &m_opts);
-@@ -876,6 +1368,7 @@
+@@ -876,6 +1479,7 @@
  	item_append(_(submenu::advanced_options()[0].description), 0, (void *)(uintptr_t)ADVANCED);
  	item_append(_(submenu::video_options()[0].description), 0, (void *)(uintptr_t)VIDEO);
  	item_append(_(submenu::control_options()[0].description), 0, (void *)(uintptr_t)CONTROLLER);

@@ -286,8 +286,8 @@
     <string name="pref_hiscore_summary">원래 하이스코어를 비휘발성 메모리에 저장하지 않던 게임의 최고 점수를 저장하고 복원하는 MAME 하이스코어 플러그인을 활성화하려면 활성화하세요</string>
     <string name="pref_inputmacro_title">입력 매크로</string>
     <string name="pref_inputmacro_summary">키 또는 버튼 조합으로 일련의 에뮬레이트 입력 동작을 실행할 수 있도록 하려면 활성화하세요. 참고: 이 플러그인은 MAME UI 플러그인 옵션에서 사용할 수 있습니다</string>
-    <string name="pref_autofire_title">연사</string>
-    <string name="pref_autofire_summary">키 또는 버튼 조합을 누른 채로 에뮬레이트 버튼을 반복해서 누르는 것을 시뮬레이션할 수 있도록 하려면 활성화하세요. 참고: 이 플러그인은 MAME UI 플러그인 옵션에서 사용할 수 있습니다</string>
+    <string name="pref_autofire_title">연사 플러그인 (이전)</string>
+    <string name="pref_autofire_summary">연사는 이제 각 게임 메뉴에서 바로 설정할 수 있어 플러그인이 필요 없습니다. 플러그인에서 만든 이전 설정을 계속 쓰려는 경우에만 켜세요</string>
     <string name="pref_skip_gameinfo_title">게임 정보 건너뛰기</string>
     <string name="pref_skip_gameinfo_summary">시스템 정보 화면 표시를 강제로 건너뜁니다</string>
     <string name="pref_full_area_res_title">전체 에뮬레이션 영역</string>

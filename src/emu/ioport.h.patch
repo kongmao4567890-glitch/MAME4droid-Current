@@ -10,7 +10,16 @@
  
  public:
  	// directions
-@@ -604,6 +607,7 @@
+@@ -592,6 +595,8 @@
+ 	ioport_type type() const { return m_type; }
+ 	u8 player() const { return m_player; }
+ 	bool digital_value() const { return m_digital_value; }
++	u8 rapid_fire() const noexcept { return m_rapid_fire; } // DAV HACK: frames from one press to the next while it is held, or 0
++	void set_rapid_fire(u8 frames) noexcept { m_rapid_fire = frames; }
+ 	void set_value(ioport_value value);
+ 	void clear_value();
+ 
+@@ -604,6 +609,7 @@
  
  	u8 impulse() const noexcept { return m_impulse; }
  	std::string name() const;
@@ -18,7 +27,16 @@
  	const char *specific_name() const noexcept { return m_name; }
  	const input_seq &seq(input_seq_type seqtype = SEQ_TYPE_STANDARD) const noexcept;
  	const input_seq &defseq(input_seq_type seqtype = SEQ_TYPE_STANDARD) const noexcept;
-@@ -889,6 +893,9 @@
+@@ -694,6 +700,8 @@
+ 
+ 	// data relevant to digital control types
+ 	bool                        m_digital_value;    // externally set value
++	u8                          m_rapid_fire = 0;   // DAV HACK
++	u8                          m_rapid_frame = 0;  // since it was pressed
+ 
+ 	// data relevant to analog control types
+ 	ioport_value                m_min;              // minimum value for absolute axes
+@@ -889,6 +897,9 @@
  // live device field information
  class dynamic_field
  {
@@ -28,7 +46,7 @@
  public:
  	// construction/destruction
  	dynamic_field(ioport_field &field);
-@@ -960,6 +967,10 @@
+@@ -960,6 +971,10 @@
  	digital_joystick &digjoystick(int player, int joysticknum);
  	int count_players() const noexcept;
  	s32 frame_interpolate(s32 oldval, s32 newval);

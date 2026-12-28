@@ -1,0 +1,101 @@
+--- a/widgets.cpp
++++ b/widgets.cpp
+@@ -12,6 +12,9 @@
+ 
+ #include "widgets.h"
+ 
++#include <algorithm>
++#include <cmath>
++
+ 
+ namespace ui {
+ 
+@@ -28,6 +31,7 @@
+ 	, m_hilight_texture(nullptr, machine.render())
+ 	, m_hilight_main_bitmap(std::make_unique<bitmap_argb32>(1, 128))
+ 	, m_hilight_main_texture(nullptr, machine.render())
++	, m_backdrop_texture(nullptr, machine.render())
+ 	, m_arrow_texture(nullptr, machine.render())
+ {
+ 	render_manager &render(machine.render());
+@@ -54,6 +58,17 @@
+ 	m_hilight_main_texture.reset(render.texture_alloc());
+ 	m_hilight_main_texture->set_bitmap(*m_hilight_main_bitmap, m_hilight_main_bitmap->cliprect(), TEXFORMAT_ARGB32);
+ 
++	// DAV HACK: the background, lighter at the top
++	m_backdrop_bitmap = std::make_unique<bitmap_argb32>(1, 256);
++	for (unsigned y = 0; 256 > y; ++y)
++	{
++		float const t(std::sqrt(float(y) / 255.0F));
++		auto const mix = [t] (float from, float to) { return u8(from + ((to - from) * t) + 0.5F); };
++		m_backdrop_bitmap->pix(y, 0) = rgb_t(mix(0x20, 0x0a), mix(0x2d, 0x0e), mix(0x4d, 0x1a));
++	}
++	m_backdrop_texture.reset(render.texture_alloc());
++	m_backdrop_texture->set_bitmap(*m_backdrop_bitmap, m_backdrop_bitmap->cliprect(), TEXFORMAT_ARGB32);
++
+ 	// create a texture for arrow icons
+ 	m_arrow_texture.reset(render.texture_alloc(render_triangle));
+ }
+@@ -67,47 +82,25 @@
+ 
+ void widgets_manager::render_triangle(bitmap_argb32 &dest, bitmap_argb32 &source, const rectangle &sbounds, void *param)
+ {
+-	int const halfwidth = dest.width() / 2;
+-	int const height = dest.height();
+-
+-	// start with all-transparent
+-	dest.fill(rgb_t(0x00, 0x00, 0x00, 0x00));
+-
+-	// render from the tip to the bottom
+-	for (int y = 0; y < height; y++)
++	// DAV HACK: a stroke that points up, with round ends
++	float const width(dest.width()), height(dest.height());
++	float const half(0.095F * (width + height) * 0.5F * 1.3F);
++	float const left(half + 0.5F), top(half + 0.5F);
++	float const px[2] = { 0.5F * width, left };
++	float const py[2] = { (std::max)(top, 0.2F * height), (std::min)(height - half - 0.5F, 0.8F * height) };
++	float const dx(px[1] - px[0]), dy(py[1] - py[0]);
++	for (int y = 0; dest.height() > y; ++y)
+ 	{
+-		int linewidth = (y * (halfwidth - 1) + (height / 2)) * 255 * 2 / height;
+-		uint32_t *const target = &dest.pix(y, halfwidth);
+-
+-		// don't antialias if height < 12
+-		if (dest.height() < 12)
++		for (int x = 0; dest.width() > x; ++x)
+ 		{
+-			int pixels = (linewidth + 254) / 255;
+-			if (pixels % 2 == 0) pixels++;
+-			linewidth = pixels * 255;
+-		}
+-
+-		// loop while we still have data to generate
+-		for (int x = 0; linewidth > 0; x++)
+-		{
+-			int dalpha;
+-			if (x == 0)
+-			{
+-				// first column we only consume one pixel
+-				dalpha = std::min(0xff, linewidth);
+-				target[x] = rgb_t(dalpha, 0xff, 0xff, 0xff);
+-			}
+-			else
+-			{
+-				// remaining columns consume two pixels, one on each side
+-				dalpha = std::min(0x1fe, linewidth);
+-				target[x] = target[-x] = rgb_t(dalpha / 2, 0xff, 0xff, 0xff);
+-			}
+-
+-			// account for the weight we consumed
+-			linewidth -= dalpha;
++			// (both sides are the same)
++			float const cx((std::min)(float(x) + 0.5F, width - float(x) - 0.5F)), cy(float(y) + 0.5F);
++			float const along(std::clamp((((cx - px[0]) * dx) + ((cy - py[0]) * dy)) / ((dx * dx) + (dy * dy)), 0.0F, 1.0F));
++			float const distance(std::hypot(cx - px[0] - (along * dx), cy - py[0] - (along * dy)));
++			dest.pix(y, x) = rgb_t(u8(std::clamp(half - distance + 0.5F, 0.0F, 1.0F) * 255.0F), 0xff, 0xff, 0xff);
+ 		}
+ 	}
++	// END DAV HACK
+ }
+ 
+ } // namespace ui

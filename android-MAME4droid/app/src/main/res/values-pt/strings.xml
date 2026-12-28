@@ -286,8 +286,8 @@
     <string name="pref_hiscore_summary">Ative para ativar o plugin de recordes do MAME, que salva e restaura as pontuações máximas de jogos que originalmente não as salvavam em memória não volátil</string>
     <string name="pref_inputmacro_title">Macro de entrada</string>
     <string name="pref_inputmacro_summary">Ative para poder acionar uma sequência de ações de entrada emuladas com uma combinação de teclas ou botões. Observação: o plugin está disponível nas opções de plugins da interface do MAME</string>
-    <string name="pref_autofire_title">Disparo automático</string>
-    <string name="pref_autofire_summary">Ative para simular o pressionamento repetido de um botão emulado mantendo pressionada uma combinação de teclas ou botões. Observação: o plugin está disponível nas opções de plugins da interface do MAME</string>
+    <string name="pref_autofire_title">Plugin de disparo automático (antigo)</string>
+    <string name="pref_autofire_summary">O disparo rápido agora está no menu de cada jogo e não precisa de plugin. Ative apenas para continuar usando o que você configurou no plugin</string>
     <string name="pref_skip_gameinfo_title">Pular informações do jogo</string>
     <string name="pref_skip_gameinfo_summary">Força a pular a exibição da tela de informações do sistema</string>
     <string name="pref_full_area_res_title">Área de emulação completa</string>

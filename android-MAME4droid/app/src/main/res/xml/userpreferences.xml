@@ -5,7 +5,7 @@
     <PreferenceCategory android:title="@string/cat_configuration">
 
     <PreferenceScreen
-            android:key="PREFSCR_EMU"
+            android:key="PREFSCR_EMU" android:icon="@drawable/ic_emu"
             android:title="@string/prefscr_emu_title"
             android:summary="@string/prefscr_emu_summary"
             android:persistent="false">
@@ -61,9 +61,9 @@
 			android:title="@string/pref_inputmacro_title" android:summary="@string/pref_inputmacro_summary"
 			android:defaultValue="False" />
 
-		<com.seleuco.mame4droid.prefs.CheckBoxPrefWithWarn  android:key="PREF_AUTOFIRE"
+		<com.seleuco.mame4droid.prefs.CheckBoxPrefWithWarn  android:key="PREF_AUTOFIRE_PLUGIN"
 			android:title="@string/pref_autofire_title" android:summary="@string/pref_autofire_summary"
-			android:defaultValue="true" />
+			android:defaultValue="false" />
 
 		<com.seleuco.mame4droid.prefs.CheckBoxPrefWithWarn android:key="SKIP_GAMEINFO"
 			android:title="@string/pref_skip_gameinfo_title" android:summary="@string/pref_skip_gameinfo_summary"
@@ -100,7 +100,7 @@
 	</PreferenceScreen>
 
 
-	<PreferenceScreen android:key="inputSettings" android:title="@string/prefscr_input_title"
+	<PreferenceScreen android:key="inputSettings" android:icon="@drawable/ic_input" android:title="@string/prefscr_input_title"
 	    android:summary="@string/prefscr_input_summary" android:persistent="false">
 
 		<CheckBoxPreference android:key="PREF_VIBRATE_2"
@@ -364,7 +364,7 @@
     </PreferenceScreen>
 
 		<PreferenceScreen
-			android:key="shaders"
+			android:key="shaders" android:icon="@drawable/ic_shaders"
 			android:persistent="false"
 			android:title="@string/prefscr_shaders_title">
 
@@ -781,7 +781,7 @@
 		</PreferenceScreen>
 
 		<PreferenceScreen
-			android:key="scrape"
+			android:key="scrape" android:icon="@drawable/ic_scrape"
 			android:persistent="false"
 			android:summary="@string/prefscr_scrape_summary"
 			android:title="@string/prefscr_scrape_title">
@@ -818,7 +818,7 @@
 
 		</PreferenceScreen>
 
-    <PreferenceScreen android:key="general" android:title="@string/prefscr_general_title"
+    <PreferenceScreen android:key="general" android:icon="@drawable/ic_general" android:title="@string/prefscr_general_title"
         android:summary="@string/prefscr_general_summary" android:persistent="false">
 
 		<com.seleuco.mame4droid.prefs.ListPrefWithWarn
@@ -903,7 +903,7 @@
 
 	</PreferenceScreen>
 
-    <PreferenceScreen android:key="netplay" android:title="@string/netplay"
+    <PreferenceScreen android:key="netplay" android:icon="@drawable/ic_netplay" android:title="@string/netplay"
         android:summary="@string/prefscr_netplay_summary" android:persistent="false">
 		<EditTextPreference android:title="@string/pref_netplay_port_title" android:key="PREF_NETPLAY_PORT" android:defaultValue="2080" />
 		<ListPreference android:entries="@array/pref_netplay_delay_options" android:title="@string/pref_netplay_delay_title" android:key="PREF_NETPLAY_DELAY" android:entryValues="@array/pref_netplay_delay_values" android:defaultValue="0" />
@@ -919,7 +919,7 @@
 		<EditTextPreference android:title="@string/pref_netplay_lobby_url_title" android:summary="@string/pref_netplay_lobby_url_summary" android:key="PREF_NETPLAY_LOBBY_URL" android:defaultValue="" android:dependency="PREF_NETPLAY_LOBBY" />
     </PreferenceScreen>
 
-    <PreferenceScreen android:key="advanced" android:title="@string/prefscr_advanced_title"
+    <PreferenceScreen android:key="advanced" android:icon="@drawable/ic_advanced" android:title="@string/prefscr_advanced_title"
         android:summary="@string/prefscr_advanced_summary" android:persistent="false">
 
 		<ListPreference

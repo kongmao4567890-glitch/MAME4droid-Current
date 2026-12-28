@@ -11,9 +11,9 @@ button
 
 .view
 {
-	background-color: 		#121212 /*{b-page-background-color}*/;
-	border-color:	 		#2a2a2a /*{b-page-border}*/;
-	color: 					#eee /*{b-page-color}*/;
+	background-color: 		#0f1422 /*{b-page-background-color}*/;
+	border-color:	 		#2b3753 /*{b-page-border}*/;
+	color: 					#f1f5fb /*{b-page-color}*/;
 	text-shadow: none;
 
 	margin: 0;
@@ -26,9 +26,9 @@ button
 
 .page
 {
-	background-color: 		#121212 /*{b-page-background-color}*/;
-	border-color:	 		#2a2a2a /*{b-page-border}*/;
-	color: 					#eee /*{b-page-color}*/;
+	background-color: 		#0f1422 /*{b-page-background-color}*/;
+	border-color:	 		#2b3753 /*{b-page-border}*/;
+	color: 					#f1f5fb /*{b-page-color}*/;
 	text-shadow: none;
 
 	padding: 0;
@@ -64,8 +64,8 @@ button
 	border-style: solid;
 	position: relative;
 
-	background-color: 		#1a1a1a /*{b-bar-background-color}*/;
-	border-color:	 		#2dadd4 /*{b-bar-border}*/;
+	background-color: 		#182034 /*{b-bar-background-color}*/;
+	border-color:	 		#3db2e8 /*{b-bar-border}*/;
 	color: 					#fff /*{b-bar-color}*/;
 	text-shadow: none;
 	font-weight: 500;
@@ -92,7 +92,7 @@ h4.title
 {
 	font-size: 1em;
 	font-weight: 400;
-	color: #2dadd4;
+	color: #3db2e8;
 	padding: .7em 0;
 }
 
@@ -120,7 +120,7 @@ h4.title
 {
 	font-size: 1.08em;
 	padding-bottom: .35em;
-	border-bottom: 1px solid #2a2a2a;
+	border-bottom: 1px solid #2b3753;
 	color: #6fd0ef;
 }
 
@@ -132,7 +132,7 @@ h4.title
 .content p
 {
 	margin: .7em 0;
-	color: #dcdcdc;
+	color: #d5dfee;
 }
 
 .content ul,
@@ -145,7 +145,7 @@ h4.title
 .content li
 {
 	margin: .5em 0;
-	color: #dcdcdc;
+	color: #d5dfee;
 }
 
 .content li > ul,
@@ -168,13 +168,13 @@ h4.title
 
 .content code
 {
-	background-color: #1e1e1e;
-	border: 1px solid #303030;
+	background-color: #182034;
+	border: 1px solid #26304a;
 	border-radius: 4px;
 	padding: .1em .4em;
 	font-family: "Roboto Mono", monospace;
 	font-size: .92em;
-	color: #eaeaea;
+	color: #f1f5fb;
 }
 
 .link

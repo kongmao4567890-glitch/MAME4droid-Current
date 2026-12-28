@@ -1,6 +1,14 @@
 --- a/mainmenu.cpp
 +++ b/mainmenu.cpp
-@@ -47,6 +47,7 @@
+@@ -29,6 +29,7 @@
+ #include "ui/simpleselgame.h"
+ #include "ui/sliders.h"
+ #include "ui/slotopt.h"
++#include "ui/state.h"
+ #include "ui/tapectrl.h"
+ #include "ui/videoopt.h"
+ 
+@@ -47,6 +48,7 @@
  namespace ui {
  
  enum : unsigned {
@@ -8,32 +16,49 @@
  	INPUT_OPTIONS,
  	SETTINGS_DIP_SWITCHES,
  	SETTINGS_DRIVER_CONFIG,
-@@ -63,6 +64,7 @@
+@@ -63,6 +65,10 @@
  	VIDEO_TARGETS,
  	CROSSHAIR,
  	CHEAT,
 +	IPS, // DAV HACK
++	RAPID_FIRE,
++	SAVE_PROGRESS,
++	LOAD_PROGRESS,
  	PLUGINS,
  	BIOS_SELECTION,
  	BARCODE_READ,
-@@ -114,6 +116,7 @@
+@@ -114,6 +120,20 @@
  {
  	m_phase = machine().phase();
  
 +	item_append(_("menu-main", "Quick Settings"), 0, (void *)QUICK_SETTINGS);
++	// DAV HACK
++	if (!ui().rapid_fire_buttons().empty())
++		item_append(_("menu-quick", "Rapid Fire"), 0, (void *)RAPID_FIRE);
++	if (machine_phase::RESET <= m_phase)
++	{
++		item_append(_("menu-savestate", "Save State"), 0, (void *)SAVE_PROGRESS);
++		item_append(_("menu-savestate", "Load State"), 0, (void *)LOAD_PROGRESS);
++	}
++	if (machine().options().cheat())
++		item_append(_("menu-main", "Cheat Options"), 0, (void *)CHEAT);
++	item_append(_("IPS Patches"), 0, (void *)IPS);
++	item_append(menu_item_type::SEPARATOR);
++	// END DAV HACK
  	item_append(_("menu-main", "Input Settings"), 0, (void *)INPUT_OPTIONS);
  
  	if (ui().machine_info().has_dips())
-@@ -174,6 +177,8 @@
- 	if (machine().options().cheat())
- 		item_append(_("menu-main", "Cheat Options"), 0, (void *)CHEAT);
+@@ -171,9 +191,6 @@
+ 	if (machine().crosshair().get_usage())
+ 		item_append(_("menu-main", "Crosshair Options"), 0, (void *)CROSSHAIR);
  
-+	item_append(_("IPS Patches"), 0, (void *)IPS); // DAV HACK
-+
+-	if (machine().options().cheat())
+-		item_append(_("menu-main", "Cheat Options"), 0, (void *)CHEAT);
+-
  	if (machine_phase::RESET <= m_phase)
  	{
  		if (machine().options().plugins() && !mame_machine_manager::instance()->lua()->get_menu().empty())
-@@ -221,6 +226,10 @@
+@@ -221,6 +238,10 @@
  	{
  		switch (uintptr_t(ev->itemref))
  		{
@@ -44,13 +69,26 @@
  		case INPUT_OPTIONS:
  			menu::stack_push<menu_input_options>(ui(), target());
  			break;
-@@ -289,6 +298,10 @@
+@@ -289,6 +310,23 @@
  			menu::stack_push<menu_cheat>(ui(), target());
  			break;
  
 +		case IPS: // DAV HACK
 +			menu::stack_push<menu_ips>(ui(), target(), machine().system());
 +			break;
++
++		case RAPID_FIRE:
++			menu::stack_push<menu_rapid_fire>(ui(), target());
++			break;
++
++		case SAVE_PROGRESS:
++			menu::stack_push<menu_save_state>(ui(), target(), false);
++			break;
++
++		case LOAD_PROGRESS:
++			menu::stack_push<menu_load_state>(ui(), target(), false);
++			break;
++			// END DAV HACK
 +
  		case PLUGINS:
  			menu::stack_push<menu_plugin>(ui(), target());

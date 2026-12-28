@@ -52,7 +52,7 @@
  	// set filter arrow
  	std::string fbuff;
  
-@@ -186,6 +202,25 @@
+@@ -186,6 +202,26 @@
  		item_append(name, active_filter.adjust_text(), active_filter.arrow_flags(), (void *)(FILTER_ADJUST));
  	}
  
@@ -72,13 +72,14 @@
 +				(1 < speed) ? string_format(_("Muted, %1$dx speed"), speed) : std::string(speed ? _("With sound, normal speed") : _("Off")),
 +				get_arrow_flags(0, 8, speed), (void *)(uintptr_t)PREVIEW);
 +	}
++	item_append_on_off(_("menu-quick", "Save on Exit, Continue Next Time"), ui().keep_progress(), 0, (void *)(uintptr_t)KEEP_PROGRESS);
 +	item_append_on_off(_("Choose IPS Patch When Starting"), ui().options().ask_patch(), 0, (void *)(uintptr_t)ASK_PATCH);
 +	// END DAV HACK
 +
  	item_append(menu_item_type::SEPARATOR);
  
  	// add options items
-@@ -256,6 +291,54 @@
+@@ -256,6 +292,61 @@
  					});
  		}
  		break;
@@ -119,6 +120,13 @@
 +			ui().options().set_value(OPTION_PREVIEW_MODE, std::clamp<int>(speed, ui_options::PREVIEW_OFF, ui_options::PREVIEW_FAST), OPTION_PRIORITY_CMDLINE);
 +			if (2 <= speed)
 +				ui().options().set_value(OPTION_PREVIEW_SPEED, (std::min)(speed, 8), OPTION_PRIORITY_CMDLINE);
++			changed = true;
++		}
++		break;
++	case KEEP_PROGRESS:
++		if (menu_event.iptkey == IPT_UI_LEFT || menu_event.iptkey == IPT_UI_RIGHT || menu_event.iptkey == IPT_UI_SELECT)
++		{
++			ui().set_keep_progress(!ui().keep_progress());
 +			changed = true;
 +		}
 +		break;

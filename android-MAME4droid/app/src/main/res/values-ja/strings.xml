@@ -286,8 +286,8 @@
     <string name="pref_hiscore_summary">元々ハイスコアを不揮発性メモリに保存しなかったゲームのハイスコアを保存・復元する MAME ハイスコアプラグインを有効にするには有効にしてください</string>
     <string name="pref_inputmacro_title">入力マクロ</string>
     <string name="pref_inputmacro_summary">キーまたはボタンの組み合わせで一連のエミュレート入力アクションをトリガーできるようにするには有効にしてください。注意：このプラグインは MAME UI のプラグインオプションから利用できます</string>
-    <string name="pref_autofire_title">オートファイア</string>
-    <string name="pref_autofire_summary">キーまたはボタンの組み合わせを押し続けることでエミュレートボタンの繰り返し押下をシミュレートできるようにするには有効にしてください。注意：このプラグインは MAME UI のプラグインオプションから利用できます</string>
+    <string name="pref_autofire_title">連射プラグイン（旧）</string>
+    <string name="pref_autofire_summary">連射は各ゲームのメニューの「連射」で直接設定でき、プラグインは不要です。プラグインで以前に行った設定を使い続ける場合のみ有効にしてください</string>
     <string name="pref_skip_gameinfo_title">ゲーム情報をスキップ</string>
     <string name="pref_skip_gameinfo_summary">システム情報画面の表示を強制的にスキップします</string>
     <string name="pref_full_area_res_title">エミュレーション領域全体</string>

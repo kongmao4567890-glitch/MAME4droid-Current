@@ -83,16 +83,10 @@ bool complete(patch const &item);
 // whether both change the same bytes
 bool conflict(patch const &a, patch const &b);
 
-// NVRAM, high scores and states of patched ROMs are kept apart from the ones of the
-// originals, but earlier versions mixed them: whether that can't have happened
-bool saves_known(emu_options const &options, game_driver const &driver);
-void set_saves_known(emu_options const &options, game_driver const &driver);
-
-// whether there is a state, and it is one that can be loaded
-bool can_load_state(emu_options const &options, std::string const &name, bool known);
-
-// copies states from that time
-void adopt_states(emu_options const &options, std::string const &from, std::string const &to);
+// states of patched ROMs are kept apart from the ones of the originals; earlier versions
+// didn't, so give what they left to what it was made with (from and to are folders, which
+// are the same for the original)
+void sort_states(emu_options const &options, std::string const &from, std::string const &to);
 
 // changes the ROMs of a system with what is turned on
 class patcher
@@ -102,6 +96,7 @@ public:
 
 	bool active() const { return !m_patches.empty(); }
 	std::vector<patch> const &patches() const { return m_patches; }
+	std::string key() const; // different for every combination, empty without any
 	bool wants(std::string const &name, util::hash_collection const &hashes) const;
 	bool apply(std::string const &name, util::hash_collection const &hashes, std::vector<u8> &data) const;
 

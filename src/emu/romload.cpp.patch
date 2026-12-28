@@ -259,7 +259,7 @@
  		}
  
  		// walk the chain of parents and add them to the search path
-@@ -1555,6 +1609,36 @@
+@@ -1555,6 +1609,31 @@
  }
  
  
@@ -280,12 +280,7 @@
 +
 +std::string rom_load_manager::patch_key() const
 +{
-+	if (!m_patcher)
-+		return std::string();
-+	std::string ids;
-+	for (ipspatch::patch const &item : m_patcher->patches())
-+		ids.append(item.id).append(1, '|');
-+	return util::string_format("_ips%08x", u32(util::crc32_creator::simple(ids.data(), ids.length())));
++	return m_patcher ? m_patcher->key() : std::string();
 +}
 +
 +rom_load_manager::~rom_load_manager()
@@ -296,7 +291,7 @@
  /*-------------------------------------------------
      rom_init - load the ROMs and open the disk
      images associated with the given machine
-@@ -1566,6 +1650,7 @@
+@@ -1566,6 +1645,7 @@
  	, m_presentbad(0)
  	, m_knownbad(0)
  	, m_errors(0)
@@ -304,7 +299,7 @@
  	, m_romsloaded(0)
  	, m_romstotal(0)
  	, m_romsloadedsize(0)
-@@ -1607,6 +1692,14 @@
+@@ -1607,6 +1687,14 @@
  		}
  	}
  

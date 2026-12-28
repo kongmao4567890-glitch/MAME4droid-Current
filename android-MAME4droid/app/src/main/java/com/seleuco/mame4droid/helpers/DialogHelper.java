@@ -44,6 +44,9 @@
 
 package com.seleuco.mame4droid.helpers;
 
+import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
+import android.widget.TextView;
 import static com.seleuco.mame4droid.input.InputHandler.PRESS_WAIT;
 
 import android.app.AlertDialog;
@@ -272,7 +275,26 @@ public class DialogHelper {
 				if (!notKeyboard) items.add(sKeyboard);
 
 				builder.setCancelable(true);
-				builder.setItems(items.toArray(new CharSequence[0]), new DialogInterface.OnClickListener() {
+				final int[] icons = new int[items.size()];
+				for (int i = 0; i < icons.length; i++) {
+					String item = items.get(i);
+					icons[i] = item.equals(sSearch) ? R.drawable.ic_search
+						: item.equals(sExit) ? R.drawable.ic_exit
+						: item.equals(sHelp) ? R.drawable.ic_help
+						: item.equals(sLoad) ? R.drawable.ic_load
+						: item.equals(sSave) ? R.drawable.ic_save
+						: item.equals(sNetplay) ? R.drawable.ic_netplay
+						: item.equals(sKeyboard) ? R.drawable.ic_keyboard
+						: R.drawable.ic_settings;
+				}
+				builder.setAdapter(new ArrayAdapter<String>(mm, R.layout.option_item, items) {
+					@Override
+					public View getView(int position, View old, ViewGroup parent) {
+						TextView view = (TextView) super.getView(position, old, parent);
+						view.setCompoundDrawablesRelativeWithIntrinsicBounds(icons[position], 0, 0, 0);
+						return view;
+					}
+				}, new DialogInterface.OnClickListener() {
 					public void onClick(DialogInterface dialog, int index) {
 						final String item = items.get(index);
 

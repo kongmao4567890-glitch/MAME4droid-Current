@@ -311,8 +311,8 @@
     <string name="pref_hiscore_summary">Enable it to activate hiscore MAME plugin to save and restores high scores for games that did not originally save high scores in non-volatile memory</string>
     <string name="pref_inputmacro_title">Input macro</string>
     <string name="pref_inputmacro_summary">Enable it to allows you to trigger a sequence of emulated input actions with a key or button combination. Note: The plugin is available from MAME UI plugin options</string>
-    <string name="pref_autofire_title">Autofire</string>
-    <string name="pref_autofire_summary">Enable it to allows you to simulate repeatedly pressing an emulated button by holding down a key or button combination. Note: The plugin is available from MAME UI plugin options</string>
+    <string name="pref_autofire_title">Autofire plugin (old)</string>
+    <string name="pref_autofire_summary">Rapid fire is now in the menu of each game, under Rapid Fire, and needs no plugin. Turn this on only to go on using what you set up in the plugin</string>
     <string name="pref_skip_gameinfo_title">Skip game info</string>
     <string name="pref_skip_gameinfo_summary">Forces to skip displaying the system info screen</string>
     <string name="pref_full_area_res_title">Full emulation area</string>

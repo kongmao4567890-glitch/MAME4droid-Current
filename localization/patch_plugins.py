@@ -9,19 +9,23 @@ Only the places that draw a name are changed; settings files keep the original.
 import os
 import sys
 
-SET_ASIDE = """\
-\tlocal function set_aside ()
-\t\tif emu.saves_known() then
-\t\t\treturn;
+OPEN_SCORES = """\
+\tlocal function open_scores ()
+\t\tlocal name = get_file_name();
+\t\tlocal old = io.open(name .. ".old", "rb");
+\t\tif old then
+\t\t\t-- version 1.41.9 put them aside
+\t\t\tlocal size = old:seek("end");
+\t\t\told:close();
+\t\t\tif size > 0 then
+\t\t\t\tos.remove(name);
+\t\t\t\tos.rename(name .. ".old", name);
+\t\t\telse
+\t\t\t\tos.remove(name .. ".old");
+\t\t\tend
 \t\tend
-\t\tlocal name = get_file_name() .. ".old";
-\t\tlocal file = io.open(name, "rb");
-\t\tif not file and not os.rename(get_file_name(), name) then
-\t\t\tfile = io.open(name, "wb");
-\t\tend
-\t\tif file then
-\t\t\tfile:close();
-\t\tend
+\t\t-- patched ROMs start with the scores of the original
+\t\treturn io.open(name, "rb") or io.open(get_data_path() .. '/' .. emu.romname() .. ".hi", "rb");
 \tend
 
 
@@ -41,8 +45,8 @@ EDITS = {
     'hiscore/init.lua': [
         ("r = get_data_path() .. '/' .. emu.romname() .. \"_\" .. soft .. \".hi\";", "r = get_data_path() .. '/' .. emu.saves_name() .. \"_\" .. soft .. \".hi\";"),
         ("r = get_data_path() .. '/' .. emu.romname() .. \".hi\";", "r = get_data_path() .. '/' .. emu.saves_name() .. \".hi\";"),
-        # they may be from patched ROMs, or incomplete
-        ('\tlocal function read_scores ( posdata )\n', SET_ASIDE + '\tlocal function read_scores ( posdata )\n\t\tset_aside();\n'),
+        ('\tlocal function read_scores ( posdata )\n', OPEN_SCORES + '\tlocal function read_scores ( posdata )\n'),
+        ('local input = io.open(get_file_name(), "rb");', 'local input = open_scores();'),
         ('local str = input:read(row["size"]);', 'local str = input:read(row["size"]);\n\t\t\t\tif not str or #str < row["size"] then\n\t\t\t\t\tbreak;\n\t\t\t\tend'),
     ],
     'commonui/init.lua': [

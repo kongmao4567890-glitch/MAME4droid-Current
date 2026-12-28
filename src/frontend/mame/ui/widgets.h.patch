@@ -1,0 +1,19 @@
+--- a/widgets.h
++++ b/widgets.h
+@@ -34,6 +34,7 @@
+ 	render_texture *hilight_texture() { return m_hilight_texture.get(); }
+ 	render_texture *hilight_main_texture() { return m_hilight_main_texture.get(); }
+ 	render_texture *arrow_texture() { return m_arrow_texture.get(); }
++	render_texture *backdrop_texture() { return m_backdrop_texture.get(); } // DAV HACK
+ 
+ 	class texture_destroyer
+ 	{
+@@ -54,6 +55,8 @@
+ 	texture_ptr m_hilight_texture;
+ 	bitmap_ptr  m_hilight_main_bitmap;
+ 	texture_ptr m_hilight_main_texture;
++	bitmap_ptr  m_backdrop_bitmap;  // DAV HACK
++	texture_ptr m_backdrop_texture;
+ 	texture_ptr m_arrow_texture;
+ };
+ 

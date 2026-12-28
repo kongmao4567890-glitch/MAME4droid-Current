@@ -88,7 +88,7 @@ public class PrefsHelper implements OnSharedPreferenceChangeListener {
 	final static public String PREF_HISCORE = "PREF_HISCORE";
 	final static public String PREF_ROMCOMPAT = "PREF_ROMCOMPAT";
 	final static public String PREF_INPUTMACRO = "PREF_INPUTMACRO";
-	final static public String PREF_AUTOFIRE = "PREF_AUTOFIRE";
+	final static public String PREF_AUTOFIRE = "PREF_AUTOFIRE_PLUGIN";
 
 	final static public String PREF_GLOBAL_AUTOSAVE = "PREF_GLOBAL_AUTOSAVE";
 	final static public String PREF_GLOBAL_DEBUG = "PREF_GLOBAL_DEBUG";
@@ -780,7 +780,7 @@ public class PrefsHelper implements OnSharedPreferenceChangeListener {
 	}
 
 	public boolean isAutofire() {
-		return getSharedPreferences().getBoolean(PREF_AUTOFIRE, true);
+		return getSharedPreferences().getBoolean(PREF_AUTOFIRE, false);
 	}
 
 	public boolean isInputMacro() {

@@ -8,7 +8,7 @@
  #include "ui/filemngr.h"
  #include "ui/info.h"
  #include "ui/mainmenu.h"
-@@ -40,6 +41,8 @@
+@@ -40,10 +41,13 @@
  #include "cheat.h"
  #include "rendfont.h"
  #include "rendlay.h"
@@ -17,7 +17,12 @@
  #include "romload.h"
  #include "screen.h"
  #include "speaker.h"
-@@ -52,6 +55,15 @@
+ #include "uiinput.h"
++#include "corestr.h"
+ 
+ // FIXME: allow OSD module headers to be included in a less ugly way
+ #include "../osd/modules/lib/osdlib.h"
+@@ -52,6 +56,15 @@
  #include <functional>
  #include <type_traits>
  
@@ -33,7 +38,18 @@
  
  /***************************************************************************
      LOCAL VARIABLES
-@@ -289,6 +301,7 @@
+@@ -270,6 +283,10 @@
+ 
+ 
+ 
++static void render_corner(bitmap_argb32 &dest, bitmap_argb32 &source, const rectangle &sbounds, void *param); // DAV HACK
++static void render_frame_corner(bitmap_argb32 &dest, bitmap_argb32 &source, const rectangle &sbounds, void *param);
++
++
+ //-------------------------------------------------
+ //  ctor - set up the user interface
+ //-------------------------------------------------
+@@ -289,6 +306,7 @@
  	, m_popup_text_end(0)
  	, m_last_frame_update(0)
  	, m_mouse_bitmap(32, 32)
@@ -41,7 +57,7 @@
  	, m_mouse_arrow_texture(nullptr)
  	, m_pointers_changed(false)
  	, m_target_font_height(0)
-@@ -312,10 +325,11 @@
+@@ -312,10 +330,11 @@
  	load_ui_options();
  
  	// start loading system names as early as possible
@@ -55,7 +71,7 @@
  
  	// cache some options to avoid repeated parsing
  	update_target_font_height();
-@@ -340,6 +354,12 @@
+@@ -340,6 +359,16 @@
  			"ui_warnings",
  			configuration_manager::load_delegate(&mame_ui_manager::config_load_warnings, this),
  			configuration_manager::save_delegate(&mame_ui_manager::config_save_warnings, this));
@@ -65,10 +81,36 @@
 +			"overclock",
 +			configuration_manager::load_delegate(&mame_ui_manager::config_load_overclock, this),
 +			configuration_manager::save_delegate(&mame_ui_manager::config_save_overclock, this));
++	machine().configuration().config_register(
++			"rapid_fire",
++			configuration_manager::load_delegate(&mame_ui_manager::config_load_rapid_fire, this),
++			configuration_manager::save_delegate(&mame_ui_manager::config_save_rapid_fire, this));
  	machine().configuration().config_register(
  			"pointer_input",
  			configuration_manager::load_delegate(&mame_ui_manager::config_load_pointers, this),
-@@ -482,6 +502,101 @@
+@@ -350,6 +379,10 @@
+ 	memcpy(dst,mouse_bitmap,32*32*sizeof(uint32_t));
+ 	m_mouse_arrow_texture = machine().render().texture_alloc();
+ 	m_mouse_arrow_texture->set_bitmap(m_mouse_bitmap, m_mouse_bitmap.cliprect(), TEXFORMAT_ARGB32);
++
++	// DAV HACK: corners, made for every size they are needed in
++	m_corner_texture = machine().render().texture_alloc(render_corner);
++	m_frame_texture = machine().render().texture_alloc(render_frame_corner);
+ }
+ 
+ 
+@@ -393,6 +426,10 @@
+ 	// free the mouse texture
+ 	machine().render().texture_free(m_mouse_arrow_texture);
+ 	m_mouse_arrow_texture = nullptr;
++	machine().render().texture_free(m_corner_texture); // DAV HACK
++	m_corner_texture = nullptr;
++	machine().render().texture_free(m_frame_texture);
++	m_frame_texture = nullptr;
+ 
+ 	// free the font
+ 	m_font.reset();
+@@ -482,6 +519,210 @@
  
  
  //-------------------------------------------------
@@ -167,10 +209,119 @@
 +
 +
 +//-------------------------------------------------
++//  set_keep_progress - save the state when the
++//  system is left, and go on from there
++//-------------------------------------------------
++
++bool mame_ui_manager::keep_progress() const
++{
++	return machine().options().autosave();
++}
++
++void mame_ui_manager::set_keep_progress(bool keep)
++{
++	machine().options().set_value(OPTION_AUTOSAVE, keep ? 1 : 0, OPTION_PRIORITY_CMDLINE);
++	options().set_value(OPTION_KEEP_PROGRESS, keep ? "1" : "0", OPTION_PRIORITY_CMDLINE);
++	save_ui_options();
++}
++
++
++//-------------------------------------------------
++//  rapid fire - buttons that are pressed again
++//  and again while they are held, the same ones
++//  for all players
++//-------------------------------------------------
++
++static int button_number(ioport_field const &field)
++{
++	return ((IPT_BUTTON1 <= field.type()) && (IPT_BUTTON16 >= field.type())) ? (field.type() - IPT_BUTTON1 + 1) : 0;
++}
++
++std::vector<std::pair<int, std::string> > mame_ui_manager::rapid_fire_buttons() const
++{
++	std::vector<std::pair<int, std::string> > result;
++	for (auto const &port : machine().ioport().ports())
++	{
++		for (ioport_field const &field : port.second->fields())
++		{
++			int const number(button_number(field));
++			if (!number || field.player() || !field.enabled() || field.is_analog() || field.toggle())
++				continue;
++			if (std::any_of(result.begin(), result.end(), [number] (auto const &known) { return known.first == number; }))
++				continue;
++			// only if the system calls it something else than button 1
++			std::string const name(field.specific_name() ? field.specific_name() : "");
++			result.emplace_back(number, name.empty() ? name : std::string(_("input-name", name.c_str())));
++		}
++	}
++	std::sort(result.begin(), result.end());
++	return result;
++}
++
++int mame_ui_manager::rapid_fire(int button) const
++{
++	for (auto const &port : machine().ioport().ports())
++	{
++		for (ioport_field const &field : port.second->fields())
++		{
++			if ((button_number(field) == button) && field.rapid_fire())
++				return field.rapid_fire();
++		}
++	}
++	return 0;
++}
++
++void mame_ui_manager::set_rapid_fire(int button, int frames)
++{
++	for (auto const &port : machine().ioport().ports())
++	{
++		for (ioport_field &field : port.second->fields())
++		{
++			if (button_number(field) == button)
++				field.set_rapid_fire(std::clamp(frames, 0, 60));
++		}
++	}
++}
++
++void mame_ui_manager::config_load_rapid_fire(
++		config_type cfg_type,
++		config_level cfg_level,
++		util::xml::data_node const *parentnode)
++{
++	if ((config_type::SYSTEM != cfg_type) || !parentnode)
++		return;
++	for (util::xml::data_node const *node = parentnode->get_child("button"); node; node = node->get_next_sibling("button"))
++	{
++		int const number(node->get_attribute_int("number", 0));
++		if (0 < number)
++			set_rapid_fire(number, node->get_attribute_int("frames", 0));
++	}
++}
++
++void mame_ui_manager::config_save_rapid_fire(
++		config_type cfg_type,
++		util::xml::data_node *parentnode)
++{
++	if (config_type::SYSTEM != cfg_type)
++		return;
++	for (int i = 1; 16 >= i; ++i)
++	{
++		int const frames(rapid_fire(i));
++		util::xml::data_node *const node(frames ? parentnode->add_child("button", nullptr) : nullptr);
++		if (node)
++		{
++			node->set_attribute_int("number", i);
++			node->set_attribute_int("frames", frames);
++		}
++	}
++}
++
++
++//-------------------------------------------------
  //  config_load_pointers - load pointer input
  //  settings
  //-------------------------------------------------
-@@ -657,7 +772,7 @@
+@@ -657,7 +898,7 @@
  	int const str = machine().options().seconds_to_run();
  	bool show_gameinfo = !machine().options().skip_gameinfo();
  	bool show_warnings = true;
@@ -179,7 +330,7 @@
  
  	// disable everything if we are using -str for 300 or fewer seconds, or if we're the empty driver,
  	// or if we are debugging, or if there's no mame window to send inputs to
-@@ -674,11 +789,20 @@
+@@ -674,11 +915,20 @@
  	std::string warning_text;
  	rgb_t warning_color;
  	bool config_menu = false;
@@ -202,7 +353,7 @@
  
  			auto &inp(machine().ui_input());
  			if (inp.pressed(IPT_UI_CANCEL))
-@@ -713,7 +837,7 @@
+@@ -713,7 +963,7 @@
  
  					case ui_event::type::POINTER_UPDATE:
  						// exit on primary button down
@@ -211,7 +362,7 @@
  							return HANDLER_CANCEL;
  						break;
  
-@@ -744,7 +868,6 @@
+@@ -744,7 +994,6 @@
  				warning_text = machine_info().game_info_string();
  			if (!warning_text.empty())
  			{
@@ -219,7 +370,7 @@
  				set_handler(ui_callback_type::MODAL, handler_callback_func(handler_messagebox_anykey));
  			}
  			break;
-@@ -815,10 +938,15 @@
+@@ -815,10 +1064,15 @@
  					if (need_warning)
  						m_last_warning_time = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
  				}
@@ -236,7 +387,7 @@
  					set_handler(ui_callback_type::MODAL, handler_callback_func(handler_messagebox_anykey));
  					warning_color = machine_info().warnings_color();
  				}
-@@ -858,6 +986,7 @@
+@@ -858,6 +1112,7 @@
  		if (m_handler_callback_type == ui_callback_type::MODAL)
  		{
  			config_menu = false;
@@ -244,7 +395,7 @@
  
  			// loop while we have a handler
  			while (m_handler_callback_type == ui_callback_type::MODAL && !machine().scheduled_event_pending() && !ui::menu::stack_has_special_main_menu(*this))
-@@ -879,6 +1008,30 @@
+@@ -879,6 +1134,30 @@
  	if (machine_info().has_warnings() && show_warnings && !machine().scheduled_event_pending())
  		m_last_launch_time = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
  
@@ -275,7 +426,7 @@
  	// if we're the empty driver, force the menus on
  	if (ui::menu::stack_has_special_main_menu(*this))
  	{
-@@ -912,7 +1065,7 @@
+@@ -912,7 +1191,7 @@
  void mame_ui_manager::set_startup_text(const char *text, bool force)
  {
  	// copy in the new text
@@ -284,7 +435,7 @@
  
  	// don't update more than 10 times per second
  	if (force || (osd_ticks() - m_last_frame_update) > (osd_ticks_per_second() / 10))
-@@ -925,8 +1078,320 @@
+@@ -925,8 +1204,320 @@
  //  render it; called by video.c
  //-------------------------------------------------
  
@@ -605,7 +756,7 @@
  	// always start clean
  	for (auto &target : machine().render().targets())
  	{
-@@ -966,7 +1431,7 @@
+@@ -966,7 +1557,7 @@
  
  	// display any popup messages
  	if (osd_ticks() < m_popup_text_end)
@@ -614,7 +765,7 @@
  	else
  		m_popup_text_end = 0;
  
-@@ -1034,6 +1499,14 @@
+@@ -1034,6 +1625,14 @@
  	// compute the font pixel height at the nominal size
  	float const one_to_one_line_height = float(raw_font_pixel_height) / target_pixel_height;
  
@@ -629,7 +780,187 @@
  	// determine the scale factor
  	float scale_factor = target_font_height() * scale / one_to_one_line_height;
  
-@@ -1726,6 +2199,24 @@
+@@ -1110,15 +1709,174 @@
+ 
+ void mame_ui_manager::draw_outlined_box(render_container &container, float x0, float y0, float x1, float y1, rgb_t fgcolor, rgb_t bgcolor)
+ {
+-	container.add_rect(x0, y0, x1, y1, bgcolor, PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
+-	container.add_line(x0, y0, x1, y0, UI_LINE_WIDTH, fgcolor, PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
+-	container.add_line(x1, y0, x1, y1, UI_LINE_WIDTH, fgcolor, PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
+-	container.add_line(x1, y1, x0, y1, UI_LINE_WIDTH, fgcolor, PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
+-	container.add_line(x0, y1, x0, y0, UI_LINE_WIDTH, fgcolor, PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
++	// DAV HACK
++	draw_round_box(container, x0, y0, x1, y1, bgcolor);
++	draw_round_frame(container, x0, y0, x1, y1, fgcolor);
++	// END DAV HACK
++}
++
++
++// DAV HACK
++//-------------------------------------------------
++//  render_corner - the top left corner of a round
++//  box, exactly as large as it is on the display
++//-------------------------------------------------
++
++static float corner_coverage(int x, int y, int width, int height, float inset)
++{
++	float const radius(0.5F * float(width + height));
++	float const dx((float(width - x) - 0.5F) / float(width));
++	float const dy((float(height - y) - 0.5F) / float(height));
++	return std::clamp(((1.0F - std::sqrt((dx * dx) + (dy * dy))) * radius) - inset + 0.5F, 0.0F, 1.0F);
++}
++
++static float frame_width(float radius)
++{
++	return (std::max)(std::round(radius * 0.09F), 1.0F);
++}
++
++static void render_corner(bitmap_argb32 &dest, bitmap_argb32 &source, const rectangle &sbounds, void *param)
++{
++	for (int y = 0; dest.height() > y; ++y)
++	{
++		for (int x = 0; dest.width() > x; ++x)
++			dest.pix(y, x) = rgb_t(u8(corner_coverage(x, y, dest.width(), dest.height(), 0.0F) * 255.0F), 0xff, 0xff, 0xff);
++	}
++}
++
++static void render_frame_corner(bitmap_argb32 &dest, bitmap_argb32 &source, const rectangle &sbounds, void *param)
++{
++	float const width(frame_width(0.5F * float(dest.width() + dest.height())));
++	for (int y = 0; dest.height() > y; ++y)
++	{
++		for (int x = 0; dest.width() > x; ++x)
++		{
++			float const covered(corner_coverage(x, y, dest.width(), dest.height(), 0.0F) - corner_coverage(x, y, dest.width(), dest.height(), width));
++			dest.pix(y, x) = rgb_t(u8(covered * 255.0F), 0xff, 0xff, 0xff);
++		}
++	}
++}
++
++
++//-------------------------------------------------
++//  box_corner - moves a box to whole pixels, so
++//  that its parts meet; returns the size of the
++//  corners and of a pixel
++//-------------------------------------------------
++
++std::array<float, 4> mame_ui_manager::box_corner(float &x0, float &y0, float &x1, float &y1, float radius)
++{
++	render_target &target(machine().render().ui_target());
++	float width(target.width()), height(target.height());
++	if (target.orientation() & ORIENTATION_SWAP_XY)
++		std::swap(width, height);
++	auto const whole = [] (float value, float size) { return std::round(value * size) / size; };
++	x0 = whole(x0, width);
++	x1 = whole(x1, width);
++	y0 = whole(y0, height);
++	y1 = whole(y1, height);
++	float const line(radius * get_line_height(target));
++	float ry(line * height);
++	float rx(line * machine().render().ui_aspect(target) * width);
++	float const scale((std::min)({ 1.0F, (0.5F * (x1 - x0) * width) / (std::max)(rx, 0.01F), (0.5F * (y1 - y0) * height) / (std::max)(ry, 0.01F) }));
++	rx = std::floor(rx * scale);
++	ry = std::floor(ry * scale);
++	return { rx / width, ry / height, 1.0F / width, 1.0F / height };
++}
++
++
++void mame_ui_manager::draw_round_box(render_container &container, float x0, float y0, float x1, float y1, rgb_t color, float radius, unsigned corners)
++{
++	if (!color.a() || (x0 >= x1) || (y0 >= y1))
++		return;
++	auto const [rx, ry, px, py] = box_corner(x0, y0, x1, y1, radius);
++	u32 const flags(PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
++	if ((rx < (1.5F * px)) || (ry < (1.5F * py)))
++	{
++		container.add_rect(x0, y0, x1, y1, color, flags);
++		return;
++	}
++	if ((x0 + rx) < (x1 - rx))
++		container.add_rect(x0 + rx, y0, x1 - rx, y1, color, flags);
++	if ((y0 + ry) < (y1 - ry))
++	{
++		container.add_rect(x0, y0 + ry, x0 + rx, y1 - ry, color, flags);
++		container.add_rect(x1 - rx, y0 + ry, x1, y1 - ry, color, flags);
++	}
++	for (unsigned i = 0; 4 > i; ++i)
++	{
++		float const left(BIT(i, 0) ? (x1 - rx) : x0);
++		float const top(BIT(i, 1) ? (y1 - ry) : y0);
++		if (BIT(corners, i))
++			container.add_quad(left, top, left + rx, top + ry, color, m_corner_texture, flags | PRIMFLAG_TEXORIENT((BIT(i, 0) ? ORIENTATION_FLIP_X : 0) | (BIT(i, 1) ? ORIENTATION_FLIP_Y : 0)));
++		else
++			container.add_rect(left, top, left + rx, top + ry, color, flags);
++	}
++}
++
++
++void mame_ui_manager::draw_round_frame(render_container &container, float x0, float y0, float x1, float y1, rgb_t color, float radius, float width)
++{
++	if (!color.a() || (x0 >= x1) || (y0 >= y1))
++		return;
++	auto const [rx, ry, px, py] = box_corner(x0, y0, x1, y1, radius);
++	u32 const flags(PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
++	float const thick(frame_width(0.5F * ((rx / px) + (ry / py))));
++	if ((x0 + rx) < (x1 - rx))
++	{
++		container.add_rect(x0 + rx, y0, x1 - rx, y0 + (thick * py), color, flags);
++		container.add_rect(x0 + rx, y1 - (thick * py), x1 - rx, y1, color, flags);
++	}
++	if ((y0 + ry) < (y1 - ry))
++	{
++		container.add_rect(x0, y0 + ry, x0 + (thick * px), y1 - ry, color, flags);
++		container.add_rect(x1 - (thick * px), y0 + ry, x1, y1 - ry, color, flags);
++	}
++	if ((rx < (1.5F * px)) || (ry < (1.5F * py)))
++		return;
++	for (unsigned i = 0; 4 > i; ++i)
++	{
++		float const left(BIT(i, 0) ? (x1 - rx) : x0);
++		float const top(BIT(i, 1) ? (y1 - ry) : y0);
++		container.add_quad(left, top, left + rx, top + ry, color, m_frame_texture, flags | PRIMFLAG_TEXORIENT((BIT(i, 0) ? ORIENTATION_FLIP_X : 0) | (BIT(i, 1) ? ORIENTATION_FLIP_Y : 0)));
++	}
+ }
+ 
+ 
+ //-------------------------------------------------
++//  draw_shadow - something floats above the rest
++//-------------------------------------------------
++
++void mame_ui_manager::draw_shadow(render_container &container, float x0, float y0, float x1, float y1, float radius)
++{
++	render_target &target(machine().render().ui_target());
++	float const line(get_line_height(target));
++	float const aspect(machine().render().ui_aspect(target));
++	for (int i = 4; 0 < i; --i)
++	{
++		float const more(0.09F * line * float(i));
++		draw_round_box(container, x0 - (more * aspect), y0 - (0.4F * more), x1 + (more * aspect), y1 + (1.5F * more), rgb_t(0x1c, 0x00, 0x00, 0x00), radius + (0.09F * float(i)));
++	}
++}
++
++
++//-------------------------------------------------
++//  draw_switch - something that is on or off
++//-------------------------------------------------
++
++void mame_ui_manager::draw_switch(render_container &container, float x0, float y0, float x1, float y1, bool on)
++{
++	float const aspect(machine().render().ui_aspect(machine().render().ui_target()));
++	draw_round_box(container, x0, y0, x1, y1, on ? UI_ACCENT_COLOR : rgb_t(0xff, 0x4a, 0x55, 0x6b), 10.0F);
++	float const edge(0.14F * (y1 - y0));
++	float const size(y1 - y0 - (2.0F * edge));
++	float const left(on ? (x1 - ((edge + size) * aspect)) : (x0 + (edge * aspect)));
++	draw_round_box(container, left, y0 + edge, left + (size * aspect), y1 - edge, on ? rgb_t::white() : rgb_t(0xff, 0xc9, 0xd2, 0xe0), 10.0F);
++}
++// END DAV HACK
++
++
++//-------------------------------------------------
+ //  draw_text - simple text renderer
+ //-------------------------------------------------
+ 
+@@ -1726,6 +2484,24 @@
  		return 0;
  	}
  
@@ -654,7 +985,7 @@
  	// turn on menus if requested
  	if (inp.pressed(IPT_UI_MENU))
  	{
-@@ -1885,8 +2376,14 @@
+@@ -1885,8 +2661,14 @@
  		machine().video().set_fastforward(true);
  		show_fps_temp(0.5);
  	}
@@ -671,7 +1002,7 @@
  
  	// update mute when unthrottled
  	if (m_unthrottle_mute)
-@@ -2293,7 +2790,12 @@
+@@ -2293,7 +3075,12 @@
  int32_t mame_ui_manager::slider_overclock(device_t &device, std::string *str, int32_t newval)
  {
  	if (newval != SLIDER_NOCHANGE)
@@ -685,10 +1016,41 @@
  
  	int32_t curval = floor(device.clock_scale() * 1000.0 + 0.5);
  	if (str)
-@@ -2720,6 +3222,15 @@
+@@ -2720,6 +3507,46 @@
  			osd_printf_error("**Error loading ui.ini**\n");
  		}
  	}
++
++	// DAV HACK: whether to go on where a system was left
++	std::string_view const keep(options().keep_progress());
++	if (preview::serving())
++		machine().options().set_value(OPTION_AUTOSAVE, 0, OPTION_PRIORITY_CMDLINE);
++	else if (!keep.empty())
++		machine().options().set_value(OPTION_AUTOSAVE, (keep != "0") ? 1 : 0, OPTION_PRIORITY_CMDLINE);
++
++	// colours that were never changed follow the current defaults
++	for (auto const &[name, former] : {
++			std::pair<char const *, char const *>
++			{ OPTION_UI_BORDER_COLOR,       "ffffffff" },
++			{ OPTION_UI_BACKGROUND_COLOR,   "ef101030" },
++			{ OPTION_UI_CLONE_COLOR,        "ff808080" },
++			{ OPTION_UI_DIPSW_COLOR,        "ffffff00" },
++			{ OPTION_UI_GFXVIEWER_BG_COLOR, "ef101030" },
++			{ OPTION_UI_MOUSEDOWN_BG_COLOR, "b0606000" },
++			{ OPTION_UI_MOUSEDOWN_COLOR,    "ffffff80" },
++			{ OPTION_UI_MOUSEOVER_BG_COLOR, "70404000" },
++			{ OPTION_UI_MOUSEOVER_COLOR,    "ffffff80" },
++			{ OPTION_UI_SELECTED_BG_COLOR,  "ef808000" },
++			{ OPTION_UI_SELECTED_COLOR,     "ffffff00" },
++			{ OPTION_UI_SLIDER_COLOR,       "ffffffff" },
++			{ OPTION_UI_SUBITEM_COLOR,      "ffffffff" },
++			{ OPTION_UI_TEXT_COLOR,         "ffffffff" },
++			{ OPTION_UI_UNAVAILABLE_COLOR,  "ff404040" } })
++	{
++		auto const entry(options().get_entry(name));
++		if (entry && !core_stricmp(entry->value(), former))
++			options().set_value(name, entry->default_value(), OPTION_PRIORITY_CMDLINE);
++	}
 +
 +	// DAV HACK: the OSD decides the boot-time UI row count (0 = keep)
 +	int const rows = myosd_droid_adjust_ui_font_rows(options().font_rows());
@@ -701,7 +1063,7 @@
  }
  
  //-------------------------------------------------
-@@ -2859,10 +3370,12 @@
+@@ -2859,10 +3686,12 @@
  }
  
  
@@ -716,7 +1078,7 @@
  	m_gfxviewer_bg_color = options.gfxviewer_bg_color();
  	m_unavailable_color = options.unavailable_color();
  	m_text_color = options.text_color();
-@@ -2877,4 +3390,11 @@
+@@ -2877,4 +3706,11 @@
  	m_mousedown_bg_color = options.mousedown_bg_color();
  	m_dipsw_color = options.dipsw_color();
  	m_slider_color = options.slider_color();

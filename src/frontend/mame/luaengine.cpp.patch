@@ -47,16 +47,15 @@
  	// clear waiting tasks
  	m_timer->reset();
  	std::vector<int> expired;
-@@ -900,6 +921,8 @@
+@@ -900,6 +921,7 @@
  	emu["app_build"] = &emulator_info::get_build_version;
  	emu["gamename"] = [this] () { return machine().system().type.fullname(); };
  	emu["romname"] = [this] () { return machine().basename(); };
 +	emu["saves_name"] = [this] () { return machine().saves_name(); };
-+	emu["saves_known"] = [this] () { return machine().saves_known(); };
  	emu["softname"] = [this] () { return machine().options().software_name(); };
  	emu["keypost"] = [this] (const char *keys) { machine().natkeyboard().post_utf8(keys); };
  	emu["time"] = [this] () { return machine().time().as_double(); };
-@@ -2356,6 +2379,11 @@
+@@ -2356,6 +2378,11 @@
  
  void lua_engine::resume(s32 param)
  {

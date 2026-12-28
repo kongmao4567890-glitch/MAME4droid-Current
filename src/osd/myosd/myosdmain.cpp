@@ -137,6 +137,22 @@ extern "C" void myosd_speed_hack()
 }
 
 //============================================================
+//  myosd_keep_progress - saves the state if that is wanted:
+//  the app was left, and the system may end it at any time
+//============================================================
+bool myosd_netplay_is_active(void);
+
+extern "C" void myosd_keep_progress(void)
+{
+    if (osdInterface == nullptr || !osdInterface->isMachine() || myosd_netplay_is_active())
+        return;
+    running_machine &machine = osdInterface->machine();
+    if (machine.phase() == machine_phase::RUNNING && machine.options().autosave() && machine.save().supported()
+            && &machine.system() != &GAME_NAME(___empty) && !machine.scheduled_event_pending())
+        machine.schedule_save("auto");
+}
+
+//============================================================
 //  myosd_pushEvent
 //============================================================
 extern "C" void myosd_pushEvent(myosd_inputevent event)

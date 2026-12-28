@@ -12,20 +12,46 @@
 		<item name="android:textColor">@color/white</item>
 	</style>
 
+	<style name="Theme.MAME4droid" parent="android:Theme.Material.NoActionBar.Fullscreen">
+		<item name="android:colorAccent">@color/ui_accent</item>
+		<item name="android:colorPrimary">@color/ui_panel</item>
+		<item name="android:colorPrimaryDark">@color/ui_background</item>
+		<item name="android:alertDialogTheme">@style/Theme.MAME4droid.Alert</item>
+		<item name="android:dialogTheme">@style/Theme.MAME4droid.Alert</item>
+	</style>
 
-    <style name="Theme.MAME4droid" parent="android:Theme.Material.NoActionBar.Fullscreen">
-        <!--  <item name="android:windowBackground">@null</item>-->
-         <!--  
-        <item name="android:windowEnterAnimation">@null</item>
-        <item name="android:windowExitAnimation">@null</item>
-        <item name="android:windowAnimationStyle">@null</item>
-      -->
-    </style>
-    
-    <style name="Theme.MAME4droid.TitleBar" parent="android:Theme.Material.NoActionBar.Fullscreen">
-     
-        <item name="android:windowNoTitle">false</item>
-         
-    </style>
-    
+	<style name="Theme.MAME4droid.TitleBar" parent="android:Theme.Material.NoActionBar.Fullscreen">
+		<item name="android:windowNoTitle">false</item>
+		<item name="android:colorAccent">@color/ui_accent</item>
+		<item name="android:colorPrimary">@color/ui_panel</item>
+		<item name="android:colorPrimaryDark">@color/ui_background</item>
+		<item name="android:textColorPrimary">@color/ui_text</item>
+		<item name="android:textColorSecondary">@color/ui_dim</item>
+		<item name="android:windowBackground">@drawable/window_background</item>
+		<item name="android:windowTitleSize">52dp</item>
+		<item name="android:windowTitleBackgroundStyle">@style/TitleBarBackground</item>
+		<item name="android:windowTitleStyle">@style/TitleBarText</item>
+		<item name="android:alertDialogTheme">@style/Theme.MAME4droid.Alert</item>
+	</style>
+
+	<style name="TitleBarBackground">
+		<item name="android:background">@drawable/title_background</item>
+	</style>
+
+	<style name="TitleBarText">
+		<item name="android:textSize">19sp</item>
+		<item name="android:textStyle">bold</item>
+		<item name="android:textColor">@color/white</item>
+		<item name="android:paddingLeft">16dp</item>
+		<item name="android:paddingRight">16dp</item>
+	</style>
+
+	<style name="Theme.MAME4droid.Alert" parent="android:Theme.Material.Dialog.Alert">
+		<item name="android:colorAccent">@color/ui_accent</item>
+		<item name="android:textColorPrimary">@color/ui_text</item>
+		<item name="android:textColorSecondary">@color/ui_dim</item>
+		<item name="android:windowBackground">@drawable/dialog_background</item>
+		<item name="android:backgroundDimAmount">0.65</item>
+	</style>
+
 </resources>

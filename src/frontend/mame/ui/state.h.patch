@@ -1,17 +1,153 @@
-diff --git a/state.h b/state.h
 --- a/state.h
 +++ b/state.h
-@@ -46,6 +46,13 @@
+@@ -18,95 +18,93 @@
  
- 	virtual void process_file(std::string &&file_name) = 0;
+ #include <chrono>
+ #include <tuple>
++#include <utility>
++#include <vector>
++#include <string>
+ #include <unordered_map>
  
-+	// DAV HACK
-+	// A pad has accept/back bound to BTN1/BTN2, which would swallow the presses
-+	// both menus turn into slot names. Combos are safe because they all carry
-+	// START, and slot_key_pressed() ignores anything held together with it.
-+	bool slot_key_pressed() const;
-+	// DAV HACK end
+ 
+ namespace ui {
+ 
+-class menu_load_save_state_base : public autopause_menu<>
++// DAV HACK: states are shown as pictures of what the screen looked like
 +
++class menu_states : public autopause_menu<>
+ {
+ public:
+-	virtual ~menu_load_save_state_base() override;
++	virtual ~menu_states() override;
+ 
+ protected:
+-	menu_load_save_state_base(
+-			mame_ui_manager &mui,
+-			render_target &target,
+-			std::string_view header,
+-			std::string_view footer,
+-			bool must_exist,
+-			bool one_shot);
++	menu_states(mame_ui_manager &mui, render_target &target, bool saving, bool one_shot);
+ 
+ 	virtual void recompute_metrics(uint32_t width, uint32_t height, float aspect) override;
+ 	virtual void custom_render(uint32_t flags, void *selectedref, float top, float bottom, float origx1, float origy1, float origx2, float origy2) override;
+ 	virtual bool handle_keys(uint32_t flags, int &iptkey) override;
+ 	virtual std::tuple<int, bool, bool> custom_pointer_updated(bool changed, ui_event const &uievt) override;
+-	virtual void populate() override;
+-	virtual bool handle(event const *ev) override;
+-
+-	virtual void process_file(std::string &&file_name) = 0;
++	virtual bool custom_mouse_scroll(int lines) override;
+ 
  private:
- 	class file_entry
+-	class file_entry
++	struct state
  	{
+-	public:
+-		file_entry() = delete;
+-		file_entry(const file_entry &) = delete;
+-		file_entry(file_entry &&) = default;
+-		file_entry(std::string &&file_name, std::string &&visible_name, const std::chrono::system_clock::time_point &last_modified);
+-
+-		const std::string &file_name() const { return m_file_name; }
+-		const std::string &visible_name() const { return m_visible_name; }
+-		const std::chrono::system_clock::time_point &last_modified() const { return m_last_modified; }
+-
+-	private:
+-		std::string                             m_file_name;            // filename for the state itself
+-		std::string                             m_visible_name;         // how it appears in the dialog
+-		std::chrono::system_clock::time_point   m_last_modified;
++		std::string                             name;           // of the file, empty for a new one
++		std::string                             title;
++		std::string                             time;
++		std::chrono::system_clock::time_point   modified;
++		bool                                    looked = false; // for the picture
++		bitmap_argb32                           bitmap;
++		texture_ptr                             texture;
+ 	};
+ 
+-	static std::string                              s_last_file_selected;
++	enum class target_type { NOTHING, CARD, REMOVE, CLOSE, YES, NO };
++	using hit = std::pair<target_type, int>;
++
++	enum class question { NONE, REPLACE, REMOVE };
++
++	virtual void populate() override;
++	virtual bool handle(event const *ev) override;
+ 
+-	switch_code_poller                              m_switch_poller;
+-	std::unordered_map<std::string, file_entry>     m_file_entries;
+-	std::unordered_map<std::string, std::string>    m_filename_to_code_map;
+-	std::string_view const                          m_footer;
+-	std::string                                     m_delete_prompt;
+-	std::string                                     m_confirm_prompt;
+-	file_entry const *                              m_confirm_delete;
+-	bool const                                      m_must_exist;
+-	bool                                            m_keys_released;
+-	input_code                                      m_slot_selected;
+-
+-	static void *itemref_from_file_entry(const file_entry &entry);
+-	static const file_entry &file_entry_from_itemref(void *itemref);
+-
+-	bool try_select_slot(std::string &&name);
+-	void slot_selected(std::string &&name);
+-	std::string state_directory() const;
+-	bool is_present(const std::string &name) const;
+-	std::string poll_inputs(input_code &code);
+-	std::string get_visible_name(const std::string &file_name);
++	std::string path_of(std::string const &name, char const *extension) const;
++	void look_for_picture(state &item);
++	void remove_state(int index);
++	hit find(float x, float y) const;
++	bool answer(bool yes);
++	void show_selected();
++	void set_first_row(int row);
++	std::tuple<float, float, float, float> card_bounds(int index) const;
++	std::tuple<float, float, float, float> button_bounds(bool yes) const;
++	void draw_button(bool yes, std::string_view text, bool chosen);
++	void draw_text(std::string_view text, float x, float y, float width, text_layout::text_justify justify, rgb_t color, float size);
++
++	bool const              m_saving;
++	std::vector<state>      m_states;
++	question                m_question = question::NONE;
++
++	// layout
++	int                     m_columns = 2;
++	int                     m_rows = 1;
++	int                     m_first_row = 0;
++	float                   m_left = 0.0F, m_top = 0.0F, m_right = 1.0F, m_bottom = 1.0F;
++	float                   m_card_width = 0.0F, m_card_height = 0.0F, m_picture_height = 0.0F;
++	float                   m_gap_x = 0.0F, m_gap_y = 0.0F;
++
++	// a finger
++	hit                     m_pressed{ target_type::NOTHING, 0 };
++	bool                    m_dragged = false;
++	float                   m_press_y = 0.0F;
++	int                     m_press_row = 0;
+ };
+ 
+ 
+-class menu_load_state : public menu_load_save_state_base
++class menu_load_state : public menu_states
+ {
+ public:
+ 	menu_load_state(mame_ui_manager &mui, render_target &target, bool one_shot);
+-
+-protected:
+-	virtual void process_file(std::string &&file_name) override;
+ };
+ 
+ 
+-class menu_save_state : public menu_load_save_state_base
++class menu_save_state : public menu_states
+ {
+ public:
+ 	menu_save_state(mame_ui_manager &mui, render_target &target, bool one_shot);
+-
+-protected:
+-	virtual void process_file(std::string &&file_name) override;
+ };
+ 
+ } // namespace ui

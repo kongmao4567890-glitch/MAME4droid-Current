@@ -11,7 +11,7 @@
  	virtual ~menu_game_options() override;
  
  protected:
-@@ -73,10 +75,18 @@
+@@ -73,10 +75,19 @@
  		FILTER_MENU = 2001,
  		FILTER_ADJUST,
  		CONF_DIR,
@@ -20,6 +20,7 @@
 +		LIST_ROWS, // DAV HACK
 +		LIST_VERSIONS,
 +		ASK_PATCH,
++		KEEP_PROGRESS,
 +		PREVIEW,
 +		PICTURE_SIZE,
 +		SYSTEM_SETTINGS

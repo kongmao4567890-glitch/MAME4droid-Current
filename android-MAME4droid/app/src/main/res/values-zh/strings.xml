@@ -290,8 +290,8 @@
     <string name="pref_hiscore_summary">启用以激活 MAME 高分插件，为原本不将高分保存在非易失性存储中的游戏保存和恢复高分</string>
     <string name="pref_inputmacro_title">输入宏</string>
     <string name="pref_inputmacro_summary">启用以通过按键或按钮组合触发一系列模拟输入动作。注意：该插件可从 MAME 界面插件选项获得</string>
-    <string name="pref_autofire_title">连发</string>
-    <string name="pref_autofire_summary">启用以通过按住按键或按钮组合模拟重复按下一个模拟按钮。注意：该插件可从 MAME 界面插件选项获得</string>
+    <string name="pref_autofire_title">连发插件（旧）</string>
+    <string name="pref_autofire_summary">现在可以直接在游戏菜单的“连发设置”中选择，不需要这个插件。只有想继续使用以前在插件里做的设置时才启用</string>
     <string name="pref_skip_gameinfo_title">跳过游戏信息</string>
     <string name="pref_skip_gameinfo_summary">强制跳过显示系统信息界面</string>
     <string name="pref_full_area_res_title">完整模拟区域</string>

@@ -15,6 +15,7 @@
 #include "romcompat.h"
 
 #include "corestr.h"
+#include "hashing.h"
 #include "language.h"
 #include "osdfile.h"
 #include "path.h"
@@ -611,6 +612,9 @@ std::vector<std::string> enabled(emu_options const &options, game_driver const &
 
 void set_enabled(emu_options const &options, game_driver const &driver, std::vector<std::string> const &ids)
 {
+	// (while it is still known what the last one was)
+	sort_states(options, driver.name, driver.name + patcher(options, driver).key());
+
 	std::string contents;
 	{
 		emu_file file(options.cfg_directory(), OPEN_FLAG_READ);
@@ -664,63 +668,54 @@ bool conflict(patch const &a, patch const &b)
 
 
 // states say so if they are known to go with the ROMs of their folder
-static bool is_marked(u8 const *header)
+static bool is_marked(std::vector<u8> const &state)
 {
-	return (header[9] & 0x40) != 0;
+	return (32 > state.size()) || (state[9] & 0x40);
 }
 
 
-bool saves_known(emu_options const &options, game_driver const &driver)
-{
-	emu_file file(options.nvram_directory(), OPEN_FLAG_READ);
-	return !file.open(std::string(driver.name) + ".original") || find(options, driver).empty();
-}
-
-
-void set_saves_known(emu_options const &options, game_driver const &driver)
-{
-	std::string const name(std::string(driver.name) + ".original");
-	{
-		emu_file file(options.nvram_directory(), OPEN_FLAG_READ);
-		if (!file.open(name))
-			return;
-	}
-	emu_file file(options.nvram_directory(), OPEN_FLAG_WRITE | OPEN_FLAG_CREATE | OPEN_FLAG_CREATE_PATHS);
-	if (!file.open(name))
-		file.puts("What is saved for this system was not made with patched ROMs\n");
-}
-
-
-bool can_load_state(emu_options const &options, std::string const &name, bool known)
-{
-	u8 header[16];
-	emu_file file(options.state_directory(), OPEN_FLAG_READ);
-	if (file.open(name) || (file.read(header, sizeof(header)) != sizeof(header)))
-		return false;
-	return known || is_marked(header);
-}
-
-
-void adopt_states(emu_options const &options, std::string const &from, std::string const &to)
+void sort_states(emu_options const &options, std::string const &from, std::string const &to)
 {
 	path_iterator paths(options.state_directory());
 	std::string path;
-	if (!paths.next(path) || osd::directory::open(util::path_concat(path, to)))
-		return; // done before
+	if (!paths.next(path))
+		return;
+
+	auto const write =
+			[&path] (std::string const &name, std::vector<u8> const &contents)
+			{
+				emu_file file(path, OPEN_FLAG_WRITE | OPEN_FLAG_CREATE | OPEN_FLAG_CREATE_PATHS);
+				if (file.open(name))
+					return false;
+				bool const good(file.write(contents.data(), contents.size()) == contents.size());
+				if (!good)
+					file.remove_on_close();
+				return good;
+			};
 
 	std::string const folder(util::path_concat(path, from));
+	bool const first((from != to) && !osd::directory::open(util::path_concat(path, to)));
 	osd::directory::ptr const states(osd::directory::open(folder));
+	std::vector<std::string> names;
 	for (osd::directory::entry const *entry = states ? states->read() : nullptr; entry; entry = states->read())
 	{
-		std::string const name(entry->name);
-		if (!core_filename_ends_with(name, ".sta") || (name == "auto.sta"))
+		if (core_filename_ends_with(entry->name, ".sta"))
+			names.emplace_back(entry->name);
+	}
+	for (std::string const &name : names)
+	{
+		// the one that is saved automatically is from what ran last, others may be from any
+		bool const automatic(name == "auto.sta");
+		if (!automatic && !first)
 			continue;
-		std::vector<u8> const contents(read(location{ std::string(), util::path_concat(folder, name) }));
-		if ((32 > contents.size()) || is_marked(contents.data()))
+		std::string const file(util::path_concat(folder, name));
+		std::vector<u8> contents(read(location{ std::string(), file }));
+		if (is_marked(contents))
 			continue;
-		emu_file copy(path, OPEN_FLAG_WRITE | OPEN_FLAG_CREATE | OPEN_FLAG_CREATE_PATHS);
-		if (!copy.open(util::path_concat(to, name)) && (copy.write(contents.data(), contents.size()) != contents.size()))
-			copy.remove_on_close();
+		if (automatic)
+			contents[9] |= 0x40;
+		if (write(util::path_concat(to, name), contents) && automatic && (from != to))
+			osd_file::remove(file);
 	}
 }
 
@@ -735,6 +730,17 @@ patcher::patcher(emu_options const &options, game_driver const &driver)
 		if ((patch::USABLE == item.state) && (ids.end() != std::find(ids.begin(), ids.end(), item.id)))
 			m_patches.emplace_back(std::move(item));
 	}
+}
+
+
+std::string patcher::key() const
+{
+	if (m_patches.empty())
+		return std::string();
+	std::string ids;
+	for (patch const &item : m_patches)
+		ids.append(item.id).append(1, '|');
+	return util::string_format("_ips%08x", u32(util::crc32_creator::simple(ids.data(), ids.length())));
 }
 
 

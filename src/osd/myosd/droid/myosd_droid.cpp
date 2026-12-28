@@ -224,6 +224,7 @@ static char **(*safGetNextDirEntry_callback)(int dirId) = nullptr;
 // shared with the process that runs previews, see preview.h
 static std::string myosd_droid_preview_file;
 extern "C" int myosd_preview_wanted();
+extern "C" void myosd_keep_progress(void);
 
 static void (*safCloseDir_callback)(int dirId) = nullptr;
 
@@ -1532,6 +1533,7 @@ static void droid_input_poll_cb(bool relative_reset,
         if(myosd_droid_do_pause){
             myosd_pause(true);
             myosd_droid_do_pause = 0;
+            myosd_keep_progress();
             /* DIAG (spurious peer-paused): log every DEFERRED pause applied while
              * a netplay session is live, with the netplay frame, to catch a
              * stale pre-game pause landing a few frames into the fresh machine. */
@@ -1701,7 +1703,7 @@ extern "C" int myosd_droid_preview_main(void) {
     while (preview::wait_request(name, sound)) {
         std::vector<std::string> args{
                 "mame4x", name,
-                "-skip_gameinfo", "-nocheat", "-noplugins",
+                "-skip_gameinfo", "-nocheat", "-noplugins", "-noautosave",
                 "-romcompat", "2",
                 "-uifont", "uismall.bdf",
                 "-artpath", "/dev/null/artwork",

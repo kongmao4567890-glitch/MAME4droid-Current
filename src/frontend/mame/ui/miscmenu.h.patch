@@ -9,7 +9,7 @@
  
  namespace ui {
  
-@@ -37,6 +39,100 @@
+@@ -37,6 +39,123 @@
  	virtual bool handle(event const *ev) override;
  };
  
@@ -28,7 +28,30 @@
 +	virtual void custom_render(uint32_t flags, void *selectedref, float top, float bottom, float x1, float y1, float x2, float y2) override;
 +
 +private:
-+	enum : unsigned { OPACITY = 1, PAUSE, CPU_SYSTEM, CPU_ALL, FAST, SPEED };
++	enum : unsigned { OPACITY = 1, PAUSE, PROGRESS, RAPID_FIRE, CPU_SYSTEM, CPU_ALL, FAST, SPEED };
++
++	virtual void populate() override;
++	virtual bool handle(event const *ev) override;
++};
++
++//-------------------------------------------------
++//  how often buttons are pressed while they are
++//  held
++//-------------------------------------------------
++
++class menu_rapid_fire : public menu
++{
++public:
++	menu_rapid_fire(mame_ui_manager &mui, render_target &target);
++	virtual ~menu_rapid_fire();
++
++protected:
++	virtual void recompute_metrics(uint32_t width, uint32_t height, float aspect) override;
++	virtual void custom_render(uint32_t flags, void *selectedref, float top, float bottom, float x1, float y1, float x2, float y2) override;
++	virtual bool click_activates() const override { return true; }
++
++private:
++	enum : unsigned { ALL_OFF = 100 };
 +
 +	virtual void populate() override;
 +	virtual bool handle(event const *ev) override;
@@ -110,7 +133,7 @@
  class menu_bookkeeping : public menu_textbox
  {
  public:
-@@ -145,7 +241,8 @@
+@@ -145,7 +264,8 @@
  		CONTROLLER,
  		BIOS,
  		ADVANCED,
