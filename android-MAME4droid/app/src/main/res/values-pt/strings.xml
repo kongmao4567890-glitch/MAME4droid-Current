@@ -626,4 +626,6 @@
     <string name="np_chat_17">😅 Sou péssimo neste jogo</string>
     <string name="np_chat_18">🚪 Vou abrir uma sala de outro jogo</string>
     <string name="np_chat_19">😎 Aviso: sou um craque neste jogo</string>
+	<string name="pref_list_hide_controller_title">Ocultar o controle na lista de jogos</string>
+	<string name="pref_list_hide_controller_summary">A lista de jogos e os seus menus são tocados diretamente e ocupam toda a tela; os controles virtuais aparecem ao iniciar um jogo</string>
 </resources>

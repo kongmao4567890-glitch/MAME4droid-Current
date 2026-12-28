@@ -96,6 +96,8 @@ public:
 		render_bounds bounds;
 		render_color color;
 		render_quad_texuv texcoords;
+		bool has_corners = false; // not a rectangle
+		float corners[8];
         uint32_t flags;
 		float width;
 		bool needs_texture_upload = false;

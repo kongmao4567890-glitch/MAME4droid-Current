@@ -5,7 +5,7 @@
  			};
  	if (draw_parent(draw_parent, m_parent.get()))
 -		container().add_rect(0.0F, 0.0F, 1.0F, 1.0F, rgb_t(114, 0, 0, 0), PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
-+		container().add_rect(0.0F, 0.0F, 1.0F, 1.0F, rgb_t(150, 4, 6, 12), PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
++		container().add_rect(0.0F, 0.0F, 1.0F, 1.0F, rgb_t(150, 5, 3, 2), PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
  
  	// draw the menu proper
  	draw(m_process_flags);
@@ -29,7 +29,7 @@
 +		float const margin(line_height() / lines); // also above and below, if possible
 +		if (1.0F <= (space - margin))
 +			space -= margin;
-+		m_row_height = line_height() * ((1.0F <= space) ? (std::min)(space, 1.3F) : 1.15F);
++		m_row_height = line_height() * ((1.0F <= space) ? (std::min)(space, (float(target().height()) > (1.6F * float(target().width()))) ? 1.8F : 1.3F) : 1.15F);
 +		visible_main_menu_height = m_row_height * float(m_items.size());
 +	}
 +	// END DAV HACK
@@ -441,12 +441,24 @@
  //-------------------------------------------------
  //  extra_text_draw_box - generically adds header
  //  or footer text
-@@ -2183,6 +2296,8 @@
+@@ -2183,11 +2296,20 @@
  
  void menu::draw_background()
  {
-+	container().add_quad(0.0F, 0.0F, 1.0F, 1.0F, rgb_t::white(), m_global_state.backdrop_texture(), PRIMFLAG_BLENDMODE(BLENDMODE_NONE)); // DAV HACK
++	container().add_quad(0.0F, 0.0F, 1.0F, 1.0F, rgb_t::white(), m_global_state.backdrop_texture(int((line_height() * float(target().height())) + 0.5F)), PRIMFLAG_BLENDMODE(BLENDMODE_NONE)); // DAV HACK
 +
  	// draw background image if available
  	if (ui().options().use_background_image() && m_global_state.bgrnd_bitmap() && m_global_state.bgrnd_bitmap()->valid())
  		container().add_quad(0.0F, 0.0F, 1.0F, 1.0F, rgb_t::white(), m_global_state.bgrnd_texture(), PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
+ }
+ 
++void menu::draw_background_top(float bottom)
++{
++	container().add_shape(
++			{ 0.0F, 0.0F, 1.0F, 0.0F, 1.0F, bottom, 0.0F, bottom }, { 0.0F, 0.0F, 1.0F, 0.0F, 1.0F, bottom, 0.0F, bottom },
++			rgb_t::white(), m_global_state.backdrop_texture(int((line_height() * float(target().height())) + 0.5F)), PRIMFLAG_BLENDMODE(BLENDMODE_NONE), 1.0F, 1.0F);
++}
++
+ 
+ //-------------------------------------------------
+ //  extra_text_position - given extra text that has

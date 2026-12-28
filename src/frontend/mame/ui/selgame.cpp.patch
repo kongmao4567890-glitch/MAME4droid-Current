@@ -667,10 +667,7 @@
 +			found[kind].emplace_back(info);
 +	}
 +	for (int kind = 0; system_search::NONE > kind; ++kind)
- 	{
--		auto const &sorted(m_persistent_data.sorted_list());
--		m_searchlist.reserve(sorted.size());
--		for (ui_system_info const &info : sorted)
++	{
 +		for (ui_system_info const &info : found[kind])
 +		{
 +			if (MAX_VISIBLE_SEARCH > m_displaylist.size())
@@ -683,7 +680,10 @@
 +	// nothing has it: list what looks similar, in case it was misspelt
 +	m_searchlist.clear();
 +	for (ui_system_info const &info : sorted)
-+	{
+ 	{
+-		auto const &sorted(m_persistent_data.sorted_list());
+-		m_searchlist.reserve(sorted.size());
+-		for (ui_system_info const &info : sorted)
 +		if (shown(info))
  			m_searchlist.emplace_back(1.0, std::ref(info));
  	}
@@ -703,7 +703,7 @@
  }
  
  
-@@ -1015,29 +1381,132 @@
+@@ -1015,29 +1381,143 @@
  
  void menu_select_game::make_topbox_text(std::string &line0, std::string &line1, std::string &line2) const
  {
@@ -725,8 +725,7 @@
 +		credits.clear();
 +	line0 = string_format(_("MAME4droid\t%1$d games"), m_available_items);
 +	if (!f_archives.empty())
- 	{
--		line1.clear();
++	{
 +		line1 = string_format(_("Looking for more versions in ROM archives: %1$d%%"), int(100 * f_archives_done / f_archives.size()));
 +		return;
 +	}
@@ -765,7 +764,8 @@
 +	machine_filter::type const type(m_persistent_data.filter_data().get_current_filter_type());
 +	current = std::distance(std::begin(TAB_FILTERS), std::find(std::begin(TAB_FILTERS), std::end(TAB_FILTERS), type));
 +	if (std::size(TAB_FILTERS) > current)
-+	{
+ 	{
+-		line1.clear();
 +		result.emplace_back(_("More Filters"));
  	}
  	else
@@ -778,10 +778,22 @@
 -			line1 = string_format(_("Search: %1$s_"), m_search);
 +		char const *const text(it ? it->filter_text() : nullptr);
 +		result.emplace_back((text && *text) ? std::string(text) : std::string(machine_filter::display_name(type)));
-+	}
+ 	}
 +	if (stack_has_special_main_menu())
 +		result.emplace_back(_("Settings"));
 +	return result;
++}
+ 
+-	line2.clear();
++game_driver const *menu_select_game::item_driver(int index) const
++{
++	void const *const ref(item(index).ref());
++	if (uintptr_t(ref) <= m_skip_main_items)
++		return nullptr;
++	if (!m_populated_favorites)
++		return reinterpret_cast<ui_system_info const *>(ref)->driver;
++	ui_software_info const &software(*reinterpret_cast<ui_software_info const *>(ref));
++	return software.startempty ? software.driver : nullptr;
 +}
 +
 +void menu_select_game::tab_selected(int index)
@@ -790,7 +802,7 @@
 +	{
 +		m_search.clear();
 +		set_filter(TAB_FILTERS[index]);
- 	}
++	}
 +	else if (std::size(TAB_FILTERS) == index)
 +	{
 +		toggle_left_panel();
@@ -814,8 +826,7 @@
 +//-------------------------------------------------
 +//  first system for each letter
 +//-------------------------------------------------
- 
--	line2.clear();
++
 +void menu_select_game::populate_index()
 +{
 +	m_index_items.clear();

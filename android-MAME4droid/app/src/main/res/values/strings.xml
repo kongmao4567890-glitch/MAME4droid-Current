@@ -671,4 +671,6 @@
     <string name="title_define_keys">MAME4droid Define Buttons</string>
     <string name="title_list_keys">MAME4droid Controller Buttons</string>
     <string name="title_key_select">Select Key</string>
+	<string name="pref_list_hide_controller_title">Hide the pad in the game list</string>
+	<string name="pref_list_hide_controller_summary">The list of games and its menus are for touching: they get the whole display, and the virtual controls appear when a game starts</string>
 </resources>

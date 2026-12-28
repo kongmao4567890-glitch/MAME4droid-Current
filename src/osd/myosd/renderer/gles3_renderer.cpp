@@ -858,6 +858,9 @@ void gles3_renderer::sync_state(const render_primitive_list* primlist, bool in_m
         lp.bounds = prim.bounds;
         lp.color = prim.color;
         lp.texcoords = prim.texcoords;
+        lp.has_corners = prim.has_corners;
+        if (prim.has_corners)
+            std::copy(std::begin(prim.corners), std::end(prim.corners), std::begin(lp.corners));
         lp.flags = prim.flags;
         lp.width = prim.width;
         lp.texture = nullptr;
@@ -1955,6 +1958,14 @@ void gles3_renderer::process_quad_primitive(const local_primitive& prim, bool is
     m_quad_verts[2] = prim.bounds.x0; m_quad_verts[3] = prim.bounds.y1;
     m_quad_verts[4] = prim.bounds.x1; m_quad_verts[5] = prim.bounds.y1;
     m_quad_verts[6] = prim.bounds.x1; m_quad_verts[7] = prim.bounds.y0;
+    if (prim.has_corners) {
+        // top left, bottom left, bottom right, top right
+        static constexpr int order[4] = { 0, 3, 2, 1 };
+        for (int i = 0; i < 4; i++) {
+            m_quad_verts[2 * i] = prim.corners[2 * order[i]];
+            m_quad_verts[2 * i + 1] = prim.corners[2 * order[i] + 1];
+        }
+    }
 
     if (prim.texture) {
         const render_quad_texuv& texuv = prim.texcoords;

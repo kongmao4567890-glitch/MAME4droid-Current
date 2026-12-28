@@ -136,6 +136,7 @@ static std::string myosd_droid_overlay_effect;
 static std::string myosd_droid_language;
 static pthread_mutex_t search_mutex = PTHREAD_MUTEX_INITIALIZER;
 static bool myosd_droid_search_requested = false;   // by the list, for the app to see
+static bool myosd_droid_options_requested = false;
 static bool myosd_droid_search_pending = false;     // by the app, for the list to take
 static std::string myosd_droid_search_shown;
 static std::string myosd_droid_search_text;
@@ -593,10 +594,11 @@ int myosd_droid_getMyValue(int key, int i) {
             return myosd_droid_inGame;
         case com_seleuco_mame4droid_Emulator_SEARCH_REQUEST: {
             pthread_mutex_lock(&search_mutex);
-            bool const requested = myosd_droid_search_requested;
+            int const requested = myosd_droid_search_requested ? 1 : myosd_droid_options_requested ? 2 : 0;
             myosd_droid_search_requested = false;
+            myosd_droid_options_requested = false;
             pthread_mutex_unlock(&search_mutex);
-            return requested ? 1 : 0;
+            return requested;
         }
         case com_seleuco_mame4droid_Emulator_PREVIEW_WANTED:
             return myosd_preview_wanted();
@@ -1636,6 +1638,12 @@ void myosd_request_search(char const *text) {
     pthread_mutex_lock(&search_mutex);
     myosd_droid_search_shown = text;
     myosd_droid_search_requested = true;
+    pthread_mutex_unlock(&search_mutex);
+}
+
+void myosd_request_options() {
+    pthread_mutex_lock(&search_mutex);
+    myosd_droid_options_requested = true;
     pthread_mutex_unlock(&search_mutex);
 }
 

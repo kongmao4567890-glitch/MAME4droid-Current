@@ -189,7 +189,7 @@ public class Emulator {
 	 * replacements that behave the same, 2 also sets with undumped extras. */
 	final static public int ROMCOMPAT = 89;
 	// 1 once after a tap on the search field of the list of games
-	final static public int SEARCH_REQUEST = 90;
+	final static public int SEARCH_REQUEST = 90; // 1 for the search, 2 for the options
 	// share of an upright area for the list of games, percent (0: keep the 4:3 one)
 	final static public int PORTRAIT_FILL = 91;
 	// 1 while the list shows a game running, see PreviewService
@@ -281,6 +281,13 @@ public class Emulator {
 	private static AudioTrack audioTrack = null;
 
 	private static boolean isDebug = false;
+
+	// from the moment a game starts until the list is back
+	private static volatile boolean playing = false;
+
+	public static boolean isPlaying() {
+		return playing;
+	}
 
 	private static boolean inMenu = false;
 	private static boolean oldInMenu = false;
@@ -476,10 +483,27 @@ public class Emulator {
 				oldInMenu = inMenu;
 				if (mm.getPreviewHelper() != null)
 					mm.getPreviewHelper().update(inMenu && Emulator.getValue(Emulator.PREVIEW_WANTED) == 1, inMenu);
-				if (inMenu && Emulator.getValue(Emulator.SEARCH_REQUEST) == 1) {
+				// the pad comes and goes with the game
+				if (Emulator.isInGame() != playing) {
+					playing = !playing;
 					mm.runOnUiThread(new Runnable() {
 						public void run() {
-							com.seleuco.mame4droid.helpers.SearchDialog.show(mm);
+							mm.getMainHelper().updateMAME4droid();
+						}
+					});
+				}
+
+				final int request = inMenu ? Emulator.getValue(Emulator.SEARCH_REQUEST) : 0;
+				if (request != 0) {
+					mm.runOnUiThread(new Runnable() {
+						public void run() {
+							if (request == 1) {
+								com.seleuco.mame4droid.helpers.SearchDialog.show(mm);
+							} else if (!Emulator.isInOptions()) {
+								com.seleuco.mame4droid.input.GameController.rememberOptionKey(null);
+								Emulator.setInOptions(true);
+								mm.showDialog(com.seleuco.mame4droid.helpers.DialogHelper.DIALOG_OPTIONS);
+							}
 						}
 					});
 				}

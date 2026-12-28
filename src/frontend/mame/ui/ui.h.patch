@@ -8,7 +8,7 @@
  #include <any>
  #include <cassert>
  #include <chrono>
-@@ -59,9 +60,17 @@
+@@ -59,9 +60,58 @@
  #define UI_LINE_WIDTH           (1.0F / 500.0F)
  
  /* handy colors */
@@ -16,20 +16,61 @@
 -#define UI_YELLOW_COLOR         rgb_t(0xef,0xcc,0x7a,0x28)
 -#define UI_RED_COLOR            rgb_t(0xef,0xb2,0x00,0x00)
 +// DAV HACK: calmer ones that go with the rest
-+#define UI_GREEN_COLOR          rgb_t(0xf4,0x1c,0x3f,0x57)
-+#define UI_YELLOW_COLOR         rgb_t(0xf4,0x7d,0x58,0x1a)
-+#define UI_RED_COLOR            rgb_t(0xf4,0x86,0x2b,0x33)
++#define UI_GREEN_COLOR          (ui::palette().ok)
++#define UI_YELLOW_COLOR         (ui::palette().doubtful)
++#define UI_RED_COLOR            (ui::palette().bad)
 +
-+#define UI_ACCENT_COLOR         rgb_t(0xff,0x3d,0xb2,0xe8)      // what is chosen or can be adjusted
-+#define UI_ACCENT_DARK_COLOR    rgb_t(0xff,0x1b,0x6f,0x9c)      // the same behind white text
-+#define UI_RAISED_COLOR         rgb_t(0xff,0x26,0x30,0x4a)      // fields and buttons on a panel
-+#define UI_GOLD_COLOR           rgb_t(0xff,0xff,0xc2,0x4b)
-+#define UI_DIM_COLOR            rgb_t(0xff,0x93,0xa3,0xbd)
-+#define UI_RULE_COLOR           rgb_t(0x2a,0xff,0xff,0xff)      // lines between things
++#define UI_ACCENT_COLOR         (ui::palette().accent)      // what is chosen or can be adjusted
++#define UI_ACCENT_DARK_COLOR    (ui::palette().accent_dark)      // the same behind white text
++#define UI_RAISED_COLOR         (ui::palette().raised)      // fields and buttons on a panel
++#define UI_GOLD_COLOR           (ui::palette().gold)
++#define UI_DIM_COLOR            (ui::palette().dim)
++#define UI_RULE_COLOR           (ui::palette().rule)      // lines between things
++#define UI_ACCENT2_COLOR        (ui::palette().accent2)      // what is chosen shades from the accent to this
++#define UI_ON_ACCENT_COLOR      (ui::palette().on_accent)      // text on that
++#define UI_PRIMARY_COLOR        (ui::palette().primary)      // the one that runs, and what starts something
++#define UI_HEADING_COLOR        (ui::palette().heading)
++#define UI_INK_COLOR            (ui::palette().text)
++
++// DAV HACK: the colours of everything, by day and by night
++namespace ui {
++
++struct ui_palette
++{
++	bool dark, flat;                        // flat: no bar floats above the page
++	rgb_t ok, doubtful, bad;                // behind text about how well something works
++	rgb_t accent, accent2, on_accent, accent_dark, raised, gold, dim, rule, primary, on_primary, heading;
++	rgb_t text, panel, border, clone, dipsw, mousedown_bg, mousedown, mouseover_bg, mouseover, selected_bg, selected, slider, subitem, unavailable;
++	rgb_t switch_off, knob_off;
++
++	// the page of the list, and what is right on it
++	rgb_t on_page, on_page_dim, card, card_top, card_chosen, line;
++	rgb_t page_top, page_bottom, wave;      // from the top to the bottom, with waves if they show
++	bool glow;                              // or light from the top that fades out in two steps
++	rgb_t backdrop[3];
++	int pattern;                            // or a pattern, and darker corners
++	rgb_t pattern_color, corners;
++
++	/// The page's colour at a place on the display, without its pattern.
++	rgb_t page_color(float x, float y) const;
++};
++
++ui_palette const &palette();
++/// Skins are those of the EX emulators, some are only light or dark. This changes when it does.
++void set_palette(int skin, bool dark);
++int palette_revision();
++int skin_count();
++char const *skin_name(int skin);
++rgb_t skin_color(int skin);
++/// Draws the page, for a line of text of that height.
++void render_page(bitmap_argb32 &dest, ui_palette const &colors, int line);
++
++} // namespace ui
++// END DAV HACK
  
  
  /***************************************************************************
-@@ -76,6 +85,7 @@
+@@ -76,6 +126,7 @@
  public:
  	rgb_t border_color() const { return m_border_color; }
  	rgb_t background_color() const { return m_background_color; }
@@ -37,7 +78,7 @@
  	rgb_t gfxviewer_bg_color() const { return m_gfxviewer_bg_color; }
  	rgb_t unavailable_color() const { return m_unavailable_color; }
  	rgb_t text_color() const { return m_text_color; }
-@@ -91,11 +101,12 @@
+@@ -91,11 +142,12 @@
  	rgb_t dipsw_color() const { return m_dipsw_color; }
  	rgb_t slider_color() const { return m_slider_color; }
  
@@ -51,7 +92,7 @@
  	rgb_t m_gfxviewer_bg_color;
  	rgb_t m_unavailable_color;
  	rgb_t m_text_color;
-@@ -152,6 +163,26 @@
+@@ -152,6 +204,26 @@
  	bool single_step() const { return m_single_step; }
  	ui_options &options() { return m_ui_options; }
  	ui_colors &colors() { return m_ui_colors; }
@@ -78,13 +119,16 @@
  	ui::machine_info &machine_info() const { assert(m_machine_info); return *m_machine_info; }
  
  	// setters
-@@ -178,6 +209,13 @@
+@@ -178,6 +250,16 @@
  	// drawing boxes and text
  	void draw_outlined_box(render_container &container, float x0, float y0, float x1, float y1, rgb_t backcolor);
  	void draw_outlined_box(render_container &container, float x0, float y0, float x1, float y1, rgb_t fgcolor, rgb_t bgcolor);
 +	// DAV HACK: boxes with round corners; the radius is in lines of text
 +	enum : unsigned { ROUND_TOP = 3U, ROUND_BOTTOM = 12U, ROUND_LEFT = 5U, ROUND_RIGHT = 10U, ROUND_ALL = 15U };
 +	void draw_round_box(render_container &container, float x0, float y0, float x1, float y1, rgb_t color, float radius = 0.38F, unsigned corners = ROUND_ALL);
++	/// Paper or dark, as set or as the system has it; games always have the dark one below their menus.
++	void choose_palette();
++	void draw_gradient_box(render_container &container, float x0, float y0, float x1, float y1, rgb_t left, rgb_t right, float radius = 10.0F);
 +	void draw_round_frame(render_container &container, float x0, float y0, float x1, float y1, rgb_t color, float radius = 0.38F, float width = 1.0F);
 +	void draw_shadow(render_container &container, float x0, float y0, float x1, float y1, float radius = 0.38F);
 +	void draw_switch(render_container &container, float x0, float y0, float x1, float y1, bool on);
@@ -92,7 +136,7 @@
  	void draw_textured_box(render_container &container, float x0, float y0, float x1, float y1, rgb_t backcolor, rgb_t linecolor, render_texture *texture = nullptr, uint32_t flags = PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
  	void draw_text(render_target &target, std::string_view buf, float x, float y);
  	void draw_text_full(render_target &target, std::string_view origs, float x, float y, float origwrapwidth, ui::text_layout::text_justify justify, ui::text_layout::word_wrapping wrap, draw_mode draw, rgb_t fgcolor, rgb_t bgcolor, float *totalwidth = nullptr, float *totalheight = nullptr);
-@@ -305,6 +343,7 @@
+@@ -305,6 +387,7 @@
  	osd_ticks_t             m_showfps_end;
  	bool                    m_show_profiler;
  	osd_ticks_t             m_popup_text_end;
@@ -100,7 +144,7 @@
  	osd_ticks_t             m_last_frame_update;
  	std::unique_ptr<uint8_t []> m_non_char_keys_down;
  
-@@ -312,7 +351,11 @@
+@@ -312,7 +395,11 @@
  	active_pointer_vector   m_active_pointers;
  	display_pointer_vector  m_display_pointers;
  	bitmap_argb32           m_mouse_bitmap;
@@ -112,7 +156,7 @@
  	bool                    m_pointers_changed;
  
  	ui_options              m_ui_options;
-@@ -348,6 +391,11 @@
+@@ -348,6 +435,11 @@
  	void decrease_frameskip();
  	void config_load_warnings(config_type cfg_type, config_level cfg_level, util::xml::data_node const *parentnode);
  	void config_save_warnings(config_type cfg_type, util::xml::data_node *parentnode);

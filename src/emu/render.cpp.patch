@@ -1,0 +1,97 @@
+--- a/render.cpp
++++ b/render.cpp
+@@ -217,6 +217,7 @@
+ {
+ 	// do not clear m_next!
+ 	memset(&type, 0, uintptr_t(&texcoords + 1) - uintptr_t(&type));
++	has_corners = false; // DAV HACK
+ }
+ 
+ 
+@@ -670,6 +671,31 @@
+ }
+ 
+ 
++// DAV HACK
++//-------------------------------------------------
++//  add_shape - add a picture between any four
++//  corners
++//-------------------------------------------------
++
++void render_container::add_shape(float const (&corners)[8], float const (&uv)[8], rgb_t argb, render_texture *texture, u32 flags, float width, float height)
++{
++	item &newitem = add_generic(
++			CONTAINER_ITEM_QUAD,
++			std::min({ corners[0], corners[2], corners[4], corners[6] }), std::min({ corners[1], corners[3], corners[5], corners[7] }),
++			std::max({ corners[0], corners[2], corners[4], corners[6] }), std::max({ corners[1], corners[3], corners[5], corners[7] }),
++			argb);
++	newitem.m_texture = texture;
++	newitem.m_flags = flags;
++	newitem.m_shape = int(m_shapes.size());
++	shape &added(m_shapes.emplace_back());
++	std::copy(std::begin(corners), std::end(corners), std::begin(added.corners));
++	std::copy(std::begin(uv), std::end(uv), std::begin(added.uv));
++	added.width = width;
++	added.height = height;
++}
++// END DAV HACK
++
++
+ //-------------------------------------------------
+ //  add_char - add a char item to this container
+ //-------------------------------------------------
+@@ -800,6 +826,7 @@
+ 	newitem->m_internal = 0;
+ 	newitem->m_width = 0;
+ 	newitem->m_texture = nullptr;
++	newitem->m_shape = -1; // DAV HACK
+ 
+ 	// add the item to the container
+ 	return m_itemlist.append(*newitem);
+@@ -2611,6 +2638,46 @@
+ 				// normalize the bounds
+ 				normalize_bounds(prim->bounds);
+ 
++				// DAV HACK: not a rectangle, the renderer does the rest
++				if (0 <= curitem.m_shape)
++				{
++					render_container::shape const &shape(container.m_shapes[curitem.m_shape]);
++					bool const swapped(container_xform.orientation & ORIENTATION_SWAP_XY);
++					prim->has_corners = true;
++					for (int i = 0; 4 > i; ++i)
++					{
++						float x(shape.corners[2 * i]), y(shape.corners[(2 * i) + 1]);
++						if (swapped)
++							std::swap(x, y);
++						if (container_xform.orientation & ORIENTATION_FLIP_X)
++							x = 1.0F - x;
++						if (container_xform.orientation & ORIENTATION_FLIP_Y)
++							y = 1.0F - y;
++						prim->corners[2 * i] = xoffs + (x * xscale);
++						prim->corners[(2 * i) + 1] = yoffs + (y * yscale);
++					}
++					prim->texcoords.tl = render_texuv{ shape.uv[0], shape.uv[1] };
++					prim->texcoords.tr = render_texuv{ shape.uv[2], shape.uv[3] };
++					prim->texcoords.br = render_texuv{ shape.uv[4], shape.uv[5] };
++					prim->texcoords.bl = render_texuv{ shape.uv[6], shape.uv[7] };
++					if (curitem.texture())
++					{
++						int const width(std::clamp(int((shape.width * (swapped ? yscale : xscale)) + 0.5F), 1, m_maxtexwidth));
++						int const height(std::clamp(int((shape.height * (swapped ? xscale : yscale)) + 0.5F), 1, m_maxtexheight));
++						curitem.texture()->get_scaled(width, height, prim->texture, list, curitem.flags());
++						prim->texture.palette = curitem.texture()->get_adjusted_palette(container, prim->texture.palette_length);
++						prim->flags |= PRIMFLAG_TEXFORMAT(curitem.texture()->format());
++					}
++					else
++					{
++						prim->texture.base = nullptr;
++					}
++					prim->flags |= (curitem.flags() & ~(PRIMFLAG_TEXORIENT_MASK | PRIMFLAG_BLENDMODE_MASK | PRIMFLAG_TEXFORMAT_MASK | PRIMFLAG_PACKABLE)) | PRIMFLAG_BLENDMODE(PRIMFLAG_GET_BLENDMODE(curitem.flags()));
++					clipped = (prim->bounds.x1 <= cliprect.x0) || (prim->bounds.x0 >= cliprect.x1) || (prim->bounds.y1 <= cliprect.y0) || (prim->bounds.y0 >= cliprect.y1);
++					break;
++				}
++				// END DAV HACK
++
+ 				// get the scaled bitmap and set the resulting palette
+ 				if (curitem.texture() != nullptr)
+ 				{

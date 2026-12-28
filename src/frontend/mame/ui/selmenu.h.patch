@@ -1,6 +1,6 @@
 --- a/selmenu.h
 +++ b/selmenu.h
-@@ -171,6 +171,25 @@
+@@ -171,6 +171,29 @@
  		return (uintptr_t(selected_ref) > m_skip_main_items) ? selected_ref : m_prev_selected;
  	}
  
@@ -12,6 +12,10 @@
 +	/// How many systems are listed at a time is a setting of its own for this.
 +	/// Whether the target is upright: pictures and information go below the list.
 +	bool stacked() const { return m_stacked; }
++	/// Whether it has a whole upright display for itself, see seltall.ipp.
++	bool tall() const { return m_tall; }
++	/// The system an item stands for, if it is one.
++	virtual game_driver const *item_driver(int index) const { return nullptr; }
 +	// END DAV HACK
 +
 +	// DAV HACK: how a system is listed - grey, with the reason, if it can't be played
@@ -26,7 +30,7 @@
  	bool show_left_panel() const { return !(m_panels_status & HIDE_LEFT_PANEL); }
  	bool show_right_panel() const { return !(m_panels_status & HIDE_RIGHT_PANEL); }
  	u8 right_panel() const { return m_right_panel; }
-@@ -193,6 +212,7 @@
+@@ -193,6 +216,7 @@
  	int         m_available_items;
  	int         m_skip_main_items;
  	void        *m_prev_selected;
@@ -34,7 +38,7 @@
  	int         m_total_lines;
  	int         m_topline_datsview;
  	int         m_filter_highlight;
-@@ -212,7 +232,12 @@
+@@ -212,7 +236,17 @@
  		RIGHT_TRACK_LINE,
  		RIGHT_SWITCH,
  		RIGHT_DRAG,
@@ -44,10 +48,15 @@
 +		SEARCH_TRACK, // DAV HACK
 +		TAB_TRACK,
 +		INDEX_TRACK,
++		TALL_BUTTON,
++		TALL_ITEM,
++		TALL_DRAG,
++		TALL_LETTERS,
++		TALL_PICTURE,
  		DIVIDER_TRACK
  	};
  
-@@ -238,7 +263,13 @@
+@@ -238,7 +272,13 @@
  		void set_snapx_driver(game_driver const *value) { m_snapx_driver = value; }
  		void set_snapx_software(ui_software_info const *software) { m_snapx_software = software; }
  
@@ -62,7 +71,7 @@
  
  		bitmap_vector const &toolbar_bitmaps() { return m_toolbar_bitmaps; }
  		texture_ptr_vector const &toolbar_textures() { return m_toolbar_textures; }
-@@ -251,7 +282,8 @@
+@@ -251,7 +291,8 @@
  		game_driver const       *m_snapx_driver;
  		ui_software_info const  *m_snapx_software;
  
@@ -72,12 +81,15 @@
  
  		bitmap_vector           m_toolbar_bitmaps;
  		texture_ptr_vector      m_toolbar_textures;
-@@ -291,10 +323,25 @@
+@@ -291,10 +332,121 @@
  	float right_arrows_bottom() const noexcept { return m_right_heading_top + (0.9F * line_height()); }
  	float left_divider_left() const noexcept { return lr_border() + m_left_panel_width; }
  	float left_divider_right() const noexcept { return lr_border() + m_left_panel_width + m_divider_width; }
 -	float right_divider_left() const noexcept { return 1.0F - lr_border() - m_right_panel_width - m_divider_width; }
 -	float right_divider_right() const noexcept { return 1.0F - lr_border() - m_right_panel_width; }
++	// DAV HACK: height of a line of the filters, and of the text in it
++	float left_line_height() const noexcept { return m_tall ? (2.0F * line_height()) : m_info_line_height; }
++	float left_text_height() const noexcept { return m_tall ? line_height() : m_info_line_height; }
 +	// DAV HACK: the right panel may be below the list, with the divider between them
 +	float right_divider_left() const noexcept { return m_stacked ? (1.0F - lr_border()) : (1.0F - lr_border() - m_right_panel_width - m_divider_width); }
 +	float right_divider_right() const noexcept { return m_stacked ? (1.0F - lr_border()) : (1.0F - lr_border() - m_right_panel_width); }
@@ -95,12 +107,105 @@
  	bool snapx_valid() const { return m_cache.snapx_bitmap().valid(); }
 +	bool draw_preview(ui_system_info const &system, bool settled); // DAV HACK
 +	void draw_card(std::string_view title, std::string_view text);
++	std::pair<std::tuple<unsigned, int, bool> const *, unsigned> toolbar() const;
++
++	// the list on a whole upright display, see seltall.ipp
++	class tall_actions;
++	class tall_looks;
++	using tall_texture = std::unique_ptr<render_texture, std::function<void (render_texture *)> >;
++	tall_texture make_tall_texture(texture_scaler_func scaler, void *param = nullptr);
++	static constexpr int TALL_RIM = 2;      // pixels around the front of a box
++	static constexpr float TALL_TURNED = 0.42F;
++	struct tall_box
++	{
++		bitmap_argb32   picture;            // or none, for one made of the name
++		u32             hash = 0;
++		std::string     name, about;
++		render_font *   font = nullptr;
++		tall_texture    front;
++		bool            looked = false;     // for files of it
++		int             used = 0;           // when it was last on the display
++	};
++	static void tall_draw_front(bitmap_argb32 &front, tall_box const &box);
++	static void tall_render_front(bitmap_argb32 &dest, bitmap_argb32 &source, const rectangle &sbounds, void *param);
++	static void tall_render_glow(bitmap_argb32 &dest, bitmap_argb32 &source, const rectangle &sbounds, void *param);
++	static void tall_render_band(bitmap_argb32 &dest, bitmap_argb32 &source, const rectangle &sbounds, void *param);
++	void draw_tall_box(tall_box &box, float x0, float y0, float x1, float y1, float yaw, float pitch, float alpha, float sheen);
++	static float tall_time();
++	void tall_glow(float x, float y, float rx, float ry, rgb_t color, float until = 2.0F);
++	template <typename T> void tall_lights(T &&callback);
++	void draw_tall_lights(float until);
++	void draw_tall_dust(float until);
++	void draw_tall_sparks();
++	struct tall_state
++	{
++		enum : int { OPTIONS, SEARCH, CLEAR, VIEW, SKIN, MORE, START, FAVORITE, SPEED, ABOUT, CLOSE, TAB };
++		struct hit { int what; float x0, y0, x1, y1; };
++
++		std::vector<hit> hits;
++		float pad = 0.0F, bar_top = 0.0F, bar_bottom = 0.0F, tabs_top = 0.0F, note_top = 0.0F;
++		bool note_beside = false;
++		bool card = false;
++		int closed_for = -1;
++		float card_left = 0.0F, card_right = 1.0F, card_top = 0.0F, picture_bottom = 0.0F, card_bottom = 0.0F, content_top = 0.0F;
++		float left = 0.0F, right = 1.0F, letters_left = 1.0F, letters_top = 0.0F, letter_height = 1.0F;
++		int columns = 1;
++		float gap = 0.0F, cell_width = 1.0F, cell_height = 1.0F, cover_height = 1.0F;
++		float position = 0.0F, first_position = 0.0F, last_position = 0.0F, base_position = 0.0F; // in rows
++		int first = 0, last = 0;
++		int shown_items = -1, shown_shape = 0, shown_selection = -1;
++		float base_size = 0.0F;
++		int base_topline = 0;
++		bool resizing = false;
++		int pending_key = 0;
++		std::chrono::steady_clock::time_point pressed_at, scrolled_at;
++		bool looked_for_folders = false;
++		std::vector<std::string> folders;
++		std::map<std::uintptr_t, tall_box> covers;
++		int frame = 0, downloaded = -1;
++		game_driver const *pictured = nullptr;
++		tall_texture glow, band;
++		std::vector<tall_texture> old_textures;  // still on the display
++		bool shown_wall = false;
++		int facing = -1, last_facing = -1;      // the one that turns to the front, and the last one, turning back
++		std::chrono::steady_clock::time_point facing_since, wall_since, tab_since, sparks_since;
++		int shown_tab = -1;
++		float tab_from = 0.0F, tab_from_width = 0.0F, tab_x = 0.0F, tab_width = 0.0F;
++		float sparks_x = 0.0F, sparks_y = 0.0F;
++		u32 sparks_seed = 0;
++	};
++	void place_tall();
++	void draw_tall(u32 flags);
++	void draw_tall_bar(u32 flags);
++	void draw_tall_card(u32 flags);
++	void draw_tall_items(u32 flags);
++	void draw_tall_letters(u32 flags);
++	void tall_text(std::string_view text, float x, float y, float width, text_layout::text_justify justify, rgb_t color, float size, text_layout::word_wrapping wrap = text_layout::word_wrapping::TRUNCATE);
++	void tall_icon(unsigned icon, float x, float y, float size, rgb_t color);
++	bool tall_hit(int what, float x0, float y0, float x1, float y1);
++	void tall_corners(float x0, float y0, float x1, float y1, float radius, unsigned corners);
++	void tall_thumb(float x0, float y0, float x1, float y1, tall_box const &box);
++	tall_box &tall_cover_of(game_driver const *driver, std::string_view name, std::string_view about);
++	void tall_set_cover(game_driver const &driver, bitmap_argb32 &source, bool whole);
++	void tall_look_for_covers();
++	int tall_item_at(float x, float y) const;
++	std::tuple<int, bool, bool> tall_pointer_updated(bool changed, ui_event const &uievt);
++	std::tuple<int, bool, bool> tall_down(ui_event const &uievt);
++	std::tuple<int, bool, bool> tall_letters(ui_event const &uievt);
++	std::tuple<int, bool, bool> tall_picture(ui_event const &uievt);
++	int tall_button(int what);
++	void tall_more();
++	void tall_skins();
++	void animate_tall_wall();
++	void tall_held(int index);
++	void tall_tick(event &ev);
++	bool tall_keys(int &iptkey);
 +	void draw_header(std::string_view title, std::string_view text, float x1, float y1, float x2);
 +	std::tuple<int, bool, bool> update_picture_track(bool changed, ui_event const &uievt); // DAV HACK
  
  	void draw_divider(u32 flags, float x1, bool right);
  
-@@ -312,6 +359,12 @@
+@@ -312,6 +464,12 @@
  	virtual void show_config_menu(int index) = 0;
  
  	virtual bool accept_search() const { return true; }
@@ -113,7 +218,7 @@
  	void select_prev()
  	{
  		if (!m_prev_selected)
-@@ -340,6 +393,7 @@
+@@ -340,6 +498,7 @@
  	std::pair<bool, bool> next_info_view();
  	std::pair<bool, bool> previous_info_view();
  
@@ -121,7 +226,7 @@
  	void draw_toolbar(u32 flags, float x1, float y1, float x2, float y2);
  	void draw_star(float x0, float y0);
  	void draw_icon(int linenum, void *selectedref, float x1, float y1);
-@@ -367,6 +421,22 @@
+@@ -367,6 +526,22 @@
  	std::tuple<int, bool, bool> update_right_switch(bool changed, ui_event const &uievt);
  	std::tuple<int, bool, bool> update_right_drag(bool changed, ui_event const &uievt);
  	std::tuple<int, bool, bool> update_toolbar_track(bool changed, ui_event const &uievt);
@@ -144,7 +249,7 @@
  	std::tuple<int, bool, bool> update_divider_track(bool changed, ui_event const &uievt);
  
  	bool main_force_visible_selection();
-@@ -412,6 +482,39 @@
+@@ -412,6 +587,42 @@
  		return false;
  	}
  
@@ -178,6 +283,9 @@
 +	float                                   m_search_clear_left = 0.0F;
 +	bool                                    m_stacked = false;
 +	bool                                    m_stacked_panel = false;
++	bool                                    m_tall = false;
++	tall_state                              m_t;
++	bool                                    m_tap_stopped_list = false;
 +	std::pair<float, float>                 m_right_vbounds;
 +	// END DAV HACK
 +

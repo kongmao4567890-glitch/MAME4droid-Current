@@ -59,6 +59,7 @@ int myosd_droid_adjust_ui_font_rows(int current);
 // Search: the list of games asks the app for a text (a touch on the search field),
 // and gets it as typed characters, with 0x18 (cancel) first to replace what is there
 void myosd_request_search(char const *text);
+void myosd_request_options();
 bool myosd_take_search_text(std::string &text);
 
 // Netplay specific helpers (C++ linkage; see myosd_droid.cpp's Netplay

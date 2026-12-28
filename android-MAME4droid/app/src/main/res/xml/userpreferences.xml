@@ -975,6 +975,10 @@
 			android:title="@string/pref_touch_controller_visible_title" android:summary="@string/pref_touch_controller_visible_summary"
 			android:defaultValue="true" />
 
+		<CheckBoxPreference android:key="PREF_LIST_HIDE_CONTROLLER"
+			android:title="@string/pref_list_hide_controller_title" android:summary="@string/pref_list_hide_controller_summary"
+			android:defaultValue="true" />
+
 		<CheckBoxPreference android:key="PREF_PORTRAIT_FULLSCREEN"
 			android:title="@string/pref_fullscreen_portrait_title" android:summary="@string/pref_fullscreen_portrait_summary"
 			android:defaultValue="false"

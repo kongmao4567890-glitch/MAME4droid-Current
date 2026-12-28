@@ -626,4 +626,6 @@
     <string name="np_chat_17">😅 이 게임은 정말 못해요</string>
     <string name="np_chat_18">🚪 다른 게임으로 방을 만들게요</string>
     <string name="np_chat_19">😎 미리 말해두는데, 이 게임은 자신 있어요</string>
+	<string name="pref_list_hide_controller_title">게임 목록에서 가상 패드 숨기기</string>
+	<string name="pref_list_hide_controller_summary">게임 목록과 메뉴는 직접 터치하며 전체 화면을 사용합니다. 가상 패드는 게임이 시작되면 나타납니다</string>
 </resources>

@@ -529,7 +529,7 @@
 +void menu_states::draw_button(bool yes, std::string_view text, bool chosen)
 +{
 +	auto const [x0, y0, x1, y1] = button_bounds(yes);
-+	ui().draw_round_box(container(), x0, y0, x1, y1, chosen ? rgb_t(0xff, 0x3a, 0x49, 0x6e) : yes ? UI_ACCENT_DARK_COLOR : UI_RAISED_COLOR, 10.0F);
++	ui().draw_round_box(container(), x0, y0, x1, y1, chosen ? rgb_t(0xff, 0x4d, 0x3c, 0x2b) : yes ? UI_ACCENT_DARK_COLOR : UI_RAISED_COLOR, 10.0F);
 +	draw_text(text, x0, 0.5F * (y0 + y1 - line_height()), x1 - x0, text_layout::text_justify::CENTER, rgb_t::white(), line_height());
  }
  
@@ -583,7 +583,7 @@
 +		bool const chosen(is_selected(i)), pressed((target_type::CARD == m_pressed.first) && (m_pressed.second == i) && !m_dragged);
 +		if (chosen)
 +			ui().draw_round_box(container(), x0 - (0.12F * lx), y0 - (0.12F * line), x1 + (0.12F * lx), y1 + (0.12F * line), UI_ACCENT_COLOR, 0.46F);
-+		ui().draw_round_box(container(), x0, y0, x1, y1, pressed ? rgb_t(0xff, 0x3a, 0x49, 0x6e) : UI_RAISED_COLOR);
++		ui().draw_round_box(container(), x0, y0, x1, y1, pressed ? rgb_t(0xff, 0x4d, 0x3c, 0x2b) : UI_RAISED_COLOR);
 +
 +		float const bottom_of_picture(y0 + m_picture_height);
 +		if (item.name.empty())
@@ -604,7 +604,7 @@
 -			if (err)
 +			if (!item.looked)
 +				look_for_picture(item);
-+			ui().draw_round_box(container(), x0, y0, x1, bottom_of_picture, rgb_t(0xff, 0x08, 0x0b, 0x14), 0.38F, mame_ui_manager::ROUND_TOP);
++			ui().draw_round_box(container(), x0, y0, x1, bottom_of_picture, rgb_t(0xff, 0x0d, 0x09, 0x07), 0.38F, mame_ui_manager::ROUND_TOP);
 +			if (item.texture)
 +			{
 +				// the shape of a monitor, whatever the pixels are like
@@ -639,7 +639,7 @@
 +			// to get rid of it
 +			bool const removing((target_type::REMOVE == m_pressed.first) && (m_pressed.second == i));
 +			float const x(x1 - (0.8F * lx)), y(y0 + (0.8F * line));
-+			ui().draw_round_box(container(), x - (0.5F * lx), y - (0.5F * line), x + (0.5F * lx), y + (0.5F * line), removing ? rgb_t(0xff, 0xc4, 0x3c, 0x45) : rgb_t(0xb8, 0x10, 0x16, 0x26), 10.0F);
++			ui().draw_round_box(container(), x - (0.5F * lx), y - (0.5F * line), x + (0.5F * lx), y + (0.5F * line), removing ? rgb_t(0xff, 0xc4, 0x3c, 0x45) : rgb_t(0xb8, 0x1a, 0x12, 0x0d), 10.0F);
 +			cross(x, y, 0.17F * line, rgb_t::white());
  		}
 -		else if (exclusive_input_pressed(iptkey, IPT_UI_BACK, 0))
@@ -679,7 +679,7 @@
 +		draw_text(util::string_format("%d / %d", m_first_row + 1, rows - m_rows + 1), m_right - (4.0F * lx), footer, 4.0F * lx, text_layout::text_justify::RIGHT, UI_DIM_COLOR, 0.85F * line);
 +		float const x(m_right + (0.25F * lx)), size((m_bottom - m_top) * float(m_rows) / float(rows));
 +		float const y(m_top + ((m_bottom - m_top) * float(m_first_row) / float(rows)));
-+		ui().draw_round_box(container(), x, y, x + (0.14F * lx), y + size, rgb_t(0xff, 0x4a, 0x55, 0x6b), 10.0F);
++		ui().draw_round_box(container(), x, y, x + (0.14F * lx), y + size, rgb_t(0xff, 0x55, 0x46, 0x39), 10.0F);
  	}
 -	else
 +
@@ -687,7 +687,7 @@
 +	if ((question::NONE != m_question) && (m_states.size() > selected_index()))
  	{
 -		return autopause_menu<>::handle_keys(flags, iptkey);
-+		container().add_rect(0.0F, 0.0F, 1.0F, 1.0F, rgb_t(0xa0, 0x04, 0x06, 0x0c), PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
++		container().add_rect(0.0F, 0.0F, 1.0F, 1.0F, rgb_t(0xa0, 0x05, 0x03, 0x02), PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
 +		float const half(8.0F * lx), y0(0.5F - (2.6F * line)), y1(0.5F + (2.6F * line));
 +		ui().draw_shadow(container(), 0.5F - half, y0, 0.5F + half, y1);
 +		ui().draw_outlined_box(container(), 0.5F - half, y0, 0.5F + half, y1, ui().colors().panel_color());

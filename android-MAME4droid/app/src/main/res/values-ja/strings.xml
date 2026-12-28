@@ -626,4 +626,6 @@
     <string name="np_chat_17">😅 このゲームは苦手なんだ</string>
     <string name="np_chat_18">🚪 別のゲームで部屋を作るね</string>
     <string name="np_chat_19">😎 言っとくけど、このゲームは得意だよ</string>
+	<string name="pref_list_hide_controller_title">ゲーム一覧で仮想パッドを隠す</string>
+	<string name="pref_list_hide_controller_summary">ゲーム一覧とメニューは直接タッチで操作し、画面全体を使います。仮想パッドはゲーム開始時に表示されます</string>
 </resources>

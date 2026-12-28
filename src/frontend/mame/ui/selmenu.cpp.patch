@@ -14,12 +14,16 @@
  #include "mameopts.h"
  
  #include "corestr.h"
-@@ -46,8 +48,50 @@
+@@ -46,8 +48,54 @@
  #include "ui/toolbar.ipp"
  
  
 +// DAV HACK: ask the app for the text to search for
 +void myosd_request_search(char const *text);
++void myosd_request_options();
++void myosd_request_covers();
++bool myosd_covers_progress(int &done, int &total);
++void myosd_cover_tilt(float &yaw, float &pitch);
 +// END DAV HACK
 +
 +bool myosd_netplay_is_active(void);
@@ -65,7 +69,26 @@
  namespace {
  
  std::pair<char const *, char const *> RIGHT_PANEL_NAMES[RP_LAST + 1] = {
-@@ -420,7 +464,7 @@
+@@ -103,13 +151,17 @@
+ 	N_("Export displayed list to file"),
+ 	N_("Audit media"),
+ 	N_("Show DATs view"),
++	"",
++	"",
++	N_("App Options"), // DAV HACK
+ };
+ 
+ std::tuple<unsigned, int, bool> SYS_TOOLBAR_BITMAPS[] = {
+ 	{ TOOLBAR_BITMAP_FAVORITE, IPT_UI_FAVORITES, true  },
+ 	{ TOOLBAR_BITMAP_SAVE,     IPT_UI_EXPORT,    false },
+ 	{ TOOLBAR_BITMAP_AUDIT,    IPT_UI_AUDIT,     false },
+-	{ TOOLBAR_BITMAP_INFO,     IPT_UI_DATS,      true  }
++	{ TOOLBAR_BITMAP_INFO,     IPT_UI_DATS,      true  },
++	{ TOOLBAR_BITMAP_OPTIONS,  IPT_INVALID,      false } // DAV HACK
+ };
+ 
+ std::tuple<unsigned, int, bool> SW_TOOLBAR_BITMAPS[] = {
+@@ -420,7 +472,7 @@
  	, m_snapx_texture(nullptr, machine.render())
  	, m_snapx_driver(nullptr)
  	, m_snapx_software(nullptr)
@@ -74,7 +97,7 @@
  	, m_toolbar_bitmaps()
  	, m_toolbar_textures()
  {
-@@ -428,8 +472,7 @@
+@@ -428,8 +480,7 @@
  
  	// create a texture for snapshot
  	m_snapx_texture.reset(render.texture_alloc(render_texture::hq_scale));
@@ -84,7 +107,7 @@
  
  	m_toolbar_bitmaps.resize(UI_TOOLBAR_BUTTONS * 2);
  	m_toolbar_textures.reserve(UI_TOOLBAR_BUTTONS * 2);
-@@ -718,6 +761,7 @@
+@@ -718,6 +769,7 @@
  
  void menu_select_launch::launch_system(mame_ui_manager &mui, game_driver const &driver, ui_software_info const *swinfo, std::string const *part, int const *bios)
  {
@@ -92,7 +115,7 @@
  	emu_options &moptions(mui.machine().options());
  	moptions.set_system_name(driver.name);
  
-@@ -742,6 +786,23 @@
+@@ -742,6 +794,23 @@
  	if (bios)
  		moptions.set_value(OPTION_BIOS, *bios, OPTION_PRIORITY_CMDLINE);
  
@@ -116,7 +139,7 @@
  	mame_machine_manager::instance()->schedule_new_driver(driver);
  	mui.machine().schedule_hard_reset();
  	stack_reset(mui);
-@@ -754,10 +815,38 @@
+@@ -754,10 +823,39 @@
  
  void menu_select_launch::recompute_metrics(uint32_t width, uint32_t height, float aspect)
  {
@@ -126,6 +149,7 @@
 +	bool const rotated((target().orientation() & ORIENTATION_SWAP_XY) != 0);
 +	float const lines(1.0F / ui().get_line_height(target()));
 +	m_stacked = ((rotated ? width : height) > (1.15F * (rotated ? height : width))) && (&machine().system() == &GAME_NAME(___empty));
++	m_tall = &machine().system() == &GAME_NAME(___empty);
 +
 +	// the text gets smaller if the systems to list at a time need that: count what
 +	// else there is, in lines (see header_space and draw)
@@ -141,7 +165,7 @@
 +	needed += m_stacked ? 0.9F : 0.0F;                          // divider
 +	if (m_stacked)
 +		needed /= 1.0F - (0.001F * float(m_picture_size));      // also if that isn't shown, for text of the same size
-+	set_text_scale(std::clamp(lines / needed, 0.65F, 1.0F));
++	set_text_scale(m_tall ? 1.0F : std::clamp(lines / needed, 0.65F, 1.0F));
 +
  	menu::recompute_metrics(width, height, aspect);
  
@@ -156,7 +180,7 @@
  	m_icon_width = int((rotated ? height : width) * line_height() * aspect);
  	m_icon_height = int((rotated ? width : height) * line_height());
  
-@@ -770,7 +859,7 @@
+@@ -770,7 +868,7 @@
  	m_divider_arrow_height = 0.64F * line_height();
  
  	// calculate info text size
@@ -165,7 +189,7 @@
  
  	// invalidate panel metrics
  	m_primary_vbounds = std::make_pair(0.0F, -1.0F);
-@@ -784,7 +873,8 @@
+@@ -784,7 +882,8 @@
  	m_toolbar_button_vbounds = std::make_pair(0.0F, -1.0F);
  
  	// abandon pointer input
@@ -175,7 +199,7 @@
  
  	// force right panel images to be redrawn
  	m_cache.set_snapx_driver(nullptr);
-@@ -802,15 +892,20 @@
+@@ -802,15 +901,20 @@
  
  	// determine the text for the header
  	make_topbox_text(tempbuf[0], tempbuf[1], tempbuf[2]);
@@ -195,7 +219,7 @@
 +	draw_header(tempbuf[0], tempbuf[1], origx1, y0 + tb_border(), origx2);
 +	m_search_vbounds = std::make_pair(y0, y2);
 +	m_search_row = std::make_pair(y1, y2);
-+	m_search_right = origx2 - (7.3F * (m_search_height - (2.0F * tb_border())) * x_aspect()) - (2.0F * lr_border());
++	m_search_right = origx2 - (((1.5F * float(toolbar().second + 1)) - 0.2F) * (m_search_height - (2.0F * tb_border())) * x_aspect()) - (2.0F * lr_border());
 +	draw_search(flags, origx1, y1, m_search_right, y2);
 +	draw_toolbar(flags, m_search_right, y1, origx2, y2);
 +	m_tabs_vbounds = std::make_pair(y2, y2 + m_tabs_height);
@@ -205,7 +229,7 @@
  
  	// determine the text to render below
  	ui_software_info const *swinfo;
-@@ -818,7 +913,7 @@
+@@ -818,7 +922,7 @@
  	get_selection(swinfo, system);
  
  	bool isstar = false;
@@ -214,7 +238,7 @@
  	if (swinfo && !swinfo->startempty)
  	{
  		isstar = mame_machine_manager::instance()->favorite().is_favorite_system_software(*swinfo);
-@@ -868,7 +963,7 @@
+@@ -868,7 +972,7 @@
  		else if (system)
  			tempbuf[1] = string_format(_("System is clone of: %1$s"), system->parent);
  		else
@@ -223,7 +247,7 @@
  
  		// next line is overall driver status
  		system_flags const &flags(get_system_flags(driver));
-@@ -923,12 +1018,45 @@
+@@ -923,12 +1027,45 @@
  		}
  	}
  
@@ -275,9 +299,13 @@
  
  	// is favorite? draw the star
  	if (isstar)
-@@ -1102,9 +1230,14 @@
+@@ -1101,10 +1238,18 @@
+ 
  void menu_select_launch::draw_divider(u32 flags, float x1, bool right)
  {
++	if (m_tall)
++		return; // DAV HACK
++
  	// work out colours
 -	rgb_t fgcolor = ui().colors().text_color();
 -	rgb_t bgcolor(0xef, 0x12, 0x47, 0x7b); // FIXME: magic numbers in colour?
@@ -293,7 +321,7 @@
  	bool const clicked((pointer_action::DIVIDER_TRACK == m_pointer_action) && ((right ? 1 : 0) == m_clicked_line));
  	if (hovered && clicked)
  	{
-@@ -1117,9 +1250,19 @@
+@@ -1117,9 +1262,19 @@
  	}
  
  	// draw the divider pane
@@ -314,16 +342,39 @@
  	uint32_t orientation(ROT90);
  	if (right ? !show_right_panel() : show_left_panel())
  		orientation ^= ORIENTATION_FLIP_X;
-@@ -1167,7 +1310,7 @@
+@@ -1147,17 +1302,17 @@
+ 	}
+ 
+ 	// get the width of the selection indicator glyphs
+-	float const checkmark_width = ui().get_string_width(target(), convert_command_glyph("_# "), m_info_line_height);
++	float const checkmark_width = ui().get_string_width(target(), convert_command_glyph("_# "), left_text_height());
+ 
+ 	if (m_left_items_hbounds.first >= m_left_items_hbounds.second)
+ 	{
+ 		// calculate number of lines that will fit - centre vertically if we need scroll arrows
+ 		float const height(m_primary_vbounds.second - m_primary_vbounds.first);
+-		int const lines((height - (tb_border() * 2.0F)) / m_info_line_height);
++		int const lines((height - (tb_border() * 2.0F)) / left_line_height());
+ 		if (Filter::COUNT <= lines)
+ 			m_left_items_top = m_primary_vbounds.first + tb_border();
+ 		else
+-			m_left_items_top = m_primary_vbounds.first + ((height - (float(lines) * m_info_line_height)) * 0.5F);
++			m_left_items_top = m_primary_vbounds.first + ((height - (float(lines) * left_line_height())) * 0.5F);
+ 		float const pixelheight(target_size().second);
+ 		m_left_items_top = std::round(m_left_items_top * pixelheight) / pixelheight;
+ 		m_left_item_count = Filter::COUNT;
+@@ -1166,8 +1321,8 @@
+ 		// get the maximum filter name width, restricted to a quarter of the target width
  		float line_width(0.0F);
  		for (typename Filter::type x = Filter::FIRST; Filter::COUNT > x; ++x)
- 			line_width = std::max(ui().get_string_width(target(), Filter::display_name(x), m_info_line_height) + checkmark_width, line_width);
+-			line_width = std::max(ui().get_string_width(target(), Filter::display_name(x), m_info_line_height) + checkmark_width, line_width);
 -		line_width = std::min(line_width + (lr_border() * 2.0F), 0.25F);
-+		line_width = std::min(line_width + (lr_border() * 2.0F), m_stacked ? 0.45F : 0.25F); // DAV HACK
++			line_width = std::max(ui().get_string_width(target(), Filter::display_name(x), left_text_height()) + checkmark_width, line_width);
++		line_width = std::min(line_width + (lr_border() * 2.0F), m_tall ? 0.6F : m_stacked ? 0.45F : 0.25F); // DAV HACK
  		m_left_items_hbounds = std::make_pair(2.0F * lr_border(), (2.0F * lr_border()) + line_width);
  
  		// make sure the scroll position makes sense
-@@ -1185,7 +1328,7 @@
+@@ -1185,7 +1340,7 @@
  	ui().draw_outlined_box(
  			container(),
  			lr_border(), m_primary_vbounds.first, lr_border() + m_left_panel_width, m_primary_vbounds.second,
@@ -332,7 +383,78 @@
  
  	// now draw the rows
  	typename Filter::type filter(Filter::FIRST);
-@@ -1428,6 +1571,201 @@
+@@ -1196,21 +1351,21 @@
+ 	bool const atbottom((m_left_visible_top + m_left_visible_lines) == m_left_item_count);
+ 	for (int line = 0; line < m_left_visible_lines; ++line, ++filter)
+ 	{
+-		float const line_top(m_left_items_top + (float(line) * m_info_line_height));
++		float const line_top(m_left_items_top + (float(line) * left_line_height()));
+ 		bool const uparrow(!line && m_left_visible_top);
+ 		bool const downarrow(!atbottom  && ((m_left_visible_lines - 1) == line));
+ 
+ 		// work out the colours for this item
+ 		rgb_t bgcolor = ui().colors().text_bg_color();
+ 		rgb_t fgcolor = ui().colors().text_color();
+-		bool const hovered(pointer_in_rect(m_left_items_hbounds.first, line_top, m_left_items_hbounds.second, line_top + m_info_line_height));
++		bool const hovered(pointer_in_rect(m_left_items_hbounds.first, line_top, m_left_items_hbounds.second, line_top + left_line_height()));
+ 		bool const pointerline((pointer_action::LEFT_TRACK_LINE == m_pointer_action) && (line == m_clicked_line));
+ 		if (pointerline && hovered)
+ 		{
+ 			// draw selected highlight for tracked item
+ 			bgcolor = ui().colors().selected_bg_color();
+ 			fgcolor = ui().colors().selected_color();
+-			highlight(m_left_items_hbounds.first, line_top, m_left_items_hbounds.second, line_top + m_info_line_height, bgcolor);
++			highlight(m_left_items_hbounds.first, line_top, m_left_items_hbounds.second, line_top + left_line_height(), bgcolor);
+ 		}
+ 		else if ((m_filter_highlight == filter) && (get_focus() == focused_menu::LEFT))
+ 		{
+@@ -1219,7 +1374,7 @@
+ 			bgcolor = rgb_t(0xff, 0xff, 0xff, 0xff);
+ 			ui().draw_textured_box(
+ 					container(),
+-					m_left_items_hbounds.first, line_top, m_left_items_hbounds.second, line_top + m_info_line_height,
++					m_left_items_hbounds.first, line_top, m_left_items_hbounds.second, line_top + left_line_height(),
+ 					bgcolor, rgb_t(255, 43, 43, 43),
+ 					hilight_main_texture(), PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA) | PRIMFLAG_TEXWRAP(1));
+ 		}
+@@ -1228,17 +1383,17 @@
+ 			// draw hover highlight when hovered over or dragged off
+ 			bgcolor = ui().colors().mouseover_bg_color();
+ 			fgcolor = ui().colors().mouseover_color();
+-			highlight(m_left_items_hbounds.first, line_top, m_left_items_hbounds.second, line_top + m_info_line_height, bgcolor);
++			highlight(m_left_items_hbounds.first, line_top, m_left_items_hbounds.second, line_top + left_line_height(), bgcolor);
+ 		}
+ 
+ 		// finally draw the text itself
+ 		if (uparrow || downarrow)
+ 		{
+ 			draw_arrow(
+-					0.5F * (m_left_items_hbounds.first + m_left_items_hbounds.second + (x_aspect() * m_info_line_height)),
+-					line_top + (0.25F * m_info_line_height),
+-					0.5F * (m_left_items_hbounds.first + m_left_items_hbounds.second - (x_aspect() * m_info_line_height)),
+-					line_top + (0.75F * m_info_line_height),
++					0.5F * (m_left_items_hbounds.first + m_left_items_hbounds.second + (x_aspect() * left_line_height())),
++					line_top + (0.25F * left_line_height()),
++					0.5F * (m_left_items_hbounds.first + m_left_items_hbounds.second - (x_aspect() * left_line_height())),
++					line_top + (0.75F * left_line_height()),
+ 					fgcolor,
+ 					downarrow ? (ROT0 ^ ORIENTATION_FLIP_Y) : ROT0);
+ 		}
+@@ -1253,11 +1408,11 @@
+ 			float const x1t = m_left_items_hbounds.first + lr_border() + ((str == Filter::display_name(filter)) ? checkmark_width : 0.0F);
+ 			ui().draw_text_full(
+ 					target(), str,
+-					x1t, line_top, m_left_items_hbounds.second - x1t - lr_border() + (1.0F / float(target_size().second)),
++					x1t, line_top + (0.5F * (left_line_height() - left_text_height())), m_left_items_hbounds.second - x1t - lr_border() + (1.0F / float(target_size().second)),
+ 					text_layout::text_justify::LEFT, text_layout::word_wrapping::TRUNCATE,
+ 					mame_ui_manager::NORMAL, fgcolor, bgcolor,
+ 					nullptr, nullptr,
+-					m_info_line_height);
++					left_text_height());
+ 		}
+ 	}
+ 
+@@ -1428,6 +1583,210 @@
  }
  
  
@@ -433,12 +555,12 @@
 +	float const right(x2 - (0.5F * lr_border()));
 +	y1 += border;
 +	y2 -= border;
-+	ui().draw_round_box(container(), left, y1, right, y2, pressed ? rgb_t(0xff, 0x3a, 0x49, 0x6e) : UI_RAISED_COLOR, 10.0F);
-+	ui().draw_round_frame(container(), left, y1, right, y2, m_search.empty() ? rgb_t(0x60, 0x3d, 0xb2, 0xe8) : UI_ACCENT_COLOR, 10.0F);
++	ui().draw_round_box(container(), left, y1, right, y2, pressed ? rgb_t(0xff, 0x4d, 0x3c, 0x2b) : UI_RAISED_COLOR, 10.0F);
++	ui().draw_round_frame(container(), left, y1, right, y2, m_search.empty() ? rgb_t(0x70, 0xe2, 0xb6, 0x5a) : UI_ACCENT_COLOR, 10.0F);
 +
 +	// a magnifier
 +	rgb_t const ink(rgb_t::white());
-+	rgb_t const hint(0xff, 0xb4, 0xc3, 0xdb);
++	rgb_t const hint(0xff, 0xd8, 0xca, 0xb0);
 +	float const middle(0.5F * (y1 + y2));
 +	auto const stroke_line =
 +			[this, half = 0.045F * line] (float xa, float ya, float xb, float yb, rgb_t color)
@@ -531,25 +653,37 @@
 +// END DAV HACK
 +
 +
++std::pair<std::tuple<unsigned, int, bool> const *, unsigned> menu_select_launch::toolbar() const // DAV HACK
++{
++	if (m_is_swlist)
++		return std::make_pair(std::begin(SW_TOOLBAR_BITMAPS), unsigned(std::size(SW_TOOLBAR_BITMAPS)));
++	else
++		return std::make_pair(std::begin(SYS_TOOLBAR_BITMAPS), unsigned(std::size(SYS_TOOLBAR_BITMAPS)));
++}
++
++
  //-------------------------------------------------
  //  draw toolbar
  //-------------------------------------------------
-@@ -1439,9 +1777,6 @@
- 	auto const *const toolbar_bitmaps(m_is_swlist ? SW_TOOLBAR_BITMAPS : SYS_TOOLBAR_BITMAPS);
- 	unsigned const toolbar_count(m_is_swlist ? std::size(SW_TOOLBAR_BITMAPS) : std::size(SYS_TOOLBAR_BITMAPS));
- 
+@@ -1436,11 +1795,7 @@
+ {
+ 	// work out which buttons we're going to draw
+ 	bool const have_parent(m_is_swlist || !stack_has_special_main_menu());
+-	auto const *const toolbar_bitmaps(m_is_swlist ? SW_TOOLBAR_BITMAPS : SYS_TOOLBAR_BITMAPS);
+-	unsigned const toolbar_count(m_is_swlist ? std::size(SW_TOOLBAR_BITMAPS) : std::size(SYS_TOOLBAR_BITMAPS));
+-
 -	// draw a box
 -	ui().draw_outlined_box(container(), x1, y1, x2, y2, rgb_t(0xef, 0x12, 0x47, 0x7b));
--
++	auto const [toolbar_bitmaps, toolbar_count] = toolbar(); // DAV HACK
+ 
  	// cache metrics and bitmaps if necessary
  	if (m_toolbar_button_vbounds.first >= m_toolbar_button_vbounds.second)
- 	{
-@@ -1474,14 +1809,14 @@
+@@ -1474,14 +1829,14 @@
  		// add backtrack button
  		bool const hovered(pointer_in_rect(m_toolbar_backtrack_left, m_toolbar_button_vbounds.first, m_toolbar_backtrack_left + m_toolbar_button_width, m_toolbar_button_vbounds.second));
  		bool const tracked((pointer_action::TOOLBAR_TRACK == m_pointer_action) && (0 > m_clicked_line));
 -		rgb_t const color((hovered && tracked) ? rgb_t::white() : rgb_t(0xffcccccc));
-+		rgb_t const color((hovered && tracked) ? rgb_t::white() : rgb_t(0xffdfe7f3));
++		rgb_t const color((hovered && tracked) ? rgb_t::white() : rgb_t(0xfff1e7d3));
  		if (tracked || (hovered && !(flags & PROCESS_NOINPUT) && pointer_idle()))
  		{
  			ui().draw_text_box(
@@ -561,12 +695,12 @@
  		}
  		container().add_quad(
  				m_toolbar_backtrack_left, m_toolbar_button_vbounds.first, m_toolbar_backtrack_left + m_toolbar_button_width, m_toolbar_button_vbounds.second,
-@@ -1499,14 +1834,14 @@
+@@ -1499,14 +1854,14 @@
  		bool const enabled(!need_selection || get_selection_ptr());
  		bool const hovered(pointer_in_rect(button_left, m_toolbar_button_vbounds.first, button_right, m_toolbar_button_vbounds.second));
  		bool const tracked((pointer_action::TOOLBAR_TRACK == m_pointer_action) && (z == m_clicked_line));
 -		rgb_t color((hovered && tracked && enabled) ? rgb_t::white() : rgb_t(0xffcccccc));
-+		rgb_t color((hovered && tracked && enabled) ? rgb_t::white() : rgb_t(0xffdfe7f3));
++		rgb_t color((hovered && tracked && enabled) ? rgb_t::white() : rgb_t(0xfff1e7d3));
  		if (tracked || (hovered && !(flags & PROCESS_NOINPUT) && pointer_idle()))
  		{
  			ui().draw_text_box(
@@ -578,7 +712,20 @@
  		}
  		container().add_quad(
  				button_left, m_toolbar_button_vbounds.first, button_right, m_toolbar_button_vbounds.second,
-@@ -1744,7 +2079,11 @@
+@@ -1657,6 +2012,12 @@
+ 					break;
+ 				}
+ 				focused_menu hover;
++				if (m_tall)
++				{
++					// DAV HACK
++					m_t.position = std::clamp(m_t.position - (float(local_menu_event.zdelta) / 120.0F), 0.0F, m_t.last_position);
++					break;
++				}
+ 				if ((x >= m_primary_items_hbounds.first) && (x < m_primary_items_hbounds.second) && (y >= m_primary_items_top) && (y < (m_primary_items_top + (float(m_primary_lines) * line_height()))))
+ 				{
+ 					hover = focused_menu::MAIN;
+@@ -1744,7 +2105,11 @@
  				ev.iptkey = IPT_CUSTOM;
  				stop = true;
  			}
@@ -591,12 +738,17 @@
  			{
  				if (input_character(m_search, local_menu_event.ch, uchar_is_printable))
  					search_changed = true;
-@@ -1776,6 +2115,15 @@
+@@ -1776,6 +2141,20 @@
  		}
  	}
  
 +	// DAV HACK
-+	if ((0.0F != m_fling_speed) && (pointer_action::NONE == m_pointer_action) && fling())
++	if (m_tall)
++	{
++		tall_tick(ev);
++		need_update = true;
++	}
++	else if ((0.0F != m_fling_speed) && (pointer_action::NONE == m_pointer_action) && fling())
 +	{
 +		if (main_force_visible_selection() && (IPT_INVALID == ev.iptkey))
 +			ev.iptkey = IPT_CUSTOM; // stop processing events so the info pane can be rebuilt
@@ -607,7 +759,16 @@
  	//  deal with repeating main scroll arrows
  	if ((pointer_action::MAIN_TRACK_LINE == m_pointer_action) && (is_main_up_arrow(m_clicked_line) || (is_main_down_arrow(m_clicked_line))))
  	{
-@@ -1930,8 +2278,11 @@
+@@ -1824,7 +2203,7 @@
+ 	//  deal with repeating filter scroll arrows
+ 	if ((pointer_action::LEFT_TRACK_LINE == m_pointer_action) && (is_left_up_arrow(m_clicked_line) || (is_left_down_arrow(m_clicked_line))))
+ 	{
+-		if (check_scroll_repeat(m_left_items_top, m_left_items_hbounds, m_info_line_height))
++		if (check_scroll_repeat(m_left_items_top, m_left_items_hbounds, left_line_height()))
+ 		{
+ 			if (!m_clicked_line)
+ 			{
+@@ -1930,8 +2309,11 @@
  		else if (is_special_main_menu())
  		{
  			// this is the root session menu, exit
@@ -621,7 +782,27 @@
  		}
  		return false;
  	}
-@@ -2300,6 +2651,31 @@
+@@ -1940,6 +2322,9 @@
+ 	validate_selection(1);
+ 	bool updated(false);
+ 
++	if (m_tall && tall_keys(iptkey)) // DAV HACK
++		return true;
++
+ 	// accept left/right keys as-is with repeat
+ 	if (exclusive_input_pressed(iptkey, IPT_UI_LEFT, (flags & PROCESS_LR_REPEAT) ? 6 : 0))
+ 	{
+@@ -2257,6 +2642,9 @@
+ 
+ std::tuple<int, bool, bool> menu_select_launch::custom_pointer_updated(bool changed, ui_event const &uievt)
+ {
++	if (m_tall)
++		return tall_pointer_updated(changed, uievt); // DAV HACK
++
+ 	if (ui_event::type::POINTER_ABORT == uievt.event_type)
+ 		return std::make_tuple(IPT_INVALID, false, false);
+ 
+@@ -2300,6 +2688,31 @@
  		return update_right_drag(changed, uievt);
  	case pointer_action::TOOLBAR_TRACK:
  		return update_toolbar_track(changed, uievt);
@@ -653,7 +834,7 @@
  	case pointer_action::DIVIDER_TRACK:
  		return update_divider_track(changed, uievt);
  	}
-@@ -2322,11 +2698,21 @@
+@@ -2322,11 +2735,21 @@
  
  	auto const [x, y] = pointer_location();
  
@@ -676,7 +857,16 @@
  		{
  			int key(IPT_INVALID);
  			m_pointer_action = pointer_action::MAIN_TRACK_LINE;
-@@ -2401,7 +2787,7 @@
+@@ -2361,7 +2784,7 @@
+ 	// check filter list
+ 	if (show_left_panel() && (x >= m_left_items_hbounds.first) && (x < m_left_items_hbounds.second) && (y >= m_left_items_top))
+ 	{
+-		int const line((y - m_left_items_top) / m_info_line_height);
++		int const line((y - m_left_items_top) / left_line_height());
+ 		if (line < m_left_visible_lines)
+ 		{
+ 			m_pointer_action = pointer_action::LEFT_TRACK_LINE;
+@@ -2401,7 +2824,7 @@
  	if (show_right_panel())
  	{
  		// check right tabs
@@ -685,7 +875,7 @@
  		{
  			int const tab((x - right_panel_left()) / right_tab_width());
  			if (tab != m_right_panel)
-@@ -2443,6 +2829,15 @@
+@@ -2443,6 +2866,15 @@
  				}
  			}
  
@@ -701,7 +891,7 @@
  			// check right panel heading touch swipe
  			if ((ui_event::pointer::TOUCH == uievt.pointer_type) && (y >= m_right_heading_top) && (y < (m_right_heading_top + line_height())))
  			{
-@@ -2466,6 +2861,15 @@
+@@ -2466,6 +2898,15 @@
  				return std::make_tuple(IPT_INVALID, true, true);
  			}
  
@@ -717,7 +907,16 @@
  			// check info scroll
  			if ((RP_INFOS == m_right_panel) && (y >= m_right_content_vbounds.first) && (y < (m_right_content_vbounds.first + (float(m_right_visible_lines) * m_info_line_height))))
  			{
-@@ -2529,22 +2933,34 @@
+@@ -2517,7 +2958,7 @@
+ 		}
+ 		else
+ 		{
+-			unsigned const toolbar_count(m_is_swlist ? std::size(SW_TOOLBAR_BITMAPS) : std::size(SYS_TOOLBAR_BITMAPS));
++			unsigned const toolbar_count(toolbar().second); // DAV HACK
+ 			float const button(std::floor((x - m_toolbar_main_left) / m_toolbar_button_spacing));
+ 			int const n(button);
+ 			if ((n >= 0) && (n < toolbar_count) && (x < (m_toolbar_main_left + (button * m_toolbar_button_spacing) + m_toolbar_button_width)))
+@@ -2529,22 +2970,34 @@
  		}
  	}
  
@@ -740,15 +939,15 @@
 +	for (bool const right : { false, true })
  	{
 -		if ((x >= left_divider_left()) && (x < left_divider_right()))
-+		if (in_divider(right, x, y))
- 		{
- 			m_pointer_action = pointer_action::DIVIDER_TRACK;
+-		{
+-			m_pointer_action = pointer_action::DIVIDER_TRACK;
 -			m_clicked_line = 0;
 -			return std::make_tuple(IPT_INVALID, true, true);
 -		}
 -		else if ((x >= right_divider_left()) && (x < right_divider_right()))
--		{
--			m_pointer_action = pointer_action::DIVIDER_TRACK;
++		if (in_divider(right, x, y))
+ 		{
+ 			m_pointer_action = pointer_action::DIVIDER_TRACK;
 -			m_clicked_line = 1;
 +			m_clicked_line = right ? 1 : 0;
 +			m_base_pointer = m_last_pointer = std::make_pair(x, y);
@@ -761,7 +960,7 @@
  
  	return std::make_tuple(IPT_INVALID, false, false);
  }
-@@ -2587,12 +3003,24 @@
+@@ -2587,12 +3040,24 @@
  		return std::make_tuple(IPT_INVALID, false, false);
  
  	auto const [x, y] = pointer_location();
@@ -789,7 +988,7 @@
  			{
  				if (selected_index() < m_available_items)
  				{
-@@ -2616,15 +3044,6 @@
+@@ -2616,15 +3081,6 @@
  			set_focus(focused_menu::LEFT);
  			return std::make_tuple(IPT_INVALID, true, true);
  		}
@@ -805,7 +1004,7 @@
  	}
  
  	return std::make_tuple(IPT_INVALID, false, false);
-@@ -2707,7 +3126,7 @@
+@@ -2707,7 +3163,7 @@
  					set_selected_index(m_clicked_line + top_line);
  					set_focus(focused_menu::MAIN);
  				}
@@ -814,7 +1013,7 @@
  				{
  					// need to ensure this is a selectable item
  					int const itemnum(m_available_items + m_clicked_line - m_primary_lines);
-@@ -2768,6 +3187,28 @@
+@@ -2768,6 +3224,28 @@
  
  std::tuple<int, bool, bool> menu_select_launch::update_main_drag(bool changed, ui_event const &uievt)
  {
@@ -843,7 +1042,7 @@
  	auto const newtop(drag_scroll(
  			pointer_location().second, m_base_pointer.second, m_last_pointer.second, -line_height(),
  			m_clicked_line, 0, m_available_items - m_primary_lines));
-@@ -2784,10 +3225,206 @@
+@@ -2784,10 +3262,206 @@
  	// stop tracking if the primary button is released or another button is pressed
  	if ((uievt.pointer_released & 0x01) || (uievt.pointer_pressed & ~u32(0x01)))
  		m_pointer_action = pointer_action::NONE;
@@ -893,7 +1092,7 @@
 +	float const width((x2 - x1) / float(names.size()));
 +	float const edge(0.12F * line_height());
 +	y1 += 0.5F * edge;
-+	ui().draw_round_box(container(), x1, y1, x2, y2, rgb_t(0xb0, 0x0d, 0x12, 0x20), 10.0F);
++	ui().draw_round_box(container(), x1, y1, x2, y2, rgb_t(0xb0, 0x33, 0x27, 0x1e), 10.0F);
 +	for (int i = 0; names.size() > i; ++i)
 +	{
 +		float const left(x1 + (width * float(i)));
@@ -901,7 +1100,7 @@
 +		bool const chosen(m_skip_main_items && ((names.size() - 1) == i) && (focused_menu::MAIN == get_focus()) && (selected_index() == (item_count() - 1)));
 +		bool const pressed(chosen || ((pointer_action::TAB_TRACK == m_pointer_action) && (m_clicked_line == i)));
 +		if (pressed || (current == i))
-+			ui().draw_round_box(container(), left + (edge * x_aspect()), y1 + edge, left + width - (edge * x_aspect()), y2 - edge, (current == i) ? UI_ACCENT_DARK_COLOR : rgb_t(0xff, 0x34, 0x42, 0x64), 10.0F);
++			ui().draw_round_box(container(), left + (edge * x_aspect()), y1 + edge, left + width - (edge * x_aspect()), y2 - edge, (current == i) ? UI_ACCENT_DARK_COLOR : rgb_t(0xff, 0x4d, 0x3c, 0x2b), 10.0F);
 +		if (chosen)
 +			ui().draw_round_frame(container(), left + (edge * x_aspect()), y1 + edge, left + width - (edge * x_aspect()), y2 - edge, UI_ACCENT_COLOR, 10.0F);
 +		ui().draw_text_full(
@@ -909,7 +1108,7 @@
 +				names[i], left + lr_border(), 0.5F * (y1 + y2 - line_height()), width - (2.0F * lr_border()),
 +				text_layout::text_justify::CENTER, text_layout::word_wrapping::TRUNCATE,
 +				mame_ui_manager::NORMAL,
-+				chosen ? ui().colors().selected_color() : (current == i) ? rgb_t::white() : rgb_t(0xb4, 0xc3, 0xdb), rgb_t::transparent(),
++				chosen ? ui().colors().selected_color() : (current == i) ? rgb_t::white() : rgb_t(0xd8, 0xca, 0xb0), rgb_t::transparent(),
 +				nullptr, nullptr,
 +				line_height());
 +	}
@@ -959,7 +1158,7 @@
 +	float const left(right_divider_left() - m_index_width);
 +	bool const tracked(pointer_action::INDEX_TRACK == m_pointer_action);
 +	if (tracked)
-+		ui().draw_round_box(container(), left + (0.15F * m_index_width), m_primary_vbounds.first, right_divider_left(), m_primary_vbounds.second, rgb_t(0xff, 0x2b, 0x37, 0x53));
++		ui().draw_round_box(container(), left + (0.15F * m_index_width), m_primary_vbounds.first, right_divider_left(), m_primary_vbounds.second, rgb_t(0xff, 0x3d, 0x30, 0x27));
 +
 +	// where the list is
 +	int const selected((selected_index() < m_available_items) ? selected_index() : top_line);
@@ -987,7 +1186,7 @@
 +				name(i), left + (0.15F * m_index_width), m_index_vbounds.first + (height * (float(i) + 0.5F)) - (0.5F * text), 0.85F * m_index_width,
 +				text_layout::text_justify::CENTER, text_layout::word_wrapping::NEVER,
 +				mame_ui_manager::NORMAL,
-+				(i == current) ? UI_ACCENT_COLOR : (0 <= m_index_items[i]) ? rgb_t(0xb4, 0xc3, 0xdb) : rgb_t(0x4c, 0x57, 0x6e), rgb_t::transparent(),
++				(i == current) ? UI_ACCENT_COLOR : (0 <= m_index_items[i]) ? rgb_t(0xd8, 0xca, 0xb0) : rgb_t(0x5c, 0x50, 0x43), rgb_t::transparent(),
 +				nullptr, nullptr,
 +				text);
 +	}
@@ -1050,7 +1249,27 @@
  //-------------------------------------------------
  //  track click on left panel item
  //-------------------------------------------------
-@@ -2851,6 +3488,10 @@
+@@ -2795,8 +3469,8 @@
+ std::tuple<int, bool, bool> menu_select_launch::update_left_track_line(bool changed, ui_event const &uievt)
+ {
+ 	auto const [x, y] = pointer_location();
+-	float const itemtop(m_left_items_top + (float(m_clicked_line) * m_info_line_height));
+-	float const itembottom(m_left_items_top + (float(m_clicked_line + 1) * m_info_line_height));
++	float const itemtop(m_left_items_top + (float(m_clicked_line) * left_line_height()));
++	float const itembottom(m_left_items_top + (float(m_clicked_line + 1) * left_line_height()));
+ 	bool redraw(false);
+ 
+ 	if (is_left_up_arrow(m_clicked_line) || is_left_down_arrow(m_clicked_line))
+@@ -2832,7 +3506,7 @@
+ 		// check for conversion to touch scroll
+ 		if (ui_event::pointer::TOUCH == uievt.pointer_type)
+ 		{
+-			auto const [h, v] = check_drag_conversion(x, y, m_base_pointer.first, m_base_pointer.second, m_info_line_height);
++			auto const [h, v] = check_drag_conversion(x, y, m_base_pointer.first, m_base_pointer.second, left_line_height());
+ 			if (h)
+ 			{
+ 				m_pointer_action = pointer_action::NONE;
+@@ -2851,6 +3525,10 @@
  		if ((uievt.pointer_released & 0x01) && (x >= m_left_items_hbounds.first) && (x < m_left_items_hbounds.second) && (y >= itemtop) && (y < itembottom))
  		{
  			m_pointer_action = pointer_action::NONE;
@@ -1061,7 +1280,16 @@
  			filter_selected(m_left_visible_top + m_clicked_line);
  			return std::make_tuple(IPT_CUSTOM, false, true); // return IPT_CUSTOM to stop processing events
  		}
-@@ -2904,7 +3545,7 @@
+@@ -2872,7 +3550,7 @@
+ std::tuple<int, bool, bool> menu_select_launch::update_left_drag(bool changed, ui_event const &uievt)
+ {
+ 	auto const newtop(drag_scroll(
+-			pointer_location().second, m_base_pointer.second, m_last_pointer.second, -m_info_line_height,
++			pointer_location().second, m_base_pointer.second, m_last_pointer.second, -left_line_height(),
+ 			m_clicked_line, 0, m_left_item_count - m_left_visible_lines));
+ 	bool const moved(newtop != m_left_visible_top);
+ 	if (moved)
+@@ -2904,7 +3582,7 @@
  		auto const [x, y] = pointer_location();
  		float const left(right_panel_left() + (float(m_clicked_line) * right_tab_width()));
  		float const right(right_panel_left() + (float(m_clicked_line + 1) * right_tab_width()));
@@ -1070,7 +1298,7 @@
  		{
  			m_right_panel = m_clicked_line;
  			return std::make_tuple(IPT_CUSTOM, false, true); // return IPT_CUSTOM to stop processing events
-@@ -3076,9 +3717,22 @@
+@@ -3076,16 +3754,33 @@
  			if (0 > m_clicked_line)
  			{
  				// backtrack button
@@ -1094,7 +1322,20 @@
  				return std::make_tuple(IPT_UI_BACK, false, true);
  			}
  			else
-@@ -3109,20 +3763,120 @@
+ 			{
+ 				// main buttons
+-				auto const *const toolbar_bitmaps(m_is_swlist ? SW_TOOLBAR_BITMAPS : SYS_TOOLBAR_BITMAPS);
+-				auto const [bitmap, action, need_selection] = toolbar_bitmaps[m_clicked_line];
++				auto const [bitmap, action, need_selection] = toolbar().first[m_clicked_line]; // DAV HACK
++				if (TOOLBAR_BITMAP_OPTIONS == bitmap)
++				{
++					myosd_request_options();
++					return std::make_tuple(IPT_CUSTOM, false, true);
++				}
+ 				switch (action)
+ 				{
+ 				case IPT_UI_EXPORT:
+@@ -3109,20 +3804,120 @@
  }
  
  
@@ -1218,10 +1459,26 @@
  		{
  			if (m_clicked_line)
  			{
-@@ -3193,16 +3947,31 @@
+@@ -3159,6 +3954,9 @@
+ 
+ bool menu_select_launch::main_force_visible_selection()
+ {
++	if (m_tall)
++		return false; // DAV HACK: what is selected may scroll away
++
+ 	int const first(main_at_top() ? 0 : (top_line + 1));
+ 	int const last(top_line + m_primary_lines - (main_at_bottom() ? 1 : 2));
+ 	if (selected_index() < m_available_items)
+@@ -3192,17 +3990,37 @@
+ 
  void menu_select_launch::draw(u32 flags)
  {
- 
++	if (m_tall)
++	{
++		draw_tall(flags); // DAV HACK
++		return;
++	}
++
 +	// DAV HACK: settings that change the layout; the panel below the list has what the list leaves
 +	if ((m_list_rows != list_rows()) || (m_picture_size != ui().options().picture_size(m_stacked)) || (m_stacked && (m_stacked_panel != show_right_panel())))
 +	{
@@ -1235,7 +1492,7 @@
 +				? (std::max)(STACKED_PANEL_LINES * line_height(), 1.0F - others - (float(m_list_rows + 2 + items_below_list()) * line_height()))
 +				: 0.0F);
 +	// END DAV HACK
-+
+ 
  	// recompute height of primary menu area if necessary
  	if (m_primary_vbounds.first >= m_primary_vbounds.second)
  	{
@@ -1253,7 +1510,7 @@
  	}
  
  	// ensure the selection is visible
-@@ -3242,10 +4011,14 @@
+@@ -3242,10 +4060,14 @@
  	ui().draw_outlined_box(
  			container(),
  			left_divider_right(), m_primary_vbounds.first, right_divider_left(), m_primary_vbounds.second,
@@ -1270,7 +1527,7 @@
  	float const item_text_left(m_primary_items_hbounds.first + gutter_width());
  	float const item_text_width(m_primary_items_hbounds.second - m_primary_items_hbounds.first - (2.0F * gutter_width()));
  	float const icon_offset(m_has_icons ? (1.5F * ud_arrow_width()) : 0.0F);
-@@ -3258,25 +4031,25 @@
+@@ -3258,25 +4080,25 @@
  		std::string_view const itemtext(pitem.text());
  		float const linetop(m_primary_items_top + (float(linenum) * line_height()));
  		float const linebottom(linetop + line_height());
@@ -1282,7 +1539,7 @@
 -		rgb_t fgcolor_clone = ui().colors().clone_color();
 +		// DAV HACK: grey is for what doesn't work, other versions of a game are only a little blue
 +		bool const not_working(pitem.flags() & FLAG_NOT_WORKING);
-+		rgb_t fgcolor_clone = not_working ? ui().colors().clone_color() : rgb_t(0xb4, 0xd2, 0xf0);
++		rgb_t fgcolor_clone = not_working ? ui().colors().clone_color() : rgb_t(0xec, 0xcf, 0x92);
 +		// END DAV HACK
  		bool const hovered(is_selectable(pitem) && pointer_in_rect(m_primary_items_hbounds.first, linetop, m_primary_items_hbounds.second, linebottom));
  		bool const pointerline((pointer_action::MAIN_TRACK_LINE == m_pointer_action) && (linenum == m_clicked_line));
@@ -1300,12 +1557,12 @@
 -					hilight_main_texture(), PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA) | PRIMFLAG_TEXWRAP(1));
 +			fgcolor = ui().colors().selected_color();
 +			bgcolor = ui().colors().selected_bg_color();
-+			fgcolor_clone = not_working ? rgb_t(0xc8, 0xd4, 0xe4) : fgcolor; // DAV HACK
++			fgcolor_clone = not_working ? rgb_t(0xe0, 0xd2, 0xba) : fgcolor; // DAV HACK
 +			highlight(m_primary_items_hbounds.first, linetop, m_primary_items_hbounds.second, linebottom, bgcolor);
  		}
  		else if ((pointerline || rclickline) && hovered)
  		{
-@@ -3296,11 +4069,7 @@
+@@ -3296,11 +4118,7 @@
  		{
  			fgcolor = fgcolor_clone = ui().colors().mouseover_color();
  			bgcolor = ui().colors().mouseover_bg_color();
@@ -1318,7 +1575,7 @@
  		}
  
  		if ((!linenum && top_line) || ((linenum == (m_visible_lines - 1)) && (itemnum != m_available_items - 1)))
-@@ -3322,8 +4091,8 @@
+@@ -3322,8 +4140,8 @@
  		}
  		else
  		{
@@ -1329,7 +1586,7 @@
  				draw_icon(linenum, pitem.ref(), item_text_left, linetop);
  			if (pitem.subtext().empty())
  			{
-@@ -3331,11 +4100,11 @@
+@@ -3331,11 +4149,11 @@
  				ui().draw_text_full(
  						target(),
  						itemtext,
@@ -1343,7 +1600,7 @@
  			}
  			else
  			{
-@@ -3348,27 +4117,27 @@
+@@ -3348,27 +4166,27 @@
  				ui().draw_text_full(
  						target(),
  						itemtext,
@@ -1377,7 +1634,7 @@
  	{
  		int const itemnum(m_available_items + linenum);
  		menu_item const &pitem(item(itemnum));
-@@ -3382,13 +4151,9 @@
+@@ -3382,13 +4200,9 @@
  		if (is_selected(itemnum) && (get_focus() == focused_menu::MAIN))
  		{
  			// if we're selected, draw with a different background
@@ -1394,7 +1651,7 @@
  		}
  		else if (is_selectable(pitem))
  		{
-@@ -3432,17 +4197,19 @@
+@@ -3432,17 +4246,19 @@
  		}
  	}
  
@@ -1412,11 +1669,11 @@
  	if (m_ui_error)
  	{
 -		container().add_rect(0.0F, 0.0F, 1.0F, 1.0F, rgb_t(114, 0, 0, 0), PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
-+		container().add_rect(0.0F, 0.0F, 1.0F, 1.0F, rgb_t(150, 4, 6, 12), PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
++		container().add_rect(0.0F, 0.0F, 1.0F, 1.0F, rgb_t(150, 5, 3, 2), PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
  		ui().draw_text_box(target(), m_error_text, text_layout::text_justify::CENTER, 0.5f, 0.5f, UI_RED_COLOR);
  	}
  
-@@ -3459,11 +4226,11 @@
+@@ -3459,11 +4275,11 @@
  {
  	if (show_right_panel())
  	{
@@ -1431,7 +1688,7 @@
  		draw_right_box_tabs(flags);
  
  		if (0.0F >= m_right_heading_top)
-@@ -3472,7 +4239,7 @@
+@@ -3472,7 +4288,7 @@
  			m_right_heading_top = std::round((m_right_tabs_bottom + UI_LINE_WIDTH + tb_border()) * pixelheight) / pixelheight;
  			m_right_content_vbounds = std::make_pair(
  					std::round((m_right_heading_top + line_height() + tb_border()) * pixelheight) / pixelheight,
@@ -1440,7 +1697,7 @@
  			m_right_content_hbounds = std::make_pair(right_panel_left() + lr_border(), right_panel_right() - lr_border());
  		}
  
-@@ -3486,7 +4253,7 @@
+@@ -3486,7 +4302,7 @@
  		m_right_panel_width = 0.0F;
  	}
  
@@ -1449,7 +1706,7 @@
  }
  
  
-@@ -3496,7 +4263,7 @@
+@@ -3496,7 +4312,7 @@
  
  void menu_select_launch::draw_right_box_tabs(u32 flags)
  {
@@ -1458,7 +1715,7 @@
  
  	float const x1(1.0F - lr_border() - m_right_panel_width);
  	float const x2(1.0F - lr_border());
-@@ -3522,30 +4289,27 @@
+@@ -3522,30 +4338,27 @@
  		if ((focused_menu::RIGHTTOP == m_focus) && (cells == m_right_panel))
  		{
  			// draw primary highlight if keyboard focus is here
@@ -1495,7 +1752,7 @@
  			}
  			else
  			{
-@@ -3557,31 +4321,18 @@
+@@ -3557,31 +4370,18 @@
  		ui().draw_text_full(
  				target(),
  				buffer[cells],
@@ -1532,7 +1789,17 @@
  }
  
  
-@@ -3606,13 +4357,9 @@
+@@ -3591,6 +4391,9 @@
+ 
+ void menu_select_launch::draw_right_box_heading(u32 flags, bool larrow, bool rarrow, std::string_view text)
+ {
++	if (m_tall)
++		return; // DAV HACK
++
+ 	float const text_left(m_right_content_hbounds.first + (2.0F * lr_border()) + lr_arrow_width());
+ 	float const text_width(m_right_content_hbounds.second - m_right_content_hbounds.first - (4.0F * lr_border()) - (2.0F * lr_arrow_width()));
+ 
+@@ -3606,13 +4409,9 @@
  	else if (focused_menu::RIGHTBOTTOM == m_focus)
  	{
  		// keyboard focus
@@ -1549,7 +1816,7 @@
  	}
  
  	ui().draw_text_full(
-@@ -3657,18 +4404,59 @@
+@@ -3657,18 +4456,59 @@
  void menu_select_launch::arts_render(u32 flags)
  {
  	// draw the heading
@@ -1563,7 +1830,7 @@
 +				: string_format(_("Preview at %1$dx (drag or tap to resize)"), ui().options().preview_speed()));
 +	draw_right_box_heading(flags, FIRST_VIEW < m_image_view, LAST_VIEW > m_image_view, heading);
 +	m_preview_button = std::make_pair(0.0F, -1.0F);
-+	if (m_preview_live)
++	if (m_preview_live && !m_tall)
 +		draw_preview_button(heading);
 +	m_preview_live = false; // DAV HACK
  
@@ -1611,7 +1878,7 @@
  		{
  			emu_file snapfile(get_arts_searchpath(), OPEN_FLAG_READ);
  			bitmap_argb32 tmp_bitmap;
-@@ -3695,13 +4483,15 @@
+@@ -3695,13 +4535,15 @@
  
  		// if the image is available, loaded and valid, display it
  		draw_snapx();
@@ -1628,7 +1895,7 @@
  		{
  			emu_file snapfile(get_arts_searchpath(), OPEN_FLAG_READ);
  			bitmap_argb32 tmp_bitmap;
-@@ -3714,6 +4504,8 @@
+@@ -3714,6 +4556,8 @@
  
  		// if the image is available, loaded and valid, display it
  		draw_snapx();
@@ -1637,7 +1904,7 @@
  	}
  }
  
-@@ -3724,18 +4516,8 @@
+@@ -3724,18 +4568,8 @@
  
  void menu_select_launch::arts_render_images(bitmap_argb32 &&tmp_bitmap)
  {
@@ -1658,7 +1925,7 @@
  
  	bitmap_argb32 &snapx_bitmap(m_cache.snapx_bitmap());
  	if (!tmp_bitmap.valid())
-@@ -3772,7 +4554,7 @@
+@@ -3772,7 +4606,7 @@
  		dest_xPixel = tmp_bitmap.width() * ratio;
  		dest_yPixel *= ratio;
  	}
@@ -1667,7 +1934,7 @@
  	{
  		// resize the bitmap if necessary
  		float const ratio(std::min(ratioW, ratioH));
-@@ -3806,6 +4588,127 @@
+@@ -3806,6 +4640,152 @@
  }
  
  
@@ -1691,7 +1958,7 @@
 +	bool const pressed((pointer_action::RIGHT_SOUND == m_pointer_action) && in_preview_button(x, y));
 +	ui().draw_round_box(
 +			container(), left, m_right_heading_top, left + width, m_right_heading_top + line_height(),
-+			pressed ? UI_ACCENT_DARK_COLOR : rgb_t(0xff, 0x2b, 0x37, 0x53), 10.0F);
++			pressed ? UI_ACCENT_DARK_COLOR : rgb_t(0xff, 0x3d, 0x30, 0x27), 10.0F);
 +	ui().draw_text_full(
 +			target(),
 +			text, left, m_right_heading_top, width,
@@ -1738,6 +2005,20 @@
 +		return true; // most start sooner, so nothing that would only flash
 +	}
 +
++	if (m_tall)
++	{
++		// an upright one is shown whole, over a dark and wide copy of itself
++		bool const upright(m_cache.preview_height > m_cache.preview_width);
++		float const x0(m_right_content_hbounds.first), x1(m_right_content_hbounds.second), y0(m_right_content_vbounds.first), y1(m_right_content_vbounds.second);
++		container().add_quad(x0, y0, x1, y1, upright ? rgb_t(0x48, 0x48, 0x48) : rgb_t::white(), m_cache.preview_texture(), PRIMFLAG_BLENDMODE(BLENDMODE_NONE));
++		if (upright)
++		{
++			float const half(0.5F * (std::min)((y1 - y0) * 0.75F * x_aspect(), x1 - x0));
++			container().add_quad(0.5F * (x0 + x1) - half, y0, 0.5F * (x0 + x1) + half, y1, rgb_t::white(), m_cache.preview_texture(), PRIMFLAG_BLENDMODE(BLENDMODE_NONE));
++		}
++		return true;
++	}
++
 +	// as large as fits
 +	float const box_width(m_right_content_hbounds.second - m_right_content_hbounds.first);
 +	float const box_height(m_right_content_vbounds.second - m_right_content_vbounds.first);
@@ -1759,6 +2040,17 @@
 +
 +void menu_select_launch::draw_card(std::string_view title, std::string_view text)
 +{
++	if (m_tall)
++	{
++		// DAV HACK
++		float const x0(m_right_content_hbounds.first), x1(m_right_content_hbounds.second), y0(m_right_content_vbounds.first), y1(m_right_content_vbounds.second);
++		container().add_rect(x0, y0, x1, y1, ui().colors().panel_color(), PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
++		float const size(1.3F * line_height());
++		tall_text(title, x0 + lr_border(), 0.5F * (y0 + y1) - size, x1 - x0 - (2.0F * lr_border()), text_layout::text_justify::CENTER, UI_HEADING_COLOR, size);
++		tall_text(text, x0 + lr_border(), 0.5F * (y0 + y1) + (0.3F * line_height()), x1 - x0 - (2.0F * lr_border()), text_layout::text_justify::CENTER, UI_DIM_COLOR, line_height());
++		return;
++	}
++
 +	float const left(m_right_content_hbounds.first);
 +	float const width(m_right_content_hbounds.second - left);
 +	float const middle(0.5F * (m_right_content_vbounds.first + m_right_content_vbounds.second));
@@ -1795,7 +2087,7 @@
  //-------------------------------------------------
  //  draw snapshot
  //-------------------------------------------------
-@@ -3876,7 +4779,7 @@
+@@ -3876,7 +4856,7 @@
  	std::ostringstream str;
  	if (!auditor.records().empty())
  	{
@@ -1804,7 +2096,7 @@
  		auditor.summarize(nullptr, &str);
  		osd_printf_info(std::move(str).str());
  		str.str("");
-@@ -3895,7 +4798,7 @@
+@@ -3895,7 +4875,7 @@
  	std::ostringstream str;
  	if (!auditor.records().empty())
  	{
@@ -1813,7 +2105,7 @@
  		auditor.summarize(nullptr, &str);
  		osd_printf_info(std::move(str).str());
  		str.str("");
-@@ -4131,7 +5034,7 @@
+@@ -4131,7 +5111,7 @@
  	if (system)
  		str << system->description;
  	else
@@ -1822,7 +2114,7 @@
  	str << "\t\n\n";
  
  	util::stream_format(str, _("Short Name\t%1$s\n"), driver.name);
-@@ -4144,7 +5047,7 @@
+@@ -4144,7 +5124,7 @@
  		util::stream_format(
  				str,
  				_("System is Clone of\t%1$s\n"),
@@ -1831,3 +2123,10 @@
  	}
  	else
  	{
+@@ -4318,4 +5298,6 @@
+ 	buffer = std::move(str).str();
+ }
+ 
++#include "seltall.ipp" // DAV HACK
++
+ } // namespace ui

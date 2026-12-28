@@ -642,6 +642,15 @@ public class MainHelper {
         Emulator.setValue(Emulator.NETPLAY_ALLOW_PLUGINS, mm.getPrefsHelper().isNetplayAllowPluginsEnabled() ? 1 : 0);
     }
 
+    /**
+     * The list of games and its menus are made for touching, only games need the pad. It keeps its
+     * state then (touches on the picture depend on that), just the view goes away.
+     */
+    public boolean isPadOutOfTheWay() {
+        return mm.getPrefsHelper().isTouchControllerHiddenInList() && mm.getPrefsHelper().isTouchUI()
+                && !Emulator.isPlaying() && !ControlCustomizer.isEnabled();
+    }
+
     public void updateMAME4droid() {
 
         if (Emulator.isRestartNeeded()) {
@@ -713,15 +722,11 @@ public class MainHelper {
 				}
 			}
 
-            if (state == TouchController.STATE_SHOWING_NONE) {
-                inputView.setVisibility(View.GONE);
-            } else {
-                inputView.setVisibility(View.VISIBLE);
-            }
+            boolean showPad = state != TouchController.STATE_SHOWING_NONE && !isPadOutOfTheWay();
+            inputView.setVisibility(showPad ? View.VISIBLE : View.GONE);
 
 			// the list of games takes all of the area, or what the controls drawn over it leave
-			Emulator.setValue(Emulator.PORTRAIT_FILL,
-				Emulator.isPortraitFull() && state == TouchController.STATE_SHOWING_CONTROLLER ? 47 : 100);
+			Emulator.setValue(Emulator.PORTRAIT_FILL, Emulator.isPortraitFull() && showPad ? 47 : 100);
 
             if (state == TouchController.STATE_SHOWING_CONTROLLER) {
                 if (Emulator.isPortraitFull()) {
@@ -760,11 +765,8 @@ public class MainHelper {
 
             inputView.bringToFront();
 
-            if (state == TouchController.STATE_SHOWING_NONE) {
-                inputView.setVisibility(View.GONE);
-            } else {
-                inputView.setVisibility(View.VISIBLE);
-            }
+            boolean showPad = state != TouchController.STATE_SHOWING_NONE && !isPadOutOfTheWay();
+            inputView.setVisibility(showPad ? View.VISIBLE : View.GONE);
 
             if (state == TouchController.STATE_SHOWING_CONTROLLER) {
                 inputView.setImageDrawable(null);

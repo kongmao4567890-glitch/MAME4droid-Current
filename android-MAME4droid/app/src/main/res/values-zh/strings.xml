@@ -648,4 +648,6 @@
     <string name="title_define_keys">MAME4droid 定义按键</string>
     <string name="title_list_keys">MAME4droid 手柄按键</string>
     <string name="title_key_select">选择按键</string>
+	<string name="pref_list_hide_controller_title">选游戏时隐藏虚拟按键</string>
+	<string name="pref_list_hide_controller_summary">游戏列表和菜单直接触摸操作，占满整个屏幕；进入游戏后虚拟按键自动出现</string>
 </resources>

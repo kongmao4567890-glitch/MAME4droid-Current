@@ -11,7 +11,7 @@
  
  //**************************************************************************
  //  UI EXTRA OPTIONS
-@@ -44,32 +48,47 @@
+@@ -44,32 +48,53 @@
  
  	// misc options
  	{ nullptr,                              nullptr,            option_type::HEADER,     "UI MISC OPTIONS" },
@@ -31,6 +31,12 @@
 +	{ OPTION_LIST_GROUP_VERSIONS,            "1",                option_type::BOOLEAN,    "list each system once, and ask for the version when it is started" },
 +	{ OPTION_RECENT_SYSTEMS,                 "",                 option_type::STRING,     "systems that were started, last one first" },
 +	{ OPTION_KEEP_PROGRESS,                  "",                 option_type::STRING,     "save the state when a system is left and go on from there the next time (1 or 0, empty for what MAME's own setting says)" },
++	{ OPTION_UI_SKIN "(0-99)",              "0",                option_type::INTEGER,    "skin of the menus" },
++	{ OPTION_UI_MOTION "(0-2)",             "2",                option_type::INTEGER,    "what moves: nothing, what a tap leads to, or lights and covers too" },
++	{ OPTION_COVER_TILT,                    "1",                option_type::BOOLEAN,    "covers turn with the phone" },
++	{ OPTION_UI_THEME "(0-2)",              "0",                option_type::INTEGER,    "colours of the list: as the system has it, light or dark" },
++	{ OPTION_LIST_WALL,                     "1",                option_type::BOOLEAN,    "on a whole upright display, list systems as covers and not as cards" },
++	{ OPTION_COVER_SIZE "(0-2)",            "1",                option_type::INTEGER,    "size of the covers: small, medium or large" },
 +	{ OPTION_MENU_OPACITY "(10-100)",        "60",               option_type::INTEGER,    "how opaque menus are while a system is running (percent)" },
 +	{ OPTION_CPU_OVERCLOCK "(50-400)",       "100",              option_type::INTEGER,    "main CPU speed of systems without a setting of their own (percent)" },
  	{ OPTION_UI_FOLLOW_FOCUS,               "0",                option_type::BOOLEAN,    "open menus in active window" },
@@ -56,28 +62,28 @@
 +	// { OPTION_FONT_ROWS "(25-40)",           "30",               option_type::INTEGER,    "UI font lines per screen (25 - 40)" },
 +	{ OPTION_FONT_ROWS "(15-40)",           "20",           option_type::INTEGER,     "UI font lines per screen (15 - 40)" },	
 +// END DAV HACK	
-+	{ OPTION_UI_BORDER_COLOR,               "30ffffff",         option_type::STRING,     "UI border color (ARGB)" },
-+	{ OPTION_UI_BACKGROUND_COLOR,           "f4151b2c",         option_type::STRING,     "UI background color (ARGB)" },
-+	{ OPTION_UI_CLONE_COLOR,                "ff93a3bd",         option_type::STRING,     "UI clone color (ARGB)" },
++	{ OPTION_UI_BORDER_COLOR,               "38e2b65a",         option_type::STRING,     "UI border color (ARGB)" },
++	{ OPTION_UI_BACKGROUND_COLOR,           "f4241a14",         option_type::STRING,     "UI background color (ARGB)" },
++	{ OPTION_UI_CLONE_COLOR,                "ffb6a992",         option_type::STRING,     "UI clone color (ARGB)" },
 +	{ OPTION_UI_DIPSW_COLOR,                "ffffc24b",         option_type::STRING,     "UI dipswitch color (ARGB)" },
-+	{ OPTION_UI_GFXVIEWER_BG_COLOR,         "f4151b2c",         option_type::STRING,     "UI gfx viewer color (ARGB)" },
-+	{ OPTION_UI_MOUSEDOWN_BG_COLOR,         "ff155a80",         option_type::STRING,     "UI mouse down bg color (ARGB)" },
++	{ OPTION_UI_GFXVIEWER_BG_COLOR,         "f4241a14",         option_type::STRING,     "UI gfx viewer color (ARGB)" },
++	{ OPTION_UI_MOUSEDOWN_BG_COLOR,         "ff7a5a26",         option_type::STRING,     "UI mouse down bg color (ARGB)" },
 +	{ OPTION_UI_MOUSEDOWN_COLOR,            "ffffffff",         option_type::STRING,     "UI mouse down color (ARGB)" },
-+	{ OPTION_UI_MOUSEOVER_BG_COLOR,         "ff2b3753",         option_type::STRING,     "UI mouse over bg color (ARGB)" },
++	{ OPTION_UI_MOUSEOVER_BG_COLOR,         "ff3d3027",         option_type::STRING,     "UI mouse over bg color (ARGB)" },
 +	{ OPTION_UI_MOUSEOVER_COLOR,            "ffffffff",         option_type::STRING,     "UI mouse over color (ARGB)" },
-+	{ OPTION_UI_SELECTED_BG_COLOR,          "ff1b6f9c",         option_type::STRING,     "UI selected bg color (ARGB)" },
-+	{ OPTION_UI_SELECTED_COLOR,             "ffffffff",         option_type::STRING,     "UI selected color (ARGB)" },
-+	{ OPTION_UI_SLIDER_COLOR,               "ff3db2e8",         option_type::STRING,     "UI slider color (ARGB)" },
-+	{ OPTION_UI_SUBITEM_COLOR,              "ff9fdcf7",         option_type::STRING,     "UI subitem color (ARGB)" },
++	{ OPTION_UI_SELECTED_BG_COLOR,          "ff6b4f22",         option_type::STRING,     "UI selected bg color (ARGB)" },
++	{ OPTION_UI_SELECTED_COLOR,             "fffff7ea",         option_type::STRING,     "UI selected color (ARGB)" },
++	{ OPTION_UI_SLIDER_COLOR,               "ffe2b65a",         option_type::STRING,     "UI slider color (ARGB)" },
++	{ OPTION_UI_SUBITEM_COLOR,              "ffeccf92",         option_type::STRING,     "UI subitem color (ARGB)" },
  	{ OPTION_UI_TEXT_BG_COLOR,              "ef000000",         option_type::STRING,     "UI text bg color (ARGB)" },
 -	{ OPTION_UI_TEXT_COLOR,                 "ffffffff",         option_type::STRING,     "UI text color (ARGB)" },
 -	{ OPTION_UI_UNAVAILABLE_COLOR,          "ff404040",         option_type::STRING,     "UI unavailable color (ARGB)" },
-+	{ OPTION_UI_TEXT_COLOR,                 "fff1f5fb",         option_type::STRING,     "UI text color (ARGB)" },
-+	{ OPTION_UI_UNAVAILABLE_COLOR,          "ff5a6680",         option_type::STRING,     "UI unavailable color (ARGB)" },
++	{ OPTION_UI_TEXT_COLOR,                 "fff1e7d3",         option_type::STRING,     "UI text color (ARGB)" },
++	{ OPTION_UI_UNAVAILABLE_COLOR,          "ff75685a",         option_type::STRING,     "UI unavailable color (ARGB)" },
  
  	// system/software selection menu options
  	{ nullptr,                              nullptr,            option_type::HEADER,     "SYSTEM/SOFTWARE SELECTION MENU OPTIONS" },
-@@ -120,3 +139,52 @@
+@@ -120,3 +145,52 @@
  	// convert to an rgb_t
  	return rgb_t((uint32_t)strtoul(value, nullptr, 16));
  }

@@ -1,19 +1,23 @@
 --- a/widgets.h
 +++ b/widgets.h
-@@ -34,6 +34,7 @@
+@@ -34,6 +34,9 @@
  	render_texture *hilight_texture() { return m_hilight_texture.get(); }
  	render_texture *hilight_main_texture() { return m_hilight_main_texture.get(); }
  	render_texture *arrow_texture() { return m_arrow_texture.get(); }
-+	render_texture *backdrop_texture() { return m_backdrop_texture.get(); } // DAV HACK
++	/// The colour of the background at a place on the display, and all of it for a line of that many pixels.
++	static rgb_t backdrop_color(float x, float y);
++	render_texture *backdrop_texture(int line); // DAV HACK
  
  	class texture_destroyer
  	{
-@@ -54,6 +55,8 @@
+@@ -54,7 +57,10 @@
  	texture_ptr m_hilight_texture;
  	bitmap_ptr  m_hilight_main_bitmap;
  	texture_ptr m_hilight_main_texture;
-+	bitmap_ptr  m_backdrop_bitmap;  // DAV HACK
-+	texture_ptr m_backdrop_texture;
++	texture_ptr m_backdrop_texture; // DAV HACK
++	int         m_backdrop_revision = -1, m_backdrop_line = 0;
  	texture_ptr m_arrow_texture;
++	render_manager &m_render;       // DAV HACK
  };
  
+ } // namespace ui

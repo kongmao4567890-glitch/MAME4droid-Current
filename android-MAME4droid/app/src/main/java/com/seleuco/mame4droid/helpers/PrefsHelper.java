@@ -129,6 +129,7 @@ public class PrefsHelper implements OnSharedPreferenceChangeListener {
 
 	final static public String PREF_DISABLE_RIGHT_STICK = "PREF_DISABLE_RIGHT_STICK";
 	final static public String PREF_CONTROLLER_DISABLE_BUTTONS_IN_FRONTEND = "PREF_CONTROLLER_DISABLE_BUTTONS_IN_FRONTEND";
+	final static public String PREF_LIST_HIDE_CONTROLLER = "PREF_LIST_HIDE_CONTROLLER";
 	final static public String PREF_CONTROLLER_DISABLE_BUTTONS_IN_GAME = "PREF_CONTROLLER_DISABLE_BUTTONS_IN_GAME";
 
 	final static public String PREF_ANIMATED_INPUT = "PREF_ANIMATED_INPUT";
@@ -372,6 +373,11 @@ public class PrefsHelper implements OnSharedPreferenceChangeListener {
 
 	public int getOrientationMode() {
 		return Integer.valueOf(getSharedPreferences().getString(PREF_ORIENTATION, "0")).intValue();
+	}
+
+	/** Whether the pad is only there for games, and the list of games has the whole display. */
+	public boolean isTouchControllerHiddenInList() {
+		return getSharedPreferences().getBoolean(PREF_LIST_HIDE_CONTROLLER, true);
 	}
 
 	public boolean isPortraitTouchController() {
