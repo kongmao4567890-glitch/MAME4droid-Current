@@ -70,13 +70,15 @@ cp "$app"/app/build/outputs/apk/cheat/release/*.apk "${name}金手指版.apk"
 cp "$app"/app/build/outputs/apk/nocheat/release/*.apk "${name}非金手指版.apk"
 cp "$here/金手指使用说明.txt" "${name}金手指版使用说明.txt"
 
-# --- sources, without any font ----------------------------------------------
-src=$work/src/MAME4droid汉化源码
-mkdir -p "$src"
-git -C "$repo" archive HEAD | tar -x -C "$src"
-find "$src" -type f \( -iname '*.bdf' -o -iname '*.bdc' -o -iname '*.ttf' -o -iname '*.ttc' -o -iname '*.otf' -o -iname '*.pcf' \) -delete
-zip -q -d "$src/android-MAME4droid/app/src/main/res/raw/files.zip" '*.bdf' '*.bdc'
-(cd "$work/src" && zip -q -r "${name}源码.zip" .)
+# --- sources, without any font (this may be a copy of them, without git) -----
+if [ -e "$repo/.git" ]; then
+	src=$work/src/MAME4droid汉化源码
+	mkdir -p "$src"
+	git -C "$repo" archive HEAD | tar -x -C "$src"
+	find "$src" -type f \( -iname '*.bdf' -o -iname '*.bdc' -o -iname '*.ttf' -o -iname '*.ttc' -o -iname '*.otf' -o -iname '*.pcf' \) -delete
+	zip -q -d "$src/android-MAME4droid/app/src/main/res/raw/files.zip" '*.bdf' '*.bdc'
+	(cd "$work/src" && zip -q -r "${name}源码.zip" .)
+fi
 
 # --- anything above 400 MB goes into 400 MB parts ---------------------------
 for f in "$out"/*; do
