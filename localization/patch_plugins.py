@@ -55,6 +55,8 @@ def main(source, target):
     for name, edits in EDITS.items():
         text = open(os.path.join(source, name), encoding='utf-8', newline='').read()
         for old, new in edits:
+            if '\r\n' in text:
+                old, new = old.replace('\n', '\r\n'), new.replace('\n', '\r\n')
             if text.count(old) != 1:
                 sys.exit('%s: expected once: %s' % (name, old))
             text = text.replace(old, new)
