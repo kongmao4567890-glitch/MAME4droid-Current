@@ -134,11 +134,6 @@ jobs:
           compression-level: 0
       - uses: actions/upload-artifact@v4
         with:
-          name: 非金手指版
-          path: out/*汉化非金手指版*
-          compression-level: 0
-      - uses: actions/upload-artifact@v4
-        with:
           name: 源码
           path: out/*源码*
           compression-level: 0

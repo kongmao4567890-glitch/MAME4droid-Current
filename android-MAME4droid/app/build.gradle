@@ -34,7 +34,6 @@ android {
         }
     }
 
-	// The two editions share their id and key, so either can be installed over the other
 	// ASSETS_ID changes whenever files.zip does, so that an update unpacks it again
 	flavorDimensions = ["edition"]
 	def assetsId = System.getenv("ASSETS_ID") ?: "dev"
@@ -43,11 +42,6 @@ android {
 			dimension "edition"
 			buildConfigField "boolean", "CHEATS", "true"
 			buildConfigField "String", "ASSETS", "\"${assetsId}-cheat\""
-		}
-		nocheat {
-			dimension "edition"
-			buildConfigField "boolean", "CHEATS", "false"
-			buildConfigField "String", "ASSETS", "\"${assetsId}-nocheat\""
 		}
 	}
 

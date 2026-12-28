@@ -1,5 +1,5 @@
 #!/bin/bash
-# Make the two localized APKs and the source archive.
+# Make the localized APK and the source archive.
 #
 # usage: localization/package.sh <output folder>
 #
@@ -50,24 +50,19 @@ cp "$here"/ips/*.zip "$new/ips/"
 # plugins show the names of inputs: use the translated ones
 "$here/patch_plugins.py" "$work/old/plugins" "$new/plugins"
 
-for edition in cheat nocheat; do
-	raw=$app/app/src/$edition/res/raw
-	mkdir -p "$raw"
-	cp "$base" "$raw/files.zip"
-	(cd "$new" && zip -q -9 -r "$raw/files.zip" .)
-done
-zip -q -d "$raw/files.zip" cheat.7z cheat.txt
+raw=$app/app/src/cheat/res/raw
+mkdir -p "$raw"
+cp "$base" "$raw/files.zip"
+(cd "$new" && zip -q -9 -r "$raw/files.zip" .)
 unzip -tq "$raw/files.zip"
-unzip -tq "$app/app/src/cheat/res/raw/files.zip"
 
-# --- APKs -------------------------------------------------------------------
+# --- APK --------------------------------------------------------------------
 export ASSETS_ID
 ASSETS_ID=$(cd "$new" && find . -type f -print0 | sort -z | xargs -0 cat "$base" - | sha256sum | cut -c1-10)
-(cd "$app" && gradle --no-daemon assembleCheatRelease assembleNocheatRelease)
+(cd "$app" && gradle --no-daemon assembleCheatRelease)
 
 name=$out/$version-MAME4droid街机模拟器汉化
 cp "$app"/app/build/outputs/apk/cheat/release/*.apk "${name}金手指版.apk"
-cp "$app"/app/build/outputs/apk/nocheat/release/*.apk "${name}非金手指版.apk"
 cp "$here/金手指使用说明.txt" "${name}金手指版使用说明.txt"
 
 # --- sources, without any font (this may be a copy of them, without git) -----

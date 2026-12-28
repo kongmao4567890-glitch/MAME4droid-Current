@@ -58,7 +58,6 @@ captures/
 !app/test-key.keystore
 # made by localization/package.sh
 /app/src/cheat/res/raw/
-/app/src/nocheat/res/raw/
 
 # External native build folder generated in Android Studio 2.2 and later
 .externalNativeBuild
