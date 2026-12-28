@@ -63,7 +63,7 @@
 +	// DAV HACK
 +	if (m_chosen)
 +		return start_system(*std::exchange(m_chosen, nullptr));
-+	if (scan_archives())
++	if (!ev && !scrolling() && scan_archives()) // the event is about the items as they are, and don't take the list from under a finger
 +		reset(reset_options::REMEMBER_REF);
 +	// END DAV HACK
 +

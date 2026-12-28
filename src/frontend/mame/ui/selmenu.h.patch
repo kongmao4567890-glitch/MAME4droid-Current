@@ -1,6 +1,6 @@
 --- a/selmenu.h
 +++ b/selmenu.h
-@@ -171,6 +171,24 @@
+@@ -171,6 +171,25 @@
  		return (uintptr_t(selected_ref) > m_skip_main_items) ? selected_ref : m_prev_selected;
  	}
  
@@ -19,13 +19,14 @@
 +public:
 +	static void start_system(mame_ui_manager &mui, game_driver const &driver) { launch_system(mui, driver, nullptr, nullptr, nullptr); }
 +protected:
++	bool scrolling() const { return (pointer_action::NONE != m_pointer_action) || (0.0F != m_fling_speed); }
 +	static std::string system_item_note(game_driver const &driver);
 +	// END DAV HACK
 +
  	bool show_left_panel() const { return !(m_panels_status & HIDE_LEFT_PANEL); }
  	bool show_right_panel() const { return !(m_panels_status & HIDE_RIGHT_PANEL); }
  	u8 right_panel() const { return m_right_panel; }
-@@ -193,6 +211,7 @@
+@@ -193,6 +212,7 @@
  	int         m_available_items;
  	int         m_skip_main_items;
  	void        *m_prev_selected;
@@ -33,7 +34,7 @@
  	int         m_total_lines;
  	int         m_topline_datsview;
  	int         m_filter_highlight;
-@@ -213,6 +232,9 @@
+@@ -213,6 +233,9 @@
  		RIGHT_SWITCH,
  		RIGHT_DRAG,
  		TOOLBAR_TRACK,
@@ -43,7 +44,7 @@
  		DIVIDER_TRACK
  	};
  
-@@ -291,8 +313,19 @@
+@@ -291,8 +314,19 @@
  	float right_arrows_bottom() const noexcept { return m_right_heading_top + (0.9F * line_height()); }
  	float left_divider_left() const noexcept { return lr_border() + m_left_panel_width; }
  	float left_divider_right() const noexcept { return lr_border() + m_left_panel_width + m_divider_width; }
@@ -65,7 +66,7 @@
  
  	bool snapx_valid() const { return m_cache.snapx_bitmap().valid(); }
  
-@@ -312,6 +345,12 @@
+@@ -312,6 +346,12 @@
  	virtual void show_config_menu(int index) = 0;
  
  	virtual bool accept_search() const { return true; }
@@ -78,7 +79,7 @@
  	void select_prev()
  	{
  		if (!m_prev_selected)
-@@ -340,6 +379,7 @@
+@@ -340,6 +380,7 @@
  	std::pair<bool, bool> next_info_view();
  	std::pair<bool, bool> previous_info_view();
  
@@ -86,7 +87,7 @@
  	void draw_toolbar(u32 flags, float x1, float y1, float x2, float y2);
  	void draw_star(float x0, float y0);
  	void draw_icon(int linenum, void *selectedref, float x1, float y1);
-@@ -367,6 +407,16 @@
+@@ -367,6 +408,16 @@
  	std::tuple<int, bool, bool> update_right_switch(bool changed, ui_event const &uievt);
  	std::tuple<int, bool, bool> update_right_drag(bool changed, ui_event const &uievt);
  	std::tuple<int, bool, bool> update_toolbar_track(bool changed, ui_event const &uievt);
@@ -103,7 +104,7 @@
  	std::tuple<int, bool, bool> update_divider_track(bool changed, ui_event const &uievt);
  
  	bool main_force_visible_selection();
-@@ -412,6 +462,34 @@
+@@ -412,6 +463,34 @@
  		return false;
  	}
  
