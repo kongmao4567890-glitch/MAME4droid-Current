@@ -1,0 +1,29 @@
+--- a/textbox.cpp
++++ b/textbox.cpp
+@@ -13,6 +13,7 @@
+ 
+ #include "ui/ui.h"
+ 
++#include "drivenum.h" // DAV HACK
+ #include "uiinput.h"
+ 
+ #include <string_view>
+@@ -304,7 +305,8 @@
+ 	// determine effective positions
+ 	float const maximum_width = visible_width - (2.0F * gutter_width());
+ 
+-	draw_background();
++	if (&machine().system() == &GAME_NAME(___empty)) // DAV HACK: a running game stays visible
++		draw_background();
+ 
+ 	// account for extra space at the top and bottom and the separator/item for closing
+ 	float visible_main_menu_height = 1.0F - (2.0F * tb_border()) - visible_extra_menu_height;
+@@ -411,7 +413,7 @@
+ 	container().add_line(
+ 			x1, separator + (0.5F * line_height()),
+ 			x2, separator + (0.5F * line_height()),
+-			UI_LINE_WIDTH, ui().colors().text_color(), PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
++			0.5F * UI_LINE_WIDTH, UI_RULE_COLOR, PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA)); // DAV HACK
+ 
+ 	float const line_y0 = m_visible_top + float(m_window_lines + 1) * line_height();
+ 	float const line_y1 = line_y0 + line_height();

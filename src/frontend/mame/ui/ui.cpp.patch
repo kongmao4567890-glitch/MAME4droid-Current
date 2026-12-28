@@ -395,7 +395,7 @@
  
  			// loop while we have a handler
  			while (m_handler_callback_type == ui_callback_type::MODAL && !machine().scheduled_event_pending() && !ui::menu::stack_has_special_main_menu(*this))
-@@ -879,6 +1134,30 @@
+@@ -879,6 +1134,33 @@
  	if (machine_info().has_warnings() && show_warnings && !machine().scheduled_event_pending())
  		m_last_launch_time = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
  
@@ -421,12 +421,15 @@
 +		hint.append(_("Some ROMs are missing or from another MAME version, most games run anyway"));
 +	}
 +	if (first_time && !hint.empty())
++	{
 +		popup_time(6, "%s", hint);
++		m_popup_is_hint = true;
++	}
 +
  	// if we're the empty driver, force the menus on
  	if (ui::menu::stack_has_special_main_menu(*this))
  	{
-@@ -912,7 +1191,7 @@
+@@ -912,7 +1194,7 @@
  void mame_ui_manager::set_startup_text(const char *text, bool force)
  {
  	// copy in the new text
@@ -435,7 +438,7 @@
  
  	// don't update more than 10 times per second
  	if (force || (osd_ticks() - m_last_frame_update) > (osd_ticks_per_second() / 10))
-@@ -925,8 +1204,320 @@
+@@ -925,8 +1207,320 @@
  //  render it; called by video.c
  //-------------------------------------------------
  
@@ -756,16 +759,19 @@
  	// always start clean
  	for (auto &target : machine().render().targets())
  	{
-@@ -966,7 +1557,7 @@
+@@ -965,8 +1559,10 @@
+ 	uint32_t const handler_result = m_handler_callback();
  
  	// display any popup messages
++	if (m_popup_is_hint && is_menu_active())
++		m_popup_text_end = 0; // DAV HACK: it says what is in the menu
  	if (osd_ticks() < m_popup_text_end)
 -		draw_text_box(current_ui_target(), messagebox_poptext, ui::text_layout::text_justify::CENTER, 0.5F, 0.9F, colors().background_color());
 +		draw_text_box(current_ui_target(), messagebox_poptext, ui::text_layout::text_justify::CENTER, 0.5F, 0.9F, is_menu_active() ? rgb_t(0xff, colors().panel_color().r(), colors().panel_color().g(), colors().panel_color().b()) : colors().background_color()); // DAV HACK: not see-through over other text
  	else
  		m_popup_text_end = 0;
  
-@@ -1034,6 +1625,14 @@
+@@ -1034,6 +1630,18 @@
  	// compute the font pixel height at the nominal size
  	float const one_to_one_line_height = float(raw_font_pixel_height) / target_pixel_height;
  
@@ -773,14 +779,18 @@
 +	if ((target.width() < target.height()) && (&machine().system() == &GAME_NAME(___empty)))
 +		scale *= float(target.width()) / target_pixel_height;
 +	// and over a game the picture is small, so make the text a little larger
-+	else if (myosd_is_upright() && (&machine().system() != &GAME_NAME(___empty)))
-+		scale *= 25.0F / 22.0F;
++	else if (&machine().system() != &GAME_NAME(___empty))
++	{
++		float const larger(myosd_is_upright() ? (25.0F / 22.0F) : 1.0F);
++		// (but twenty wide characters have to fit in a line)
++		scale *= (std::min)(larger, float(target.width()) / (20.0F * target_font_height() * target_pixel_height));
++	}
 +	// END DAV HACK
 +
  	// determine the scale factor
  	float scale_factor = target_font_height() * scale / one_to_one_line_height;
  
-@@ -1110,15 +1709,174 @@
+@@ -1110,15 +1718,174 @@
  
  void mame_ui_manager::draw_outlined_box(render_container &container, float x0, float y0, float x1, float y1, rgb_t fgcolor, rgb_t bgcolor)
  {
@@ -835,10 +845,10 @@
 +			dest.pix(y, x) = rgb_t(u8(covered * 255.0F), 0xff, 0xff, 0xff);
 +		}
 +	}
-+}
-+
-+
-+//-------------------------------------------------
+ }
+ 
+ 
+ //-------------------------------------------------
 +//  box_corner - moves a box to whole pixels, so
 +//  that its parts meet; returns the size of the
 +//  corners and of a pixel
@@ -920,10 +930,10 @@
 +		float const top(BIT(i, 1) ? (y1 - ry) : y0);
 +		container.add_quad(left, top, left + rx, top + ry, color, m_frame_texture, flags | PRIMFLAG_TEXORIENT((BIT(i, 0) ? ORIENTATION_FLIP_X : 0) | (BIT(i, 1) ? ORIENTATION_FLIP_Y : 0)));
 +	}
- }
- 
- 
- //-------------------------------------------------
++}
++
++
++//-------------------------------------------------
 +//  draw_shadow - something floats above the rest
 +//-------------------------------------------------
 +
@@ -960,7 +970,7 @@
  //  draw_text - simple text renderer
  //-------------------------------------------------
  
-@@ -1726,6 +2484,24 @@
+@@ -1726,6 +2493,24 @@
  		return 0;
  	}
  
@@ -985,7 +995,7 @@
  	// turn on menus if requested
  	if (inp.pressed(IPT_UI_MENU))
  	{
-@@ -1885,8 +2661,14 @@
+@@ -1885,8 +2670,14 @@
  		machine().video().set_fastforward(true);
  		show_fps_temp(0.5);
  	}
@@ -1002,7 +1012,7 @@
  
  	// update mute when unthrottled
  	if (m_unthrottle_mute)
-@@ -2293,7 +3075,12 @@
+@@ -2293,7 +3084,12 @@
  int32_t mame_ui_manager::slider_overclock(device_t &device, std::string *str, int32_t newval)
  {
  	if (newval != SLIDER_NOCHANGE)
@@ -1016,7 +1026,15 @@
  
  	int32_t curval = floor(device.clock_scale() * 1000.0 + 0.5);
  	if (str)
-@@ -2720,6 +3507,46 @@
+@@ -2690,6 +3486,7 @@
+ {
+ 	// extract the text
+ 	messagebox_poptext = message;
++	m_popup_is_hint = false; // DAV HACK
+ 
+ 	// set a timer
+ 	m_popup_text_end = osd_ticks() + osd_ticks_per_second() * seconds;
+@@ -2720,6 +3517,46 @@
  			osd_printf_error("**Error loading ui.ini**\n");
  		}
  	}
@@ -1063,7 +1081,7 @@
  }
  
  //-------------------------------------------------
-@@ -2859,10 +3686,12 @@
+@@ -2859,10 +3696,12 @@
  }
  
  
@@ -1078,7 +1096,7 @@
  	m_gfxviewer_bg_color = options.gfxviewer_bg_color();
  	m_unavailable_color = options.unavailable_color();
  	m_text_color = options.text_color();
-@@ -2877,4 +3706,11 @@
+@@ -2877,4 +3716,11 @@
  	m_mousedown_bg_color = options.mousedown_bg_color();
  	m_dipsw_color = options.dipsw_color();
  	m_slider_color = options.slider_color();

@@ -92,7 +92,15 @@
  	void draw_textured_box(render_container &container, float x0, float y0, float x1, float y1, rgb_t backcolor, rgb_t linecolor, render_texture *texture = nullptr, uint32_t flags = PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
  	void draw_text(render_target &target, std::string_view buf, float x, float y);
  	void draw_text_full(render_target &target, std::string_view origs, float x, float y, float origwrapwidth, ui::text_layout::text_justify justify, ui::text_layout::word_wrapping wrap, draw_mode draw, rgb_t fgcolor, rgb_t bgcolor, float *totalwidth = nullptr, float *totalheight = nullptr);
-@@ -312,7 +350,11 @@
+@@ -305,6 +343,7 @@
+ 	osd_ticks_t             m_showfps_end;
+ 	bool                    m_show_profiler;
+ 	osd_ticks_t             m_popup_text_end;
++	bool                    m_popup_is_hint = false; // DAV HACK
+ 	osd_ticks_t             m_last_frame_update;
+ 	std::unique_ptr<uint8_t []> m_non_char_keys_down;
+ 
+@@ -312,7 +351,11 @@
  	active_pointer_vector   m_active_pointers;
  	display_pointer_vector  m_display_pointers;
  	bitmap_argb32           m_mouse_bitmap;
@@ -104,7 +112,7 @@
  	bool                    m_pointers_changed;
  
  	ui_options              m_ui_options;
-@@ -348,6 +390,11 @@
+@@ -348,6 +391,11 @@
  	void decrease_frameskip();
  	void config_load_warnings(config_type cfg_type, config_level cfg_level, util::xml::data_node const *parentnode);
  	void config_save_warnings(config_type cfg_type, util::xml::data_node *parentnode);

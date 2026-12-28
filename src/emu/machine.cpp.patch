@@ -149,7 +149,31 @@
  //  set_saveload_filename - specifies the filename
  //  for state loading/saving
  //-------------------------------------------------
-@@ -947,8 +1017,8 @@
+@@ -675,6 +745,14 @@
+ 	resume();
+ }
+ 
++// DAV HACK: saving needs the machine to run for a moment, but nobody is there to play
++void running_machine::schedule_save_and_pause(std::string &&filename)
++{
++	schedule_save(std::move(filename));
++	m_pause_after_save = true;
++}
++// END DAV HACK
++
+ 
+ //-------------------------------------------------
+ //  immediate_save - save state.
+@@ -786,6 +864,8 @@
+ 
+ void running_machine::resume()
+ {
++	m_pause_after_save = false; // DAV HACK
++
+ 	// ignore if nothing has changed
+ 	if (!m_paused)
+ 		return;
+@@ -947,8 +1027,8 @@
  	// if no name, bail
  	if (!m_saveload_pending_file.empty())
  	{
@@ -160,7 +184,7 @@
  
  		// if there are anonymous timers, we can't save just yet, and we can't load yet either
  		// because the timers might overwrite data we have loaded
-@@ -956,7 +1026,11 @@
+@@ -956,7 +1036,11 @@
  		{
  			// if more than a second has passed, we're probably screwed
  			if ((this->time() - m_saveload_schedule_time) > attotime::from_seconds(1))
@@ -173,7 +197,7 @@
  			else
  				return; // return without cancelling the operation
  		}
-@@ -976,29 +1050,53 @@
+@@ -976,29 +1060,53 @@
  				switch (saverr)
  				{
  				case STATERR_INVALID_HEADER:
@@ -223,7 +247,7 @@
 +								m_saveload_pending_file);
  					else
 -						popmessage("%s state %s %s.", opnamed, preposname, m_saveload_pending_file);
-+						popmessage(loading ? "Loaded state from %s." : "Saved state to %s.", m_saveload_pending_file);
++						popmessage(loading ? "Progress loaded" : "Progress saved");
  					break;
 -				}
  
@@ -237,7 +261,7 @@
  					break;
  				}
  
-@@ -1013,7 +1111,11 @@
+@@ -1013,7 +1121,11 @@
  			}
  			else
  			{
@@ -250,7 +274,22 @@
  			}
  		}
  	}
-@@ -1180,7 +1282,7 @@
+@@ -1022,6 +1134,14 @@
+ 	m_saveload_pending_file.clear();
+ 	m_saveload_searchpath = nullptr;
+ 	m_saveload_schedule = saveload_schedule::NONE;
++
++	// DAV HACK
++	if (m_pause_after_save)
++	{
++		m_pause_after_save = false;
++		pause();
++	}
++	// END DAV HACK
+ }
+ 
+ 
+@@ -1180,7 +1300,7 @@
  {
  	// start with either basename or basename_biosnum
  	std::ostringstream result;
@@ -259,7 +298,7 @@
  	if (root_device().system_bios() != 0 && root_device().default_bios() != root_device().system_bios())
  		util::stream_format(result, "_%d", root_device().system_bios() - 1);
  
-@@ -1218,7 +1320,14 @@
+@@ -1218,7 +1338,14 @@
  	for (device_nvram_interface &nvram : nvram_interface_enumerator(root_device()))
  	{
  		emu_file file(options().nvram_directory(), OPEN_FLAG_READ);
@@ -275,7 +314,7 @@
  		{
  			if (!nvram.nvram_load(file))
  				osd_printf_error("Error reading NVRAM file %s\n", file.filename());
-@@ -1355,6 +1464,17 @@
+@@ -1355,6 +1482,17 @@
  {
  	// FIXME: this crashes if localtime or gmtime returns nullptr
  	time = t;

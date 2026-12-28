@@ -149,7 +149,7 @@ extern "C" void myosd_keep_progress(void)
     running_machine &machine = osdInterface->machine();
     if (machine.phase() == machine_phase::RUNNING && machine.options().autosave() && machine.save().supported()
             && &machine.system() != &GAME_NAME(___empty) && !machine.scheduled_event_pending())
-        machine.schedule_save("auto");
+        machine.schedule_save_and_pause("auto");
 }
 
 //============================================================

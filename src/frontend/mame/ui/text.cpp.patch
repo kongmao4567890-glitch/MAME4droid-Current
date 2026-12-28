@@ -1,6 +1,34 @@
 --- a/text.cpp
 +++ b/text.cpp
-@@ -632,6 +632,8 @@
+@@ -11,6 +11,8 @@
+ #include "emu.h"
+ #include "text.h"
+ 
++#include <string_view>
++
+ #include "render.h"
+ #include "rendfont.h"
+ 
+@@ -529,7 +531,17 @@
+ {
+ 	// keep track of the last line and break
+ 	line *const last_line = m_current_line;
+-	size_t const last_break = m_last_break ? m_last_break : (last_line->character_count() - 1);
++	size_t last_break = m_last_break ? m_last_break : (last_line->character_count() - 1);
++
++	// DAV HACK: punctuation that belongs to what is before it doesn't begin a line, take that along
++	auto const belongs_to_previous =
++			[] (char32_t ch)
++			{
++				return std::u32string_view(U",.;:!?)]}%\uff0c\u3002\u3001\uff1b\uff1a\uff1f\uff01\uff09\u300b\u300d\u300f\u3011\u201d\u2019\u2026").find(ch) != std::u32string_view::npos;
++			};
++	for (int i = 0; (3 > i) && (2 < last_break) && (last_line->character_count() > last_break) && belongs_to_previous(last_line->character(last_break).character) && !is_space_character(last_line->character(last_break - 1).character); ++i)
++		--last_break;
++	// END DAV HACK
+ 
+ 	// start a new line with the same justification
+ 	start_new_line(last_line->character(last_line->character_count() - 1).style.size);
+@@ -632,6 +644,8 @@
  //  emit
  //-------------------------------------------------
  
@@ -9,7 +37,7 @@
  void text_layout::emit(render_container &container, float x, float y)
  {
  	emit(container, 0, m_lines.size(), x, y);
-@@ -667,6 +669,23 @@
+@@ -667,6 +681,23 @@
  			if (ch.style.bgcolor.a() != 0)
  				container.add_rect(char_x, char_y, char_x + char_width, char_y + char_height, ch.style.bgcolor, PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
  

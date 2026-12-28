@@ -730,7 +730,7 @@
 +		line1 = string_format(_("Looking for more versions in ROM archives: %1$d%%"), int(100 * f_archives_done / f_archives.size()));
 +		return;
 +	}
-+	line1 = string_format("%s  \u00b7  %s", emulator_info::myosd_droid_version, _("by David Valdeita (Seleuco)"));
++	line1 = string_format("%s (MAME %s)  \u00b7  %s", emulator_info::myosd_droid_version, bare_build_version, _("by David Valdeita (Seleuco)"));
 +	if (!credits.empty())
 +		line1.append("  \u00b7  ").append(credits);
 +	// and where the cheats are for those who have them on, if there is space

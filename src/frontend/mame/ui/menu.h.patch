@@ -39,15 +39,19 @@
  	virtual std::tuple<int, bool, bool> custom_pointer_updated(bool changed, ui_event const &uievt);
  	virtual bool custom_mouse_scroll(int lines);
  
-@@ -550,6 +559,7 @@
+@@ -550,6 +559,11 @@
  	std::pair<uint32_t, uint32_t> m_last_size;      // pixel size of UI container when metrics were computed
  	float                   m_last_aspect;          // aspect ratio of UI container when metrics were computed
  	float                   m_line_height;
++	float                   m_row_height = 0.0F;    // DAV HACK: of the items, with some space around the text
++	float                   m_tap_left = -1.0F;     // where the arrows of the selected item are
++	float                   m_tap_right = -1.0F;
++	std::chrono::steady_clock::time_point   m_activated;
 +	float                   m_text_scale = 1.0F;    // DAV HACK
  	float                   m_gutter_width;
  	float                   m_tb_border;
  	float                   m_lr_border;
-@@ -567,6 +577,9 @@
+@@ -567,6 +581,9 @@
  	bool                    m_show_down_arrow;      // are we showing the "scroll down" arrow?
  	bool                    m_items_drawn;          // have we drawn the items at least once?
  

@@ -9,7 +9,50 @@
  
  	// draw the menu proper
  	draw(m_process_flags);
-@@ -674,21 +674,30 @@
+@@ -616,7 +616,7 @@
+ 
+ 	// compute the width and height of the full menu
+ 	float visible_width = 0;
+-	float visible_main_menu_height = line_height() * m_items.size();
++	float visible_main_menu_height = 0.0F;
+ 	for (auto const &pitem : m_items)
+ 	{
+ 		// compute width of left hand side
+@@ -647,9 +647,21 @@
+ 	float const top_extra_menu_height = m_customtop + (heading_layout ? (heading_layout->actual_height() + (tb_border() * 3.0F)) : 0.0F);
+ 	float const visible_extra_menu_height = top_extra_menu_height + m_custombottom;
+ 
++	// DAV HACK: as much space between the lines as there is
++	{
++		float const lines(line_height() * float((std::max)(m_items.size(), std::size_t(1))));
++		float space((1.0F - (2.0F * tb_border()) - visible_extra_menu_height) / lines);
++		float const margin(line_height() / lines); // also above and below, if possible
++		if (1.0F <= (space - margin))
++			space -= margin;
++		m_row_height = line_height() * ((1.0F <= space) ? (std::min)(space, 1.3F) : 1.15F);
++		visible_main_menu_height = m_row_height * float(m_items.size());
++	}
++	// END DAV HACK
++
+ 	// add a little bit of slop for rounding
+ 	visible_width += 0.01F;
+-	visible_main_menu_height += 0.01F;
++	visible_main_menu_height += 0.01F * m_row_height;
+ 
+ 	// if we are too wide or too tall, clamp it down
+ 	visible_width = std::min(visible_width, max_width);
+@@ -658,8 +670,8 @@
+ 	if (visible_main_menu_height + visible_extra_menu_height + 2.0F * tb_border() > 1.0F)
+ 		visible_main_menu_height = 1.0F - 2.0F * tb_border() - visible_extra_menu_height;
+ 
+-	m_visible_lines = std::min(int(std::floor(visible_main_menu_height / line_height())), int(unsigned(m_items.size())));
+-	visible_main_menu_height = float(m_visible_lines) * line_height();
++	m_visible_lines = std::min(int(std::floor((visible_main_menu_height / m_row_height) + 0.001F)), int(unsigned(m_items.size())));
++	visible_main_menu_height = float(m_visible_lines) * m_row_height;
+ 
+ 	// compute top/left of inner menu area by centering
+ 	float const visible_left = (1.0F - visible_width) * 0.5F;
+@@ -674,21 +686,30 @@
  	float const y2 = m_items_top + visible_main_menu_height + tb_border();
  	if (!customonly)
  	{
@@ -53,7 +96,43 @@
  	}
  
  	if ((m_selected >= (top_line + m_visible_lines)) || (m_selected < (top_line + 1)))
-@@ -812,7 +821,7 @@
+@@ -738,6 +759,7 @@
+ 		m_decrease_left = -1.0F;
+ 		m_increase_left = -1.0F;
+ 		m_items_drawn = true;
++		m_tap_left = m_tap_right = -1.0F; // DAV HACK
+ 		for (int linenum = 0; linenum < m_visible_lines; linenum++)
+ 		{
+ 			auto const itemnum = top_line + linenum;
+@@ -747,13 +769,16 @@
+ 			rgb_t bgcolor = ui().colors().text_bg_color();
+ 			rgb_t fgcolor2 = ui().colors().subitem_color();
+ 			rgb_t fgcolor3 = ui().colors().clone_color();
+-			float const line_y0 = m_items_top + (float(linenum) * line_height());
++			// DAV HACK: the text is in the middle of the row
++			float const row_y0 = m_items_top + (float(linenum) * m_row_height);
++			float const row_y1 = row_y0 + m_row_height;
++			float const line_y0 = row_y0 + (0.5F * (m_row_height - line_height()));
+ 			float const line_y1 = line_y0 + line_height();
+ 
+ 			// work out what we're dealing with
+ 			bool const uparrow = !linenum && m_show_up_arrow;
+ 			bool const downarrow = (linenum == (m_visible_lines - 1)) && m_show_down_arrow;
+-			bool const hovered = have_pointer() && pointer_in_rect(m_items_left, line_y0, m_items_right, line_y1);
++			bool const hovered = have_pointer() && pointer_in_rect(m_items_left, row_y0, m_items_right, row_y1);
+ 
+ 			// highlight if necessary
+ 			if (is_selected(itemnum))
+@@ -796,7 +821,7 @@
+ 
+ 			// if we have some background hilighting to do, add a quad behind everything else
+ 			if (bgcolor != ui().colors().text_bg_color())
+-				highlight(m_items_left, line_y0, m_items_right, line_y1, bgcolor);
++				highlight(m_items_left, row_y0, m_items_right, row_y1, bgcolor);
+ 
+ 			if (uparrow || downarrow)
+ 			{
+@@ -812,7 +837,7 @@
  			else if (pitem.type() == menu_item_type::SEPARATOR)
  			{
  				// if we're just a divider, draw a line
@@ -62,7 +141,7 @@
  			}
  			else if (pitem.subtext().empty())
  			{
-@@ -821,15 +830,15 @@
+@@ -821,15 +846,15 @@
  				if (pitem.flags() & FLAG_UI_HEADING)
  				{
  					float heading_width = get_string_width(itemtext);
@@ -81,7 +160,7 @@
  						nullptr, nullptr,
  						line_height());
  			}
-@@ -844,7 +853,7 @@
+@@ -844,7 +869,7 @@
  				ui().draw_text_full(
  						target(),
  						itemtext,
@@ -90,7 +169,7 @@
  						text_layout::text_justify::LEFT, text_layout::word_wrapping::TRUNCATE,
  						mame_ui_manager::NORMAL, item_deemphasize ? fgcolor3 : fgcolor, bgcolor,
  						&item_width, nullptr,
-@@ -863,6 +872,16 @@
+@@ -863,6 +888,16 @@
  							effective_left + effective_width, line_y1 - (UI_LINE_WIDTH * 2.0F),
  							color);
  				}
@@ -107,7 +186,7 @@
  				else
  				{
  					std::string_view subitem_text(pitem.subtext());
-@@ -879,12 +898,8 @@
+@@ -879,12 +914,8 @@
  					}
  
  					// customize subitem text color
@@ -122,7 +201,37 @@
  
  					// draw the subitem right-justified
  					ui().draw_text_full(
-@@ -959,10 +974,11 @@
+@@ -908,6 +939,11 @@
+ 						m_adjust_top = t;
+ 						m_adjust_bottom = b;
+ 					}
++					if (is_selected(itemnum)) // DAV HACK
++					{
++						m_tap_left = effective_left + effective_width - subitem_width;
++						m_tap_right = effective_left + effective_width;
++					}
+ 					if (pitem.flags() & FLAG_LEFT_ARROW)
+ 					{
+ 						float const l = effective_left + effective_width - subitem_width - gutter_width();
+@@ -935,7 +971,7 @@
+ 		menu_item const &pitem = selected_item();
+ 		bool const subitem_deemphasize(pitem.flags() & FLAG_DEEMPHASIZE);
+ 		auto const linenum = m_selected - top_line;
+-		float const line_y = m_items_top + float(linenum) * line_height();
++		float const line_y = m_items_top + float(linenum) * m_row_height;
+ 
+ 		// compute the multi-line target width/height
+ 		auto const [target_width, target_height] = get_text_dimensions(
+@@ -945,7 +981,7 @@
+ 
+ 		// determine the target location
+ 		float const target_x = visible_left + visible_width - target_width - lr_border();
+-		float target_y = line_y + line_height() + tb_border();
++		float target_y = line_y + m_row_height + tb_border();
+ 		if (target_y + target_height + tb_border() > visible_main_menu_height)
+ 			target_y = line_y - target_height - tb_border();
+ 
+@@ -959,10 +995,11 @@
  		ui().draw_text_full(
  				target(),
  				pitem.subtext(),
@@ -136,7 +245,7 @@
  	}
  
  	// if there is something special to add, do it by calling the virtual method
-@@ -971,12 +987,12 @@
+@@ -971,12 +1008,12 @@
  
  void menu::recompute_metrics(uint32_t width, uint32_t height, float aspect)
  {
@@ -151,7 +260,7 @@
  	m_lr_border = std::floor(ui().box_lr_border() * aspect * float(width)) / float(width);
  
  	m_lr_arrow_width = 0.4F * m_line_height * aspect;
-@@ -984,7 +1000,8 @@
+@@ -984,7 +1021,8 @@
  
  	// don't accept pointer input until the menu has been redrawn
  	m_items_drawn = false;
@@ -161,16 +270,109 @@
  }
  
  void menu::custom_render(uint32_t flags, void *selectedref, float top, float bottom, float origx1, float origy1, float origx2, float origy2)
-@@ -1535,7 +1552,7 @@
+@@ -1113,8 +1151,8 @@
+ 	// deal with repeating scroll arrows
+ 	if ((track_pointer::TRACK_LINE == m_pointer_state) && ((!m_pointer_line && m_show_up_arrow) || ((m_pointer_line == (m_visible_lines - 1)) && m_show_down_arrow)))
+ 	{
+-		float const linetop(m_items_top + (float(m_pointer_line) * line_height()));
+-		float const linebottom(m_items_top + (float(m_pointer_line + 1) * line_height()));
++		float const linetop(m_items_top + (float(m_pointer_line) * m_row_height));
++		float const linebottom(m_items_top + (float(m_pointer_line + 1) * m_row_height));
+ 		if (pointer_in_rect(m_items_left, linetop, m_items_right, linebottom))
+ 		{
+ 			if (std::chrono::steady_clock::now() >= m_pointer_repeat)
+@@ -1367,7 +1405,7 @@
+ 	if (!is_touch && (y >= m_adjust_top) && (y < m_adjust_bottom))
+ 	{
+ 		// work out which line/item it is
+-		auto const lineno(int((y - m_items_top) / line_height()));
++		auto const lineno(int((y - m_items_top) / m_row_height));
+ 		int const itemno(lineno + top_line);
+ 		assert(lineno >= 0);
+ 		assert(lineno < m_visible_lines);
+@@ -1389,12 +1427,12 @@
+ 	}
  
- 	// anything other than a double-click just selects the item
+ 	// work out if we’re pointing at an item
+-	if ((x < m_items_left) || (x >= m_items_right) || (y < m_items_top) || (y >= (m_items_top + (float(m_visible_lines) * line_height()))))
++	if ((x < m_items_left) || (x >= m_items_right) || (y < m_items_top) || (y >= (m_items_top + (float(m_visible_lines) * m_row_height))))
+ 	{
+ 		m_pointer_state = track_pointer::IGNORED;
+ 		return std::make_pair(IPT_INVALID, false);
+ 	}
+-	auto const lineno(int((y - m_items_top) / line_height()));
++	auto const lineno(int((y - m_items_top) / m_row_height));
+ 	assert(lineno >= 0);
+ 	assert(lineno < m_visible_lines);
+ 
+@@ -1474,8 +1512,8 @@
+ 		// check for re-entry
+ 		bool redraw(false);
+ 		auto const [x, y] = pointer_location();
+-		float const linetop(m_items_top + (float(m_pointer_line) * line_height()));
+-		float const linebottom(m_items_top + (float(m_pointer_line + 1) * line_height()));
++		float const linetop(m_items_top + (float(m_pointer_line) * m_row_height));
++		float const linebottom(m_items_top + (float(m_pointer_line + 1) * m_row_height));
+ 		bool const reentered(reentered_rect(m_pointer_updated.first, m_pointer_updated.second, x, y, m_items_left, linetop, m_items_right, linebottom));
+ 		if (reentered)
+ 		{
+@@ -1529,14 +1567,35 @@
+ 	if (0 >= uievt.pointer_clicks)
+ 	{
+ 		auto const [x, y] = pointer_location();
+-		if ((x < m_items_left) || (x >= m_items_right) || (int((y - m_items_top) / line_height()) != m_pointer_line))
++		if ((x < m_items_left) || (x >= m_items_right) || (int((y - m_items_top) / m_row_height) != m_pointer_line))
+ 			return std::make_pair(IPT_INVALID, true);
+ 	}
+ 
+-	// anything other than a double-click just selects the item
++	// DAV HACK: a tap turns switches, and does what the item is for; something with
++	// several values is selected first, for the arrows to appear
++	bool const was_selected(itemno == m_selected);
  	m_selected = itemno;
 -	if (2 != uievt.pointer_clicks)
-+	if ((2 != uievt.pointer_clicks) && !click_activates()) // DAV HACK: unless the menu is only there to pick something
++	if (0 >= uievt.pointer_clicks)
  		return std::make_pair(IPT_INVALID, true);
++	if ((2 == uievt.pointer_clicks) && (std::chrono::milliseconds(500) > (std::chrono::steady_clock::now() - m_activated)))
++		return std::make_pair(IPT_INVALID, true); // the second half of a double tap is not for the menu the first one opened
++	menu_item const &tapped(m_items[itemno]);
++	if (tapped.flags() & (FLAG_LEFT_ARROW | FLAG_RIGHT_ARROW))
++	{
++		if ((tapped.subtext() == _("On")) || (tapped.subtext() == _("Off")))
++			return std::make_pair((tapped.flags() & FLAG_LEFT_ARROW) ? IPT_UI_LEFT : IPT_UI_RIGHT, true);
++		if (was_selected && (0.0F < m_tap_right))
++		{
++			float const x(pointer_location().first), finger(1.2F * line_height() * x_aspect());
++			if ((tapped.flags() & FLAG_RIGHT_ARROW) && (x >= (m_tap_right - (0.6F * finger))))
++				return std::make_pair(IPT_UI_RIGHT, true);
++			if ((tapped.flags() & FLAG_LEFT_ARROW) && (std::abs(x - m_tap_left) < finger))
++				return std::make_pair(IPT_UI_LEFT, true);
++		}
++		if ((2 != uievt.pointer_clicks) && !click_activates())
++			return std::make_pair(IPT_INVALID, true);
++	}
++	// END DAV HACK
  
  	// activate regular items by simulating UI Select
-@@ -2140,7 +2157,10 @@
+ 	if (!is_last_selected() || !m_needs_prev_menu_item)
+@@ -1562,7 +1621,7 @@
+ 
+ 	// get target location
+ 	int const newtop(drag_scroll(
+-			pointer_location().second, m_pointer_down.second, m_pointer_updated.second, -line_height(),
++			pointer_location().second, m_pointer_down.second, m_pointer_updated.second, -m_row_height,
+ 			m_pointer_line, 0, int(m_items.size() - m_visible_lines)));
+ 	if (newtop == top_line)
+ 		return false;
+@@ -1928,6 +1987,7 @@
+ 
+ void menu::activate_menu(render_target &target)
+ {
++	m_activated = std::chrono::steady_clock::now(); // DAV HACK
+ 	if (&target != m_target)
+ 	{
+ 		assert(target.ui_container());
+@@ -2140,7 +2200,10 @@
  
  void menu::highlight(float x0, float y0, float x1, float y1, rgb_t bgcolor)
  {
@@ -182,7 +384,7 @@
  }
  
  
-@@ -2154,6 +2174,55 @@
+@@ -2154,6 +2217,56 @@
  }
  
  
@@ -230,7 +432,8 @@
 +		if (first < more)
 +			draw_arrow(middle - (0.5F * width), y1 - (2.0F * tb_border()) - height, middle + (0.5F * width), y1 - (2.0F * tb_border()), ui().colors().text_color(), ROT0 ^ ORIENTATION_FLIP_Y);
 +	}
-+	layout.emit(container(), first, (std::min)(space, lines), left, y0 + tb_border());
++	int const shown((std::min)(space, lines));
++	layout.emit(container(), first, shown, left, 0.5F * (y0 + y1 - (float(shown) * line_height())));
 +}
 +// END DAV HACK
 +
@@ -238,7 +441,7 @@
  //-------------------------------------------------
  //  extra_text_draw_box - generically adds header
  //  or footer text
-@@ -2183,6 +2252,8 @@
+@@ -2183,6 +2296,8 @@
  
  void menu::draw_background()
  {

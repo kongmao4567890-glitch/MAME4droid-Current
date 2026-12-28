@@ -138,7 +138,7 @@
  }
  
  
-@@ -112,483 +73,481 @@
+@@ -112,483 +73,484 @@
  //  dtor
  //-------------------------------------------------
  
@@ -482,6 +482,11 @@
 +menu_states::hit menu_states::find(float x, float y) const
  {
 -	if (!m_must_exist || is_present(name))
+-	{
+-		slot_selected(std::move(name));
+-		return true;
+-	}
+-	else
 +	auto const inside = [x, y] (std::tuple<float, float, float, float> const &r) { return (x >= std::get<0>(r)) && (y >= std::get<1>(r)) && (x < std::get<2>(r)) && (y < std::get<3>(r)); };
 +	if (question::NONE != m_question)
 +		return hit(inside(button_bounds(true)) ? target_type::YES : inside(button_bounds(false)) ? target_type::NO : target_type::NOTHING, 0);
@@ -491,11 +496,6 @@
 +		return hit(target_type::CLOSE, 0);
 +	for (int i = m_first_row * m_columns; (m_states.size() > i) && (((m_first_row + m_rows) * m_columns) > i); ++i)
  	{
--		slot_selected(std::move(name));
--		return true;
--	}
--	else
--	{
 -		return false;
 +		auto const card(card_bounds(i));
 +		if (!inside(card))
@@ -547,6 +547,8 @@
 +	draw_text(
 +			m_saving ? _("menu-savestate", "Save State") : _("menu-savestate", "Load State"),
 +			m_left, 0.85F * line, m_right - m_left - (2.2F * lx), text_layout::text_justify::LEFT, rgb_t::white(), 1.2F * line);
++	if (std::string_view const credits(_("translator-credits")); credits != "translator-credits")
++		draw_text(credits, m_left, 1.05F * line, m_right - m_left - (2.2F * lx), text_layout::text_justify::RIGHT, UI_DIM_COLOR, 0.85F * line);
  
 -bool menu_load_save_state_base::handle_keys(uint32_t flags, int &iptkey)
 -{
@@ -604,15 +606,7 @@
 +				look_for_picture(item);
 +			ui().draw_round_box(container(), x0, y0, x1, bottom_of_picture, rgb_t(0xff, 0x08, 0x0b, 0x14), 0.38F, mame_ui_manager::ROUND_TOP);
 +			if (item.texture)
- 			{
--				osd_printf_error(
--						"Error removing file %s for state %s (%s:%d %s)\n",
--						filename,
--						m_confirm_delete->visible_name(),
--						err.category().name(),
--						err.value(),
--						err.message());
--				machine().popmessage(_("menu-savestate", "Error removing saved state file %1$s"), filename);
++			{
 +				// the shape of a monitor, whatever the pixels are like
 +				bool const upright(item.bitmap.height() > item.bitmap.width());
 +				float const width(upright ? (m_picture_height * 0.75F * x_aspect()) : (x1 - x0));
@@ -623,7 +617,15 @@
 +						rgb_t::white(), item.texture.get(), PRIMFLAG_BLENDMODE(BLENDMODE_NONE));
 +			}
 +			else
-+			{
+ 			{
+-				osd_printf_error(
+-						"Error removing file %s for state %s (%s:%d %s)\n",
+-						filename,
+-						m_confirm_delete->visible_name(),
+-						err.category().name(),
+-						err.value(),
+-						err.message());
+-				machine().popmessage(_("menu-savestate", "Error removing saved state file %1$s"), filename);
 +				draw_text(_("menu-savestate", "No picture"), x0, 0.5F * (y0 + bottom_of_picture - line), x1 - x0, text_layout::text_justify::CENTER, UI_DIM_COLOR, 0.85F * line);
  			}
  
@@ -666,9 +668,10 @@
 +	// what to do, and where in the list this is
 +	int const rows((int(m_states.size()) + m_columns - 1) / m_columns);
 +	float const footer(m_bottom + (0.25F * line));
-+	draw_text(
-+			m_saving ? _("menu-savestate", "Choose New, or a picture to replace") : _("menu-savestate", "Choose a picture to go on from there"),
-+			m_left, footer, m_right - m_left - (4.0F * lx), text_layout::text_justify::LEFT, UI_DIM_COLOR, 0.85F * line);
++	std::string_view const hint(m_saving ? _("menu-savestate", "Choose New, or a picture to replace") : _("menu-savestate", "Choose a picture to go on from there"));
++	float const hint_space(m_right - m_left - ((rows > m_rows) ? (3.0F * lx) : 0.0F));
++	float const hint_size((std::min)(0.85F * line, line * 0.98F * hint_space / (std::max)(ui().get_string_width(target(), hint, line), 0.01F)));
++	draw_text(hint, m_left, footer + (0.5F * ((0.85F * line) - hint_size)), hint_space, text_layout::text_justify::LEFT, UI_DIM_COLOR, hint_size);
 +	if (rows > m_rows)
  	{
 -		iptkey = IPT_INVALID;
@@ -723,7 +726,7 @@
 +	else if (question::REPLACE == asked)
 +	{
 +		machine().schedule_save(std::string(m_states[selected_index()].name));
-+		stack_pop();
++		stack_reset(); // (back to the game, not to the menu before)
 +	}
 +	return true;
  }
@@ -746,7 +749,7 @@
 +	if (!m_saving)
 +	{
 +		machine().schedule_load(std::string(item.name));
-+		stack_pop();
++		stack_reset();
 +	}
 +	else if (!item.name.empty())
 +	{
@@ -762,7 +765,7 @@
 +				number = (std::max)(number, std::stoi(known.name) + 1);
 +		}
 +		machine().schedule_save(std::to_string(number));
-+		stack_pop();
++		stack_reset();
 +	}
 +	return false;
  }
@@ -951,20 +954,20 @@
  
  menu_load_state::menu_load_state(mame_ui_manager &mui, render_target &target, bool one_shot)
 -	: menu_load_save_state_base(mui, target, _("menu-savestate", "Load State"), _("menu-savestate", "Select state to load"), true, one_shot)
-+	: menu_states(mui, target, false, one_shot)
- {
- }
- 
+-{
+-}
+-
 -
 -//-------------------------------------------------
 -//  process_file
 -//-------------------------------------------------
 -
 -void menu_load_state::process_file(std::string &&file_name)
--{
++	: menu_states(mui, target, false, one_shot)
+ {
 -	machine().schedule_load(std::move(file_name));
--}
--
+ }
+ 
 -
 -/***************************************************************************
 -    SAVE STATE

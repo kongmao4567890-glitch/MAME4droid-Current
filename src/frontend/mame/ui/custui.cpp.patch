@@ -1,6 +1,54 @@
 --- a/custui.cpp
 +++ b/custui.cpp
-@@ -602,7 +602,7 @@
+@@ -66,6 +66,12 @@
+ 	return result;
+ }
+ 
++// DAV HACK: what a language is called in the current one
++char const *language_text(std::string const &name)
++{
++	return _("language-name", name.c_str());
++}
++
+ } // anonymous namespace
+ 
+ 
+@@ -134,19 +140,22 @@
+ 				++m_currlang;
+ 			else
+ 				m_currlang = 0;
+-			ev->item->set_subtext(m_languages[m_currlang]);
++			ev->item->set_subtext(language_text(m_languages[m_currlang]));
+ 			ev->item->set_flags(get_arrow_flags<std::size_t>(0, m_languages.size() - 1, m_currlang));
+ 			return true;
+ 		}
+ 		else if (ev->iptkey == IPT_UI_SELECT)
+ 		{
+ 			// copying list of language names - expensive
++			std::vector<std::string> names; // DAV HACK
++			for (std::string const &language : m_languages)
++				names.emplace_back(language_text(language));
+ 			menu::stack_push<menu_selector>(
+-					ui(), target(), _("UI Language"), std::vector<std::string>(m_languages), m_currlang,
++					ui(), target(), _("UI Language"), std::move(names), m_currlang,
+ 					[this, item = ev->item] (int selection)
+ 					{
+ 						m_currlang = selection;
+-						item->set_subtext(m_languages[selection]);
++						item->set_subtext(language_text(m_languages[selection]));
+ 						item->set_flags(get_arrow_flags<std::size_t>(0, m_languages.size() - 1, selection));
+ 					});
+ 		}
+@@ -220,7 +229,7 @@
+ 	item_append(_("Colors"), 0, (void *)(uintptr_t)COLORS_MENU);
+ 
+ 	arrow_flags = get_arrow_flags<std::size_t>(0, m_languages.size() - 1, m_currlang);
+-	item_append(_("Language"), m_languages[m_currlang], arrow_flags, (void *)(uintptr_t)LANGUAGE_MENU);
++	item_append(_("Language"), language_text(m_languages[m_currlang]), arrow_flags, (void *)(uintptr_t)LANGUAGE_MENU);
+ 
+ 	arrow_flags = get_arrow_flags<std::size_t>(0, m_sysnames.size() - 1, m_currsysnames);
+ 	item_append(_("System Names"), m_sysnames[m_currsysnames], arrow_flags, (void *)(uintptr_t)SYSNAMES_MENU);
+@@ -602,7 +611,7 @@
  	}
  
  	// refresh our cached colors

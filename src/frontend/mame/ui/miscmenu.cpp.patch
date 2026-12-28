@@ -33,7 +33,7 @@
  namespace ui {
  
  /***************************************************************************
-@@ -48,6 +56,598 @@
+@@ -48,6 +56,595 @@
  ***************************************************************************/
  
  /*-------------------------------------------------
@@ -84,7 +84,7 @@
 +	if (!buttons.empty())
 +	{
 +		auto const count(std::count_if(buttons.begin(), buttons.end(), [this] (auto const &button) { return 0 != ui().rapid_fire(button.first); }));
-+		item_append(_("menu-quick", "Rapid Fire"), count ? string_format(_("menu-quick", "%1$d buttons"), int(count)) : std::string(_("Off")), 0, (void *)RAPID_FIRE);
++		item_append(_("menu-quick", "Rapid Fire"), count ? string_format(_("menu-quick", "%1$d buttons"), int(count)) : std::string(_("menu-quick", "None")), 0, (void *)RAPID_FIRE);
 +	}
 +	item_append(menu_item_type::SEPARATOR);
 +
@@ -170,7 +170,7 @@
 +
 +// frames from one press to the next (an even number, for as much time down as up)
 +constexpr std::pair<int, char const *> RAPID_FIRE_SPEEDS[] = {
-+		{ 0,    N_("Off") },
++		{ 0,    N_p("menu-rapid", "Normal") },
 +		{ 12,   N_p("menu-rapid", "Slow, 5 per second") },
 +		{ 6,    N_p("menu-rapid", "Medium, 10 per second") },
 +		{ 4,    N_p("menu-rapid", "Fast, 15 per second") },
@@ -202,23 +202,20 @@
 +
 +void menu_rapid_fire::populate()
 +{
-+	bool any(false);
 +	for (auto const &[number, name] : ui().rapid_fire_buttons())
 +	{
 +		int const frames(ui().rapid_fire(number));
-+		any = any || frames;
 +		std::size_t speed(0);
 +		while ((std::size(RAPID_FIRE_SPEEDS) > (speed + 1)) && (RAPID_FIRE_SPEEDS[speed].first != frames))
 +			++speed;
 +		item_append(
 +				string_format(name.empty() ? _("menu-rapid", "Button %1$d") : _("menu-rapid", "Button %1$d (%2$s)"), number, name),
-+				speed ? _("menu-rapid", RAPID_FIRE_SPEEDS[speed].second) : _("Off"),
++				_("menu-rapid", RAPID_FIRE_SPEEDS[speed].second),
 +				get_arrow_flags(std::size_t(0), std::size(RAPID_FIRE_SPEEDS) - 1, speed),
 +				reinterpret_cast<void *>(uintptr_t(number)));
 +	}
 +	item_append(menu_item_type::SEPARATOR);
-+	if (any)
-+		item_append(_("menu-rapid", "Turn All Off"), 0, reinterpret_cast<void *>(uintptr_t(ALL_OFF)));
++	item_append(_("menu-rapid", "Turn All Off"), 0, reinterpret_cast<void *>(uintptr_t(ALL_OFF)));
 +}
 +
 +bool menu_rapid_fire::handle(event const *ev)
@@ -632,7 +629,7 @@
      menu_bios_selection - populates the main
      bios selection menu
  -------------------------------------------------*/
-@@ -836,6 +1436,9 @@
+@@ -836,6 +1433,9 @@
  				if (ev->iptkey == IPT_UI_SELECT)
  					menu::stack_push<submenu>(ui(), target(), submenu::control_options(), m_sys.driver, &m_opts);
  				break;
@@ -642,7 +639,7 @@
  			case ADVANCED:
  				if (ev->iptkey == IPT_UI_SELECT)
  					menu::stack_push<submenu>(ui(), target(), submenu::advanced_options(), m_sys.driver, &m_opts);
-@@ -876,6 +1479,7 @@
+@@ -876,6 +1476,7 @@
  	item_append(_(submenu::advanced_options()[0].description), 0, (void *)(uintptr_t)ADVANCED);
  	item_append(_(submenu::video_options()[0].description), 0, (void *)(uintptr_t)VIDEO);
  	item_append(_(submenu::control_options()[0].description), 0, (void *)(uintptr_t)CONTROLLER);
@@ -650,3 +647,12 @@
  	item_append(menu_item_type::SEPARATOR);
  
  	if (!m_want_favorite)
+@@ -990,7 +1591,7 @@
+ 		{
+ 			first = false;
+ 			bool const enabled = p.m_start;
+-			item_append_on_off(p.m_description, enabled, 0, (void *)(uintptr_t)p.m_name.c_str());
++			item_append_on_off(_("plugin-description", p.m_description.c_str()), enabled, 0, (void *)(uintptr_t)p.m_name.c_str());
+ 		}
+ 	}
+ 	if (first)

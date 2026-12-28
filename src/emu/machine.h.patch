@@ -20,7 +20,15 @@
  	int sample_rate() const { return m_sample_rate; }
  	bool save_or_load_pending() const { return !m_saveload_pending_file.empty(); }
  
-@@ -244,6 +250,7 @@
+@@ -187,6 +193,7 @@
+ 	void schedule_hard_reset();
+ 	void schedule_soft_reset();
+ 	void schedule_save(std::string &&filename);
++	void schedule_save_and_pause(std::string &&filename); // DAV HACK
+ 	void schedule_load(std::string &&filename);
+ 
+ 	// date & time
+@@ -244,6 +251,7 @@
  	template <typename T> struct is_null<T *> { template <typename U> static bool value(U &&x) { return !x; } };
  	void start();
  	void set_saveload_filename(std::string &&filename);
@@ -28,7 +36,15 @@
  	void handle_saveload();
  	void soft_reset(s32 param = 0);
  	std::string nvram_filename(device_t &device) const;
-@@ -381,7 +388,13 @@
+@@ -308,6 +316,7 @@
+ 		LOAD
+ 	};
+ 	saveload_schedule       m_saveload_schedule;
++	bool                    m_pause_after_save = false; // DAV HACK
+ 	attotime                m_saveload_schedule_time;
+ 	std::string             m_saveload_pending_file;
+ 	const char *            m_saveload_searchpath;
+@@ -381,7 +390,13 @@
  	if (is_null<Format>::value(fmt))
  		popup_clear();
  	else

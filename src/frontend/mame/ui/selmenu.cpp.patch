@@ -1270,7 +1270,12 @@
  	float const item_text_left(m_primary_items_hbounds.first + gutter_width());
  	float const item_text_width(m_primary_items_hbounds.second - m_primary_items_hbounds.first - (2.0F * gutter_width()));
  	float const icon_offset(m_has_icons ? (1.5F * ud_arrow_width()) : 0.0F);
-@@ -3262,21 +4035,20 @@
+@@ -3258,25 +4031,25 @@
+ 		std::string_view const itemtext(pitem.text());
+ 		float const linetop(m_primary_items_top + (float(linenum) * line_height()));
+ 		float const linebottom(linetop + line_height());
++		float const text_size(0.94F * line_height()), text_top(linetop + (0.03F * line_height())); // DAV HACK
+ 
  		// work out colours
  		rgb_t fgcolor = ui().colors().text_color();
  		rgb_t bgcolor = ui().colors().text_bg_color();
@@ -1300,7 +1305,7 @@
  		}
  		else if ((pointerline || rclickline) && hovered)
  		{
-@@ -3296,11 +4068,7 @@
+@@ -3296,11 +4069,7 @@
  		{
  			fgcolor = fgcolor_clone = ui().colors().mouseover_color();
  			bgcolor = ui().colors().mouseover_bg_color();
@@ -1313,7 +1318,7 @@
  		}
  
  		if ((!linenum && top_line) || ((linenum == (m_visible_lines - 1)) && (itemnum != m_available_items - 1)))
-@@ -3322,8 +4090,8 @@
+@@ -3322,8 +4091,8 @@
  		}
  		else
  		{
@@ -1324,16 +1329,46 @@
  				draw_icon(linenum, pitem.ref(), item_text_left, linetop);
  			if (pitem.subtext().empty())
  			{
-@@ -3360,7 +4128,7 @@
+@@ -3331,11 +4100,11 @@
+ 				ui().draw_text_full(
+ 						target(),
+ 						itemtext,
+-						item_text_left + icon_offset, linetop, item_text_width - icon_offset,
++						item_text_left + icon_offset, text_top, item_text_width - icon_offset,
+ 						text_layout::text_justify::LEFT, text_layout::word_wrapping::TRUNCATE,
+ 						mame_ui_manager::NORMAL, item_deemphasize ? fgcolor_clone : fgcolor, bgcolor,
+ 						nullptr, nullptr,
+-						line_height());
++						text_size);
+ 			}
+ 			else
+ 			{
+@@ -3348,27 +4117,27 @@
+ 				ui().draw_text_full(
+ 						target(),
+ 						itemtext,
+-						item_text_left + icon_offset, linetop, item_text_width - icon_offset - subitem_width,
++						item_text_left + icon_offset, text_top, item_text_width - icon_offset - subitem_width,
+ 						text_layout::text_justify::LEFT, text_layout::word_wrapping::TRUNCATE,
+ 						mame_ui_manager::NORMAL, item_deemphasize ? fgcolor_clone : fgcolor, bgcolor,
+ 						&item_width, nullptr,
+-						line_height());
++						text_size);
+ 
+ 				// draw the subitem right-aligned
+ 				ui().draw_text_full(
+ 						target(),
  						subitem_text,
- 						item_text_left + icon_offset + item_width, linetop, item_text_width - icon_offset - item_width,
+-						item_text_left + icon_offset + item_width, linetop, item_text_width - icon_offset - item_width,
++						item_text_left + icon_offset + item_width, text_top, item_text_width - icon_offset - item_width,
  						text_layout::text_justify::RIGHT, text_layout::word_wrapping::NEVER,
 -						mame_ui_manager::NORMAL, item_deemphasize ? fgcolor_clone : fgcolor, bgcolor,
 +						mame_ui_manager::NORMAL, is_selected(itemnum) ? fgcolor : UI_DIM_COLOR, bgcolor, // DAV HACK
  						nullptr, nullptr,
- 						line_height());
+-						line_height());
++						text_size);
  			}
-@@ -3368,7 +4136,7 @@
+ 		}
  	}
  
  	// draw extra fixed items
@@ -1342,7 +1377,7 @@
  	{
  		int const itemnum(m_available_items + linenum);
  		menu_item const &pitem(item(itemnum));
-@@ -3382,13 +4150,9 @@
+@@ -3382,13 +4151,9 @@
  		if (is_selected(itemnum) && (get_focus() == focused_menu::MAIN))
  		{
  			// if we're selected, draw with a different background
@@ -1359,7 +1394,7 @@
  		}
  		else if (is_selectable(pitem))
  		{
-@@ -3432,17 +4196,19 @@
+@@ -3432,17 +4197,19 @@
  		}
  	}
  
@@ -1381,7 +1416,7 @@
  		ui().draw_text_box(target(), m_error_text, text_layout::text_justify::CENTER, 0.5f, 0.5f, UI_RED_COLOR);
  	}
  
-@@ -3459,11 +4225,11 @@
+@@ -3459,11 +4226,11 @@
  {
  	if (show_right_panel())
  	{
@@ -1396,7 +1431,7 @@
  		draw_right_box_tabs(flags);
  
  		if (0.0F >= m_right_heading_top)
-@@ -3472,7 +4238,7 @@
+@@ -3472,7 +4239,7 @@
  			m_right_heading_top = std::round((m_right_tabs_bottom + UI_LINE_WIDTH + tb_border()) * pixelheight) / pixelheight;
  			m_right_content_vbounds = std::make_pair(
  					std::round((m_right_heading_top + line_height() + tb_border()) * pixelheight) / pixelheight,
@@ -1405,7 +1440,7 @@
  			m_right_content_hbounds = std::make_pair(right_panel_left() + lr_border(), right_panel_right() - lr_border());
  		}
  
-@@ -3486,7 +4252,7 @@
+@@ -3486,7 +4253,7 @@
  		m_right_panel_width = 0.0F;
  	}
  
@@ -1414,7 +1449,7 @@
  }
  
  
-@@ -3496,7 +4262,7 @@
+@@ -3496,7 +4263,7 @@
  
  void menu_select_launch::draw_right_box_tabs(u32 flags)
  {
@@ -1423,7 +1458,7 @@
  
  	float const x1(1.0F - lr_border() - m_right_panel_width);
  	float const x2(1.0F - lr_border());
-@@ -3522,30 +4288,27 @@
+@@ -3522,30 +4289,27 @@
  		if ((focused_menu::RIGHTTOP == m_focus) && (cells == m_right_panel))
  		{
  			// draw primary highlight if keyboard focus is here
@@ -1460,7 +1495,7 @@
  			}
  			else
  			{
-@@ -3557,31 +4320,18 @@
+@@ -3557,31 +4321,18 @@
  		ui().draw_text_full(
  				target(),
  				buffer[cells],
@@ -1497,7 +1532,7 @@
  }
  
  
-@@ -3606,13 +4356,9 @@
+@@ -3606,13 +4357,9 @@
  	else if (focused_menu::RIGHTBOTTOM == m_focus)
  	{
  		// keyboard focus
@@ -1514,7 +1549,7 @@
  	}
  
  	ui().draw_text_full(
-@@ -3657,18 +4403,59 @@
+@@ -3657,18 +4404,59 @@
  void menu_select_launch::arts_render(u32 flags)
  {
  	// draw the heading
@@ -1576,7 +1611,7 @@
  		{
  			emu_file snapfile(get_arts_searchpath(), OPEN_FLAG_READ);
  			bitmap_argb32 tmp_bitmap;
-@@ -3695,13 +4482,15 @@
+@@ -3695,13 +4483,15 @@
  
  		// if the image is available, loaded and valid, display it
  		draw_snapx();
@@ -1593,7 +1628,7 @@
  		{
  			emu_file snapfile(get_arts_searchpath(), OPEN_FLAG_READ);
  			bitmap_argb32 tmp_bitmap;
-@@ -3714,6 +4503,8 @@
+@@ -3714,6 +4504,8 @@
  
  		// if the image is available, loaded and valid, display it
  		draw_snapx();
@@ -1602,7 +1637,7 @@
  	}
  }
  
-@@ -3724,18 +4515,8 @@
+@@ -3724,18 +4516,8 @@
  
  void menu_select_launch::arts_render_images(bitmap_argb32 &&tmp_bitmap)
  {
@@ -1623,7 +1658,7 @@
  
  	bitmap_argb32 &snapx_bitmap(m_cache.snapx_bitmap());
  	if (!tmp_bitmap.valid())
-@@ -3772,7 +4553,7 @@
+@@ -3772,7 +4554,7 @@
  		dest_xPixel = tmp_bitmap.width() * ratio;
  		dest_yPixel *= ratio;
  	}
@@ -1632,7 +1667,7 @@
  	{
  		// resize the bitmap if necessary
  		float const ratio(std::min(ratioW, ratioH));
-@@ -3806,6 +4587,127 @@
+@@ -3806,6 +4588,127 @@
  }
  
  
@@ -1760,7 +1795,7 @@
  //-------------------------------------------------
  //  draw snapshot
  //-------------------------------------------------
-@@ -3876,7 +4778,7 @@
+@@ -3876,7 +4779,7 @@
  	std::ostringstream str;
  	if (!auditor.records().empty())
  	{
@@ -1769,7 +1804,7 @@
  		auditor.summarize(nullptr, &str);
  		osd_printf_info(std::move(str).str());
  		str.str("");
-@@ -3895,7 +4797,7 @@
+@@ -3895,7 +4798,7 @@
  	std::ostringstream str;
  	if (!auditor.records().empty())
  	{
@@ -1778,7 +1813,7 @@
  		auditor.summarize(nullptr, &str);
  		osd_printf_info(std::move(str).str());
  		str.str("");
-@@ -4131,7 +5033,7 @@
+@@ -4131,7 +5034,7 @@
  	if (system)
  		str << system->description;
  	else
@@ -1787,7 +1822,7 @@
  	str << "\t\n\n";
  
  	util::stream_format(str, _("Short Name\t%1$s\n"), driver.name);
-@@ -4144,7 +5046,7 @@
+@@ -4144,7 +5047,7 @@
  		util::stream_format(
  				str,
  				_("System is Clone of\t%1$s\n"),
