@@ -9,7 +9,7 @@
  
  namespace ui {
  
-@@ -37,6 +39,55 @@
+@@ -37,6 +39,98 @@
  	virtual bool handle(event const *ev) override;
  };
  
@@ -32,6 +32,49 @@
 +
 +	virtual void populate() override;
 +	virtual bool handle(event const *ev) override;
++};
++
++//-------------------------------------------------
++//  which version of a system to start, and with
++//  which patch
++//-------------------------------------------------
++
++class menu_start_choice : public menu
++{
++public:
++	struct choice
++	{
++		ui_system_info const *      system;
++		std::string                 title;
++		std::string                 note;
++		std::string                 description;
++		std::vector<std::string>    patches;
++	};
++
++	// what there is to choose from; the ones with patches come first
++	static std::vector<choice> choices(mame_ui_manager &mui, std::vector<ui_system_info const *> const &versions);
++
++	menu_start_choice(
++			mame_ui_manager &mui,
++			render_target &target,
++			std::vector<choice> &&choices,
++			std::function<void (ui_system_info const &)> &&handler);
++	virtual ~menu_start_choice();
++
++protected:
++	virtual void recompute_metrics(uint32_t width, uint32_t height, float aspect) override;
++	virtual void custom_render(uint32_t flags, void *selectedref, float top, float bottom, float x1, float y1, float x2, float y2) override;
++
++	virtual bool click_activates() const override { return true; }
++
++private:
++	virtual void populate() override;
++	virtual bool handle(event const *ev) override;
++
++	std::vector<choice> const                           m_choices;
++	bool const                                          m_patches;
++	std::function<void (ui_system_info const &)> const  m_handler;
++	bool                                                m_first = true;
 +};
 +
 +//-------------------------------------------------
@@ -65,7 +108,7 @@
  class menu_bookkeeping : public menu_textbox
  {
  public:
-@@ -145,7 +196,8 @@
+@@ -145,7 +239,8 @@
  		CONTROLLER,
  		BIOS,
  		ADVANCED,

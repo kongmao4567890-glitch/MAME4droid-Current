@@ -500,7 +500,7 @@
  			}
 -			else if (accept_search())
 +			// DAV HACK
-+			if (!m_ui_error && !accept_search())
++			if (!m_ui_error && !accept_search() && uchar_is_printable(local_menu_event.ch)) // the Enter key is a character, too
 +				prepare_search();
 +			// END DAV HACK
 +			if (!m_ui_error && accept_search())

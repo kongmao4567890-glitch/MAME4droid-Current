@@ -23,7 +23,17 @@
  #include "romload.h"
  #include "uiinput.h"
  
-@@ -48,6 +53,318 @@
+@@ -41,6 +46,9 @@
+ #include <locale>
+ 
+ 
++bool myosd_netplay_is_active(void);
++
++
+ namespace ui {
+ 
+ /***************************************************************************
+@@ -48,6 +56,496 @@
  ***************************************************************************/
  
  /*-------------------------------------------------
@@ -138,6 +148,197 @@
 +}
 +
 +
++// menus shouldn't jump around, so only as much of a description as there is space for
++static std::string first_lines(std::string_view text, int count)
++{
++	std::string result;
++	while (count && !text.empty())
++	{
++		auto const length((std::min)(text.find('\n'), text.length()));
++		if (length)
++		{
++			if (!result.empty())
++				result.append(1, '\n');
++			result.append(text.substr(0, length));
++			--count;
++		}
++		text.remove_prefix((std::min)(length + 1, text.length()));
++	}
++	return result;
++}
++
++
++/*-------------------------------------------------
++    menu_start_choice - which version of a system
++    to start, and with which patch
++-------------------------------------------------*/
++
++// splits a description into the name and what is special about the version
++static std::pair<std::string, std::string> split_description(std::string const &text)
++{
++	std::string_view const full_width("\xef\xbc\x88"), full_width_end("\xef\xbc\x89");
++	auto const wide(text.find(full_width));
++	auto const narrow(text.find(" ("));
++	auto const start((std::min)(wide, narrow));
++	if ((std::string::npos == start) || !start)
++		return std::make_pair(text, std::string());
++	std::string version(text.substr(start + ((wide < narrow) ? full_width.length() : 2)));
++	std::string_view const end((wide < narrow) ? full_width_end : std::string_view(")"));
++	if (version.ends_with(end))
++		version.resize(version.length() - end.length());
++	return std::make_pair(text.substr(0, start), std::move(version));
++}
++
++
++std::vector<menu_start_choice::choice> menu_start_choice::choices(mame_ui_manager &mui, std::vector<ui_system_info const *> const &versions)
++{
++	std::vector<choice> result;
++	bool const several(1 < versions.size());
++
++	// both sides of a netplay session need the same ROMs
++	if (mui.options().ask_patch() && !myosd_netplay_is_active())
++	{
++		emu_options const &options(mui.machine().options());
++		std::vector<ipspatch::patch> const patches(ipspatch::find(options, *versions.front()->driver));
++		auto const add =
++				[&result, several] (ui_system_info const &system, std::string const &title, std::string const &description, std::vector<std::string> &&ids)
++				{
++					result.emplace_back(choice{ &system, title, several ? split_description(system.description).second : std::string(), description, std::move(ids) });
++				};
++		if (!patches.empty())
++		{
++			// several that were turned on together
++			for (ui_system_info const *system : versions)
++			{
++				std::string title;
++				std::vector<std::string> ids;
++				std::vector<std::string> const enabled(ipspatch::enabled(options, *system->driver));
++				if (1 < enabled.size())
++				{
++					for (ipspatch::patch const &item : patches)
++					{
++						if ((system->driver == item.fits) && complete(item) && (std::find(enabled.begin(), enabled.end(), item.id) != enabled.end()))
++						{
++							title.append(title.empty() ? "" : " + ").append(item.title);
++							ids.emplace_back(item.id);
++						}
++					}
++				}
++				if (1 < ids.size())
++					add(*system, title, std::string(), std::move(ids));
++			}
++		}
++		for (ipspatch::patch const &item : patches)
++		{
++			auto const system(std::find_if(versions.begin(), versions.end(), [&item] (ui_system_info const *info) { return info->driver == item.fits; }));
++			if ((versions.end() != system) && complete(item))
++				add(**system, item.title, item.description, { item.id });
++		}
++	}
++
++	for (ui_system_info const *system : versions)
++		result.emplace_back(choice{ system, several ? system->description : std::string(_("Without Patches")), std::string(), std::string(), { } });
++	return result;
++}
++
++
++menu_start_choice::menu_start_choice(
++		mame_ui_manager &mui,
++		render_target &target,
++		std::vector<choice> &&choices,
++		std::function<void (ui_system_info const &)> &&handler)
++	: menu(mui, target)
++	, m_choices(std::move(choices))
++	, m_patches(!m_choices.front().patches.empty())
++	, m_handler(std::move(handler))
++{
++	bool const several(std::any_of(m_choices.begin(), m_choices.end(), [this] (choice const &c) { return c.system != m_choices.front().system; }));
++	std::string const &description(m_choices.front().system->description);
++	set_heading(several ? split_description(description).first : std::string(description));
++}
++
++menu_start_choice::~menu_start_choice()
++{
++}
++
++void menu_start_choice::recompute_metrics(uint32_t width, uint32_t height, float aspect)
++{
++	menu::recompute_metrics(width, height, aspect);
++	set_custom_space(0.0F, m_patches ? ((4.0F * line_height()) + (3.0F * tb_border())) : 0.0F);
++}
++
++void menu_start_choice::custom_render(uint32_t flags, void *selectedref, float top, float bottom, float x1, float y1, float x2, float y2)
++{
++	uintptr_t const selected(reinterpret_cast<uintptr_t>(selectedref));
++	if (!m_patches)
++		return;
++
++	std::string help;
++	if (selected && (m_choices.size() >= selected))
++		help = first_lines(m_choices[selected - 1].description, 4);
++	if (help.empty())
++		help = _("Your choice is remembered\nTo start without being asked, turn off \"Choose IPS Patch When Starting\" in General Settings");
++	std::string_view const text[] = { help };
++	draw_text_box(
++			std::begin(text), std::end(text),
++			(std::min)(x1, 0.05F), (std::max)(x2, 0.95F), y2 + tb_border(), y2 + bottom,
++			text_layout::text_justify::CENTER, text_layout::word_wrapping::WORD, false,
++			ui().colors().text_color(), ui().colors().background_color());
++}
++
++void menu_start_choice::populate()
++{
++	bool patches(false), originals(false);
++	for (std::size_t i = 0; m_choices.size() > i; ++i)
++	{
++		choice const &item(m_choices[i]);
++		if (m_patches && !(item.patches.empty() ? originals : patches))
++		{
++			(item.patches.empty() ? originals : patches) = true;
++			item_append(item.patches.empty() ? _("Original") : _("With a Patch"), FLAG_UI_HEADING | FLAG_DISABLE, nullptr);
++		}
++		item_append(item.title, item.note, 0, reinterpret_cast<void *>(uintptr_t(i + 1)));
++	}
++	item_append(menu_item_type::SEPARATOR);
++
++	if (m_first)
++	{
++		// what was used last
++		m_first = false;
++		std::vector<std::string> const recent(tokenize(ui().options().recent_systems(), ','));
++		std::size_t best(m_choices.size()), best_age(recent.size() + 2);
++		for (std::size_t i = 0; m_choices.size() > i; ++i)
++		{
++			choice const &item(m_choices[i]);
++			std::size_t age(std::distance(recent.begin(), std::find(recent.begin(), recent.end(), item.system->driver->name)));
++			if (m_patches && (ipspatch::enabled(machine().options(), *item.system->driver) != item.patches))
++				continue;
++			if ((recent.size() == age) && item.patches.empty())
++				continue; // neither started nor changed before
++			if (age < best_age)
++			{
++				best = i;
++				best_age = age;
++			}
++		}
++		set_selection(reinterpret_cast<void *>(uintptr_t((m_choices.size() > best) ? (best + 1) : 1)));
++	}
++}
++
++bool menu_start_choice::handle(event const *ev)
++{
++	if (!ev || !ev->itemref || (IPT_UI_SELECT != ev->iptkey))
++		return false;
++
++	choice const &chosen(m_choices[reinterpret_cast<uintptr_t>(ev->itemref) - 1]);
++	if (m_patches && (ipspatch::enabled(machine().options(), *chosen.system->driver) != chosen.patches))
++		ipspatch::set_enabled(machine().options(), *chosen.system->driver, chosen.patches);
++	m_handler(*chosen.system);
++	stack_pop();
++	return false;
++}
++
++
 +/*-------------------------------------------------
 +    menu_ips - patches for the ROMs of a system
 +-------------------------------------------------*/
@@ -201,20 +402,7 @@
 +		}
 +		else
 +		{
-+			// the menu shouldn't jump around, so only as much as there is space for
-+			std::string_view text(item.description);
-+			for (int lines = 0; (6 > lines) && !text.empty(); )
-+			{
-+				auto const length((std::min)(text.find('\n'), text.length()));
-+				if (length)
-+				{
-+					if (!help.empty())
-+						help.append(1, '\n');
-+					help.append(text.substr(0, length));
-+					++lines;
-+				}
-+				text.remove_prefix((std::min)(length + 1, text.length()));
-+			}
++			help = first_lines(item.description, 6);
 +			if (help.empty())
 +				help = item.id;
 +		}
@@ -342,7 +530,7 @@
      menu_bios_selection - populates the main
      bios selection menu
  -------------------------------------------------*/
-@@ -836,6 +1153,9 @@
+@@ -836,6 +1334,9 @@
  				if (ev->iptkey == IPT_UI_SELECT)
  					menu::stack_push<submenu>(ui(), target(), submenu::control_options(), m_sys.driver, &m_opts);
  				break;
@@ -352,7 +540,7 @@
  			case ADVANCED:
  				if (ev->iptkey == IPT_UI_SELECT)
  					menu::stack_push<submenu>(ui(), target(), submenu::advanced_options(), m_sys.driver, &m_opts);
-@@ -876,6 +1196,7 @@
+@@ -876,6 +1377,7 @@
  	item_append(_(submenu::advanced_options()[0].description), 0, (void *)(uintptr_t)ADVANCED);
  	item_append(_(submenu::video_options()[0].description), 0, (void *)(uintptr_t)VIDEO);
  	item_append(_(submenu::control_options()[0].description), 0, (void *)(uintptr_t)CONTROLLER);

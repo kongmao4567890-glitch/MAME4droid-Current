@@ -19,7 +19,15 @@
  	float gutter_width() const { return m_gutter_width; }
  	float tb_border() const { return m_tb_border; }
  	float lr_border() const { return m_lr_border; }
-@@ -550,6 +553,7 @@
+@@ -361,6 +364,7 @@
+ 	virtual bool handle_events(uint32_t flags, event &ev);
+ 	virtual bool handle_keys(uint32_t flags, int &iptkey);
+ 	virtual bool custom_ui_back();
++	virtual bool click_activates() const { return false; } // DAV HACK
+ 	virtual std::tuple<int, bool, bool> custom_pointer_updated(bool changed, ui_event const &uievt);
+ 	virtual bool custom_mouse_scroll(int lines);
+ 
+@@ -550,6 +554,7 @@
  	std::pair<uint32_t, uint32_t> m_last_size;      // pixel size of UI container when metrics were computed
  	float                   m_last_aspect;          // aspect ratio of UI container when metrics were computed
  	float                   m_line_height;

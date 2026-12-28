@@ -547,12 +547,29 @@ std::vector<patch> find(emu_options const &options, game_driver const &driver)
 		}
 		if (&driver != item.fits)
 			item.state = patch::OTHER_VERSION;
-		else if (std::any_of(item.changes.begin(), item.changes.end(), [] (change const &c) { return c.file.name.empty(); }))
+		else if (!complete(item))
 			item.state = patch::INCOMPLETE;
 		result.emplace_back(std::move(item));
 	}
-	std::stable_sort(result.begin(), result.end(), [] (patch const &a, patch const &b) { return a.state < b.state; });
+	// translations are what most people look for
+	auto const other =
+			[] (patch const &item)
+			{
+				for (char const *word : { "中文", "汉化", "漢化", "翻译", "翻譯", "Translation", "Chinese" })
+				{
+					if (std::string::npos != item.title.find(word))
+						return false;
+				}
+				return true;
+			};
+	std::stable_sort(result.begin(), result.end(), [&other] (patch const &a, patch const &b) { return std::make_pair(a.state, other(a)) < std::make_pair(b.state, other(b)); });
 	return result;
+}
+
+
+bool complete(patch const &item)
+{
+	return std::none_of(item.changes.begin(), item.changes.end(), [] (change const &c) { return c.file.name.empty(); });
 }
 
 

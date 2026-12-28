@@ -19,13 +19,14 @@
  
  	// text for main top/bottom panels
  	virtual void make_topbox_text(std::string &line0, std::string &line1, std::string &line2) const override;
-@@ -83,7 +88,12 @@
+@@ -83,7 +88,13 @@
  	void build_available_list();
  
  	bool isfavorite() const;
 -	void populate_search();
 +	void populate_search(std::function<bool (ui_system_info const &)> const &shown);
 +	void populate_index();
++	bool choose_start(std::vector<ui_system_info const *> const &versions);
 +	bool start_system(ui_system_info const &system);
 +	bool scan_archives();
 +	bool available_drivers_changed(std::vector<bool> const &found);

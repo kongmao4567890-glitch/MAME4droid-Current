@@ -77,6 +77,9 @@ std::vector<patch> find(emu_options const &options, game_driver const &driver);
 std::vector<std::string> enabled(emu_options const &options, game_driver const &driver);
 void set_enabled(emu_options const &options, game_driver const &driver, std::vector<std::string> const &ids);
 
+// whether all of its files are there
+bool complete(patch const &item);
+
 // whether both change the same bytes
 bool conflict(patch const &a, patch const &b);
 
