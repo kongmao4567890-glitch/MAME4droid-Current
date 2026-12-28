@@ -1,14 +1,15 @@
 --- a/ui.cpp
 +++ b/ui.cpp
-@@ -40,6 +40,7 @@
+@@ -40,6 +40,8 @@
  #include "cheat.h"
  #include "rendfont.h"
  #include "rendlay.h"
++#include "ipspatch.h"
 +#include "romcompat.h"
  #include "romload.h"
  #include "screen.h"
  #include "speaker.h"
-@@ -52,6 +53,14 @@
+@@ -52,6 +54,14 @@
  #include <functional>
  #include <type_traits>
  
@@ -23,7 +24,7 @@
  
  /***************************************************************************
      LOCAL VARIABLES
-@@ -289,6 +298,7 @@
+@@ -289,6 +299,7 @@
  	, m_popup_text_end(0)
  	, m_last_frame_update(0)
  	, m_mouse_bitmap(32, 32)
@@ -31,7 +32,7 @@
  	, m_mouse_arrow_texture(nullptr)
  	, m_pointers_changed(false)
  	, m_target_font_height(0)
-@@ -315,7 +325,7 @@
+@@ -315,7 +326,7 @@
  	ui::system_list::instance().cache_data(options());
  
  	// initialize the other UI bits
@@ -40,7 +41,7 @@
  
  	// cache some options to avoid repeated parsing
  	update_target_font_height();
-@@ -340,6 +350,12 @@
+@@ -340,6 +351,12 @@
  			"ui_warnings",
  			configuration_manager::load_delegate(&mame_ui_manager::config_load_warnings, this),
  			configuration_manager::save_delegate(&mame_ui_manager::config_save_warnings, this));
@@ -53,7 +54,7 @@
  	machine().configuration().config_register(
  			"pointer_input",
  			configuration_manager::load_delegate(&mame_ui_manager::config_load_pointers, this),
-@@ -482,6 +498,101 @@
+@@ -482,6 +499,101 @@
  
  
  //-------------------------------------------------
@@ -155,23 +156,32 @@
  //  config_load_pointers - load pointer input
  //  settings
  //-------------------------------------------------
-@@ -879,6 +990,15 @@
+@@ -879,6 +991,24 @@
  	if (machine_info().has_warnings() && show_warnings && !machine().scheduled_event_pending())
  		m_last_launch_time = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
  
 +	// say where the cheats are, as the menu is not something a new user would look for
++	std::string hint(machine().rom_load().patch_titles());
++	if (!hint.empty())
++		hint = string_format(_("With IPS patches: %1$s"), hint);
 +	if (first_time && !config_menu && machine().options().cheat() && !ui::menu::stack_has_special_main_menu(*this))
 +	{
 +		auto const &cheats(mame_machine_manager::instance()->cheat().entries());
 +		auto const count(std::count_if(cheats.begin(), cheats.end(), [] (auto const &cheat) { return !cheat->is_text_only(); }));
 +		if (count)
-+			popup_time(6, _("%1$d cheats available: open the menu and choose Cheat Options"), int(count));
++		{
++			if (!hint.empty())
++				hint.append(1, '\n');
++			hint.append(string_format(_("%1$d cheats available: open the menu and choose Cheat Options"), int(count)));
++		}
 +	}
++	if (first_time && !hint.empty())
++		popup_time(6, "%s", hint);
 +
  	// if we're the empty driver, force the menus on
  	if (ui::menu::stack_has_special_main_menu(*this))
  	{
-@@ -912,7 +1032,7 @@
+@@ -912,7 +1042,7 @@
  void mame_ui_manager::set_startup_text(const char *text, bool force)
  {
  	// copy in the new text
@@ -180,7 +190,7 @@
  
  	// don't update more than 10 times per second
  	if (force || (osd_ticks() - m_last_frame_update) > (osd_ticks_per_second() / 10))
-@@ -925,8 +1045,316 @@
+@@ -925,8 +1055,320 @@
  //  render it; called by video.c
  //-------------------------------------------------
  
@@ -297,7 +307,7 @@
 +		static NetplayOptionBackup s_backup_nvram_dir, s_backup_state_dir, s_backup_nvram_save;
 +		static NetplayOptionBackup s_backup_frameskip, s_backup_throttle, s_backup_skip_gameinfo;
 +		static NetplayOptionBackup s_backup_cfg_dir, s_backup_plugins, s_backup_cheat, s_backup_samplerate;
-+		static NetplayOptionBackup s_backup_diff_dir, s_backup_romcompat;
++		static NetplayOptionBackup s_backup_diff_dir, s_backup_romcompat, s_backup_ipspath;
 +
 +		auto backup_opt = [&](const char *name, NetplayOptionBackup &backup) {
 +			auto entry = opts.get_entry(name);
@@ -328,6 +338,7 @@
 +				backup_opt(OPTION_SAMPLERATE, s_backup_samplerate);
 +				backup_opt(OPTION_DIFF_DIRECTORY, s_backup_diff_dir);
 +				backup_opt(OPTION_ROMCOMPAT, s_backup_romcompat);
++				backup_opt(OPTION_IPSPATH, s_backup_ipspath);
 +				s_netplay_overrides_active = true;
 +				s_netplay_game_started = false;
 +			}
@@ -398,6 +409,8 @@
 +				// files that are identical to the current ones.
 +				if (opts.int_value(OPTION_ROMCOMPAT) > romcompat::EXACT)
 +					opts.set_value(OPTION_ROMCOMPAT, int(romcompat::EXACT), OPTION_PRIORITY_CMDLINE);
++				// For the same reason no patches: the other side can't know which are on.
++				opts.set_value(OPTION_IPSPATH, "", OPTION_PRIORITY_CMDLINE);
 +				// Netplay disables plugins/cheats for determinism, unless BOTH players opted
 +				// in (Settings) and it is not a drop-in game (handshake verdict).
 +				if (!myosd_droid_netplay_plugins_allowed()) {
@@ -478,6 +491,7 @@
 +					restore_opt(OPTION_SAMPLERATE, s_backup_samplerate);
 +					restore_opt(OPTION_DIFF_DIRECTORY, s_backup_diff_dir);
 +					restore_opt(OPTION_ROMCOMPAT, s_backup_romcompat);
++					restore_opt(OPTION_IPSPATH, s_backup_ipspath);
 +					s_netplay_overrides_active = false;
 +					s_netplay_game_started = false;
 +					// re-arm the BIOS picker for the next session.
@@ -497,7 +511,7 @@
  	// always start clean
  	for (auto &target : machine().render().targets())
  	{
-@@ -1034,6 +1462,11 @@
+@@ -1034,6 +1476,11 @@
  	// compute the font pixel height at the nominal size
  	float const one_to_one_line_height = float(raw_font_pixel_height) / target_pixel_height;
  
@@ -509,7 +523,7 @@
  	// determine the scale factor
  	float scale_factor = target_font_height() * scale / one_to_one_line_height;
  
-@@ -1726,6 +2159,24 @@
+@@ -1726,6 +2173,24 @@
  		return 0;
  	}
  
@@ -534,7 +548,7 @@
  	// turn on menus if requested
  	if (inp.pressed(IPT_UI_MENU))
  	{
-@@ -1885,8 +2336,14 @@
+@@ -1885,8 +2350,14 @@
  		machine().video().set_fastforward(true);
  		show_fps_temp(0.5);
  	}
@@ -551,7 +565,7 @@
  
  	// update mute when unthrottled
  	if (m_unthrottle_mute)
-@@ -2293,7 +2750,12 @@
+@@ -2293,7 +2764,12 @@
  int32_t mame_ui_manager::slider_overclock(device_t &device, std::string *str, int32_t newval)
  {
  	if (newval != SLIDER_NOCHANGE)
@@ -565,7 +579,7 @@
  
  	int32_t curval = floor(device.clock_scale() * 1000.0 + 0.5);
  	if (str)
-@@ -2720,6 +3182,15 @@
+@@ -2720,6 +3196,15 @@
  			osd_printf_error("**Error loading ui.ini**\n");
  		}
  	}
@@ -581,7 +595,7 @@
  }
  
  //-------------------------------------------------
-@@ -2859,10 +3330,12 @@
+@@ -2859,10 +3344,12 @@
  }
  
  

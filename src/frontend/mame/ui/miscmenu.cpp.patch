@@ -1,6 +1,29 @@
 --- a/miscmenu.cpp
 +++ b/miscmenu.cpp
-@@ -48,6 +48,118 @@
+@@ -13,10 +13,14 @@
+ 
+ #include "ui/inifile.h"
+ #include "ui/selector.h"
++#include "ui/selmenu.h"
+ #include "ui/submenu.h"
++#include "ui/systemlist.h"
++#include "ui/textbox.h"
+ #include "ui/ui.h"
+ #include "ui/utils.h"
+ 
++#include "audit.h"
+ #include "infoxml.h"
+ #include "mame.h"
+ 
+@@ -25,6 +29,7 @@
+ #include "dinetwork.h"
+ #include "drivenum.h"
+ #include "fileio.h"
++#include "ipspatch.h"
+ #include "romload.h"
+ #include "uiinput.h"
+ 
+@@ -48,6 +53,318 @@
  ***************************************************************************/
  
  /*-------------------------------------------------
@@ -116,6 +139,224 @@
 +
 +
 +/*-------------------------------------------------
++    menu_ips - patches for the ROMs of a system
++-------------------------------------------------*/
++
++menu_ips::menu_ips(mame_ui_manager &mui, render_target &target, game_driver const &driver)
++	: menu(mui, target)
++	, m_driver(driver)
++	, m_running(&driver == &mui.machine().system())
++	, m_patches(ipspatch::find(mui.machine().options(), driver))
++	, m_enabled(ipspatch::enabled(mui.machine().options(), driver))
++{
++	// forget the ones that are gone
++	std::erase_if(
++			m_enabled,
++			[this] (std::string const &id)
++			{
++				return std::none_of(m_patches.begin(), m_patches.end(), [&id] (ipspatch::patch const &p) { return (ipspatch::patch::USABLE == p.state) && (p.id == id); });
++			});
++	m_applied = m_enabled;
++	set_heading(_("IPS Patches"));
++}
++
++menu_ips::~menu_ips()
++{
++}
++
++void menu_ips::recompute_metrics(uint32_t width, uint32_t height, float aspect)
++{
++	menu::recompute_metrics(width, height, aspect);
++	set_custom_space(0.0F, (7.0F * line_height()) + (3.0F * tb_border()));
++}
++
++void menu_ips::custom_render(uint32_t flags, void *selectedref, float top, float bottom, float x1, float y1, float x2, float y2)
++{
++	std::string help;
++	uintptr_t const selected(reinterpret_cast<uintptr_t>(selectedref));
++	if (RESTART == selected)
++	{
++		help = _("Patches are applied while the game loads.  The files of the game are not changed");
++	}
++	else if ((FIRST_PATCH <= selected) && ((m_patches.size() + FIRST_PATCH) > selected))
++	{
++		ipspatch::patch const &item(m_patches[selected - FIRST_PATCH]);
++		if (ipspatch::patch::INCOMPLETE == item.state)
++		{
++			unsigned count(0);
++			std::string first;
++			for (ipspatch::change const &c : item.changes)
++			{
++				if (c.file.name.empty() && !count++)
++					first = c.wanted;
++			}
++			help = string_format(_("Can't be used: %1$u of its files are missing, the first one is %2$s.ips.  Put them in the ips folder as well"), count, first);
++		}
++		else if (ipspatch::patch::OTHER_VERSION == item.state)
++		{
++			if (item.fits)
++				help = string_format(_("Made for another version.  Select it to start that version with the patch:\n%1$s (%2$s)"), system_list::instance().systems()[driver_list::find(item.fits->name)].description, item.fits->name);
++			else
++				help = _("Made for a version of the game that this MAME doesn't know");
++		}
++		else
++		{
++			// the menu shouldn't jump around, so only as much as there is space for
++			std::string_view text(item.description);
++			for (int lines = 0; (6 > lines) && !text.empty(); )
++			{
++				auto const length((std::min)(text.find('\n'), text.length()));
++				if (length)
++				{
++					if (!help.empty())
++						help.append(1, '\n');
++					help.append(text.substr(0, length));
++					++lines;
++				}
++				text.remove_prefix((std::min)(length + 1, text.length()));
++			}
++			if (help.empty())
++				help = item.id;
++		}
++	}
++	if (!help.empty())
++	{
++		// (one text, as lines may wrap)
++		std::string_view const text[] = { help };
++		draw_text_box(
++				std::begin(text), std::end(text),
++				(std::min)(x1, 0.05F), (std::max)(x2, 0.95F), y2 + tb_border(), y2 + bottom,
++				text_layout::text_justify::CENTER, text_layout::word_wrapping::WORD, false,
++				ui().colors().text_color(), ui().colors().background_color());
++	}
++}
++
++void menu_ips::populate()
++{
++	for (std::size_t i = 0; m_patches.size() > i; ++i)
++	{
++		ipspatch::patch const &item(m_patches[i]);
++		void *const ref(reinterpret_cast<void *>(uintptr_t(FIRST_PATCH + i)));
++		if (ipspatch::patch::USABLE == item.state)
++			item_append_on_off(item.title, std::find(m_enabled.begin(), m_enabled.end(), item.id) != m_enabled.end(), 0, ref);
++		else
++			item_append(item.title, (ipspatch::patch::INCOMPLETE == item.state) ? _("Files Missing") : _("Other Version"), FLAG_DEEMPHASIZE, ref);
++	}
++	if (m_patches.empty())
++		item_append(_("[no patches found for this game]"), FLAG_DISABLE, nullptr);
++	item_append(menu_item_type::SEPARATOR);
++
++	if (m_running && (m_enabled != m_applied))
++	{
++		item_append(_("Restart the Game to Apply"), 0, reinterpret_cast<void *>(uintptr_t(RESTART)));
++		item_append(menu_item_type::SEPARATOR);
++	}
++	item_append(_("How to Add Patches"), 0, reinterpret_cast<void *>(uintptr_t(HELP)));
++}
++
++bool menu_ips::handle(event const *ev)
++{
++	if (!ev || !ev->itemref)
++		return false;
++
++	uintptr_t const ref(reinterpret_cast<uintptr_t>(ev->itemref));
++	if (RESTART == ref)
++	{
++		if (IPT_UI_SELECT == ev->iptkey)
++			machine().schedule_hard_reset();
++	}
++	else if (HELP == ref)
++	{
++		if (IPT_UI_SELECT == ev->iptkey)
++		{
++			stack_push<menu_fixed_textbox>(ui(), target(), _("How to Add Patches"), _(
++					"Put patches in the ips folder of MAME4droid, or make a folder named ips in your ROM folder\n"
++					"Archives (zip, 7z) can stay as they are, or be unpacked\n"
++					"The usual form is ips/<file name of the game>/, with a .dat file that lists the .ips files\n\n"
++					"Turn a patch on here, then restart the game\n"
++					"Every patch is made for one version of a game, and patches are not used during netplay"));
++		}
++	}
++	else if ((IPT_UI_LEFT == ev->iptkey) || (IPT_UI_RIGHT == ev->iptkey) || (IPT_UI_SELECT == ev->iptkey))
++	{
++		ipspatch::patch const &item(m_patches[ref - FIRST_PATCH]);
++		if (ipspatch::patch::USABLE == item.state)
++		{
++			auto const found(std::find(m_enabled.begin(), m_enabled.end(), item.id));
++			if (m_enabled.end() != found)
++			{
++				m_enabled.erase(found);
++			}
++			else
++			{
++				// two translations of the same text can't be used together
++				std::erase_if(
++						m_enabled,
++						[this, &item] (std::string const &id)
++						{
++							auto const other(std::find_if(m_patches.begin(), m_patches.end(), [&id] (ipspatch::patch const &p) { return p.id == id; }));
++							return (m_patches.end() != other) && ipspatch::conflict(item, *other);
++						});
++				m_enabled.emplace_back(item.id);
++			}
++			// in the order they are listed, so that turning one off and on again is no change
++			std::vector<std::string> sorted;
++			for (ipspatch::patch const &p : m_patches)
++			{
++				if (std::find(m_enabled.begin(), m_enabled.end(), p.id) != m_enabled.end())
++					sorted.emplace_back(p.id);
++			}
++			m_enabled = std::move(sorted);
++			ipspatch::set_enabled(machine().options(), m_driver, m_enabled);
++			reset(reset_options::REMEMBER_REF);
++		}
++		else if ((ipspatch::patch::OTHER_VERSION == item.state) && item.fits && (IPT_UI_SELECT == ev->iptkey))
++		{
++			// turn it on there, and start that version
++			driver_enumerator enumerator(machine().options(), *item.fits);
++			enumerator.next();
++			media_auditor auditor(enumerator);
++			auto const summary(auditor.audit_media(AUDIT_VALIDATE_FAST));
++			auto const theirs(ipspatch::find(machine().options(), *item.fits));
++			auto const same(std::find_if(theirs.begin(), theirs.end(), [&item] (ipspatch::patch const &p) { return p.id == item.id; }));
++			if ((theirs.end() == same) || (ipspatch::patch::USABLE != same->state))
++			{
++				machine().popmessage(_("Some files of this patch are missing"));
++			}
++			else if ((media_auditor::CORRECT != summary) && (media_auditor::BEST_AVAILABLE != summary) && (media_auditor::NONE_NEEDED != summary))
++			{
++				machine().popmessage(_("There are no ROMs for that version"));
++			}
++			else
++			{
++				ipspatch::set_enabled(machine().options(), *item.fits, { item.id });
++				menu_select_launch::start_system(ui(), *item.fits);
++			}
++		}
++	}
++	return false;
++}
++
++
++/*-------------------------------------------------
      menu_bios_selection - populates the main
      bios selection menu
  -------------------------------------------------*/
+@@ -836,6 +1153,9 @@
+ 				if (ev->iptkey == IPT_UI_SELECT)
+ 					menu::stack_push<submenu>(ui(), target(), submenu::control_options(), m_sys.driver, &m_opts);
+ 				break;
++			case IPS: // DAV HACK
++				menu::stack_push<menu_ips>(ui(), target(), *m_sys.driver);
++				break;
+ 			case ADVANCED:
+ 				if (ev->iptkey == IPT_UI_SELECT)
+ 					menu::stack_push<submenu>(ui(), target(), submenu::advanced_options(), m_sys.driver, &m_opts);
+@@ -876,6 +1196,7 @@
+ 	item_append(_(submenu::advanced_options()[0].description), 0, (void *)(uintptr_t)ADVANCED);
+ 	item_append(_(submenu::video_options()[0].description), 0, (void *)(uintptr_t)VIDEO);
+ 	item_append(_(submenu::control_options()[0].description), 0, (void *)(uintptr_t)CONTROLLER);
++	item_append(_("IPS Patches"), 0, (void *)(uintptr_t)IPS); // DAV HACK
+ 	item_append(menu_item_type::SEPARATOR);
+ 
+ 	if (!m_want_favorite)

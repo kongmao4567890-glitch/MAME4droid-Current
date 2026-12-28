@@ -6,7 +6,7 @@
  #define OPTION_MENU_PAUSE             "menu_pause"
 +#define OPTION_LIST_ROWS_UPRIGHT      "list_rows_upright"
 +#define OPTION_LIST_ROWS_WIDE         "list_rows_wide"
-+#define OPTION_LIST_GROUP_VERSIONS    "list_group_versions"
++#define OPTION_LIST_GROUP_VERSIONS    "list_versions_together"
 +#define OPTION_RECENT_SYSTEMS         "recent_systems"
 +#define OPTION_MENU_OPACITY           "menu_opacity"
 +#define OPTION_CPU_OVERCLOCK          "cpu_overclock"

@@ -8,7 +8,15 @@
  	INPUT_OPTIONS,
  	SETTINGS_DIP_SWITCHES,
  	SETTINGS_DRIVER_CONFIG,
-@@ -114,6 +115,7 @@
+@@ -63,6 +64,7 @@
+ 	VIDEO_TARGETS,
+ 	CROSSHAIR,
+ 	CHEAT,
++	IPS, // DAV HACK
+ 	PLUGINS,
+ 	BIOS_SELECTION,
+ 	BARCODE_READ,
+@@ -114,6 +116,7 @@
  {
  	m_phase = machine().phase();
  
@@ -16,7 +24,16 @@
  	item_append(_("menu-main", "Input Settings"), 0, (void *)INPUT_OPTIONS);
  
  	if (ui().machine_info().has_dips())
-@@ -221,6 +223,10 @@
+@@ -174,6 +177,8 @@
+ 	if (machine().options().cheat())
+ 		item_append(_("menu-main", "Cheat Options"), 0, (void *)CHEAT);
+ 
++	item_append(_("IPS Patches"), 0, (void *)IPS); // DAV HACK
++
+ 	if (machine_phase::RESET <= m_phase)
+ 	{
+ 		if (machine().options().plugins() && !mame_machine_manager::instance()->lua()->get_menu().empty())
+@@ -221,6 +226,10 @@
  	{
  		switch (uintptr_t(ev->itemref))
  		{
@@ -26,4 +43,15 @@
 +
  		case INPUT_OPTIONS:
  			menu::stack_push<menu_input_options>(ui(), target());
+ 			break;
+@@ -289,6 +298,10 @@
+ 			menu::stack_push<menu_cheat>(ui(), target());
+ 			break;
+ 
++		case IPS: // DAV HACK
++			menu::stack_push<menu_ips>(ui(), target(), machine().system());
++			break;
++
+ 		case PLUGINS:
+ 			menu::stack_push<menu_plugin>(ui(), target());
  			break;

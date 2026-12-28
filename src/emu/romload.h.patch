@@ -1,6 +1,41 @@
 --- a/romload.h
 +++ b/romload.h
-@@ -456,13 +456,6 @@
+@@ -18,6 +18,7 @@
+ #include <functional>
+ #include <initializer_list>
+ #include <memory>
++#include <optional>
+ #include <string>
+ #include <string_view>
+ #include <system_error>
+@@ -385,6 +386,8 @@
+ 
+ // ======================> rom_load_manager
+ 
++namespace ipspatch { class patcher; }
++
+ class rom_load_manager
+ {
+ 	class open_chd
+@@ -407,6 +410,7 @@
+ public:
+ 	// construction/destruction
+ 	rom_load_manager(running_machine &machine);
++	~rom_load_manager();
+ 
+ 	// getters
+ 	running_machine &machine() const { return m_machine; }
+@@ -422,6 +426,9 @@
+ 	/* return the number of BAD_DUMP/NO_DUMP warnings we generated */
+ 	int knownbad() const { return m_knownbad; }
+ 
++	/* titles of the patches that were applied */
++	std::string patch_titles() const;
++
+ 	/* ----- disk handling ----- */
+ 
+ 	/* return a pointer to the CHD file associated with the given region */
+@@ -456,13 +463,6 @@
  			const rom_entry *romp,
  			std::vector<std::string> &tried_file_names,
  			bool from_list);
@@ -14,11 +49,15 @@
  	int rom_fread(emu_file *file, u8 *buffer, int length, const rom_entry *parent_region);
  	int read_rom_data(emu_file *file, memory_region &region, const rom_entry *parent_region, const rom_entry *romp);
  	void fill_rom_data(memory_region &region, const rom_entry *romp);
-@@ -496,6 +489,7 @@
+@@ -496,6 +496,11 @@
  	int                 m_presentbad;         // ROM files that are present bad have the wrong content
  	int                 m_knownbad;           // BAD_DUMP/NO_DUMP count during processing
  	int                 m_errors;             // error count during processing
 +	bool                m_expendable;         // older sets ran without the file last looked for
++
++	std::unique_ptr<ipspatch::patcher> m_patcher;   // patches that are turned on
++	std::optional<std::vector<u8> > m_patched;      // current file, if they change it
++	std::size_t         m_patched_position = 0;
  
  	int                 m_romsloaded;         // current ROMs loaded count
  	int                 m_romstotal;          // total number of ROMs to read

@@ -25,7 +25,7 @@
 +	int const rows(ui().options().list_rows(target().width() < target().height()));
 +	bool const group(ui().options().list_group_versions());
 +	item_append(_("Games per Screen"), std::to_string(rows), get_arrow_flags(6, 30, rows), (void *)(uintptr_t)LIST_ROWS);
-+	item_append(_("Other Versions of a Game"), group ? _("Hide") : _("Show"), group ? FLAG_LEFT_ARROW : FLAG_RIGHT_ARROW, (void *)(uintptr_t)LIST_VERSIONS);
++	item_append(_("Other Versions of a Game"), group ? _("Ask When Starting") : _("Listed One by One"), group ? FLAG_LEFT_ARROW : FLAG_RIGHT_ARROW, (void *)(uintptr_t)LIST_VERSIONS);
 +	// END DAV HACK
 +
  	item_append(menu_item_type::SEPARATOR);

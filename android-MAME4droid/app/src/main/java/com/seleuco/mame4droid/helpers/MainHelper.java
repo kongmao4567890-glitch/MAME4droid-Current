@@ -379,6 +379,7 @@ public class MainHelper {
 
                     String destination = zip_dir;
                     String destFN = destination + File.separator + entry.getName();
+                    f.getParentFile().mkdirs();
                     // Write the file to the file system
                     FileOutputStream fos = new FileOutputStream(destFN);
                     dest = new BufferedOutputStream(fos, BUFFER_SIZE);

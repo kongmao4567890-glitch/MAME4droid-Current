@@ -1,14 +1,23 @@
 --- a/emuopts.cpp
 +++ b/emuopts.cpp
-@@ -14,6 +14,7 @@
+@@ -14,6 +14,8 @@
  #include "drivenum.h"
  #include "hashfile.h"
  #include "main.h"
++#include "ipspatch.h"
 +#include "romcompat.h"
  #include "softlist_dev.h"
  
  // lib/util
-@@ -129,7 +130,7 @@
+@@ -49,6 +51,7 @@
+ 	{ OPTION_INIPATH,                                    ".;ini;ini/presets",     core_options::option_type::MULTIPATH,     "path to ini files" },
+ 	{ OPTION_FONTPATH,                                   ".",         core_options::option_type::MULTIPATH,  "path to font files" },
+ 	{ OPTION_CHEATPATH,                                  "cheat",     core_options::option_type::MULTIPATH,  "path to cheat files" },
++	{ OPTION_IPSPATH,                                    "ips",       core_options::option_type::MULTIPATH,  "path to IPS patches for ROMs" },
+ 	{ OPTION_CROSSHAIRPATH,                              "crosshair", core_options::option_type::MULTIPATH,  "path to crosshair files" },
+ 	{ OPTION_PLUGINSPATH,                                "plugins",   core_options::option_type::MULTIPATH,  "path to plugin files" },
+ 	{ OPTION_LANGUAGEPATH,                               "language",  core_options::option_type::MULTIPATH,  "path to UI translation files" },
+@@ -129,7 +132,7 @@
  	{ OPTION_BRIGHTNESS "(0.1-2.0)",                     "1.0",       core_options::option_type::FLOAT,      "default game screen brightness correction" },
  	{ OPTION_CONTRAST "(0.1-2.0)",                       "1.0",       core_options::option_type::FLOAT,      "default game screen contrast correction" },
  	{ OPTION_GAMMA "(0.1-3.0)",                          "1.0",       core_options::option_type::FLOAT,      "default game screen gamma correction" },
@@ -17,7 +26,7 @@
  	{ OPTION_EFFECT,                                     "none",      core_options::option_type::STRING,     "name of a PNG file to use for visual effects, or 'none'" },
  
  	// vector options
-@@ -202,6 +203,7 @@
+@@ -202,6 +205,7 @@
  	{ OPTION_DRC_LOG_UML,                                "0",         core_options::option_type::BOOLEAN,    "write DRC UML disassembly log" },
  	{ OPTION_DRC_LOG_NATIVE,                             "0",         core_options::option_type::BOOLEAN,    "write DRC native disassembly log" },
  	{ OPTION_BIOS,                                       nullptr,     core_options::option_type::STRING,     "select the system BIOS to use" },
@@ -25,7 +34,7 @@
  	{ OPTION_CHEAT ";c",                                 "0",         core_options::option_type::BOOLEAN,    "enable cheat subsystem" },
  	{ OPTION_SKIP_GAMEINFO,                              "0",         core_options::option_type::BOOLEAN,    "skip displaying the system information screen at startup" },
  	{ OPTION_UI_FONT,                                    "default",   core_options::option_type::STRING,     "specify a font to use for UI text" },
-@@ -500,6 +502,13 @@
+@@ -500,6 +504,13 @@
  
  		// perform the lookup (and error if it cannot be found)
  		int index = driver_list::find(new_system_base_name.c_str());

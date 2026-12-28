@@ -1,6 +1,15 @@
 --- a/selgame.h
 +++ b/selgame.h
-@@ -69,6 +69,9 @@
+@@ -54,6 +54,8 @@
+ 
+ 	std::vector<std::pair<double, std::reference_wrapper<ui_system_info const> > > m_searchlist;
+ 	unsigned m_searched_fields;
++	std::vector<std::vector<ui_system_info const *> > m_versions; // DAV HACK: of each entry, if they are together
++	ui_system_info const *m_chosen = nullptr;                     // to start next
+ 	bool m_populated_favorites;
+ 
+ 	static bool s_first_start;
+@@ -69,6 +71,9 @@
  	virtual void get_selection(ui_software_info const *&software, ui_system_info const *&system) const override;
  	virtual void show_config_menu(int index) override;
  	virtual bool accept_search() const override { return !isfavorite(); }
@@ -10,13 +19,16 @@
  
  	// text for main top/bottom panels
  	virtual void make_topbox_text(std::string &line0, std::string &line1, std::string &line2) const override;
-@@ -83,7 +86,9 @@
+@@ -83,7 +88,12 @@
  	void build_available_list();
  
  	bool isfavorite() const;
 -	void populate_search();
 +	void populate_search(std::function<bool (ui_system_info const &)> const &shown);
 +	void populate_index();
++	bool start_system(ui_system_info const &system);
++	bool scan_archives();
++	bool available_drivers_changed(std::vector<bool> const &found);
 +	void set_filter(machine_filter::type type);
  	bool load_available_machines();
  	void load_custom_filters();

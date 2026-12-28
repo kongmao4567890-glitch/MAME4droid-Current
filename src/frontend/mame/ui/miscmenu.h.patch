@@ -1,6 +1,15 @@
 --- a/miscmenu.h
 +++ b/miscmenu.h
-@@ -37,6 +37,28 @@
+@@ -23,6 +23,8 @@
+ 
+ struct ui_system_info;
+ 
++namespace ipspatch { struct patch; }
++
+ 
+ namespace ui {
+ 
+@@ -37,6 +39,55 @@
  	virtual bool handle(event const *ev) override;
  };
  
@@ -25,7 +34,44 @@
 +	virtual bool handle(event const *ev) override;
 +};
 +
++//-------------------------------------------------
++//  patches for the ROMs of a system
++//-------------------------------------------------
++
++class menu_ips : public menu
++{
++public:
++	menu_ips(mame_ui_manager &mui, render_target &target, game_driver const &driver);
++	virtual ~menu_ips();
++
++protected:
++	virtual void recompute_metrics(uint32_t width, uint32_t height, float aspect) override;
++	virtual void custom_render(uint32_t flags, void *selectedref, float top, float bottom, float x1, float y1, float x2, float y2) override;
++
++private:
++	enum : unsigned { RESTART = 1, HELP, FIRST_PATCH };
++
++	virtual void populate() override;
++	virtual bool handle(event const *ev) override;
++
++	game_driver const &             m_driver;
++	bool const                      m_running;
++	std::vector<ipspatch::patch>    m_patches;
++	std::vector<std::string>        m_enabled;
++	std::vector<std::string>        m_applied;  // when the menu opened
++};
++
 +
  class menu_bookkeeping : public menu_textbox
  {
  public:
+@@ -145,7 +196,8 @@
+ 		CONTROLLER,
+ 		BIOS,
+ 		ADVANCED,
+-		LAST = ADVANCED
++		IPS, // DAV HACK
++		LAST = IPS
+ 	};
+ 
+ 	virtual void populate() override;

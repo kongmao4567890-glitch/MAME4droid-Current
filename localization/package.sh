@@ -43,6 +43,10 @@ set_option menu_pause 1
 set_option menu_opacity 60
 set_option cpu_overclock 100
 
+# patches for games, off until they are turned on
+mkdir "$new/ips"
+cp "$here"/ips/*.zip "$new/ips/"
+
 # plugins show the names of inputs: use the translated ones
 "$here/patch_plugins.py" "$work/old/plugins" "$new/plugins"
 

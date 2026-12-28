@@ -1709,6 +1709,9 @@ int myosd_droid_main(int argc, char **argv) {
         static std::string ap = myosd_droid_safpath+std::string("/artwork;./artwork");
         args[n]= "-artpath"; n++;args[n]=ap.c_str(); n++;
 
+        static std::string ips = myosd_droid_safpath+std::string("/ips;./ips");
+        args[n]= "-ipspath"; n++;args[n]=ips.c_str(); n++;
+
         static std::string sp = myosd_droid_safpath+std::string("/samples;./samples");
         args[n]= "-samplepath"; n++;args[n]=sp.c_str(); n++;
 

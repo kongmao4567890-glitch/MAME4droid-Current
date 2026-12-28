@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<title>MAME4Droid (Current) 帮助</title>
+
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" href="mystyle.css">
+
+</head>
+<body class="view">
+<div class="page">
+	<div class="header">
+<h1 class="title">IPS 补丁使用说明</h1>
+  </div><!-- /header -->
+	<div class="content">
+      <p>IPS 补丁用来修改游戏，例如汉化或改版。补丁只在载入游戏时应用于内存，<strong>不会改动您的 ROM 文件</strong>，随时可以关闭。</p>
+      <h3>使用补丁</h3>
+      <ol>
+        <li>进入游戏，打开 MAME 菜单（触摸屏点菜单按钮；手柄同时按 投币 + 开始）。</li>
+        <li>选择<strong>IPS 补丁</strong>。也可以在游戏列表中选中游戏，再打开<em>系统设置-&gt;IPS 补丁</em>。</li>
+        <li>用左 / 右或确认打开补丁，菜单下方会显示它的说明。</li>
+        <li>选择<strong>重新启动游戏以应用</strong>。</li>
+      </ol>
+      <p>选择会自动保存，下次启动这个游戏时继续使用，启动时会提示已启用的补丁。修改了相同内容的补丁不能同时使用，打开一个会自动关闭另一个。</p>
+      <h3>补丁右侧的提示</h3>
+      <ul>
+        <li><strong>开 / 关：</strong>适用于当前版本，可以使用。</li>
+        <li><strong>其他版本：</strong>补丁是为同一游戏的另一个版本制作的。按确认会启动那个版本并启用补丁，您的 ROM 中需要有那个版本。</li>
+        <li><strong>缺少文件：</strong>补丁包不完整，菜单下方会显示缺少的文件。</li>
+      </ul>
+      <h3>添加补丁</h3>
+      <p>支持 MAMEPlus、FinalBurn Neo 使用的格式：以游戏文件名命名的文件夹，里面有 .dat 列表和 .ips 补丁。</p>
+      <ul>
+        <li>使用外部存储时，在您的 ROM 文件夹中新建名为 <strong>ips</strong> 的文件夹，把补丁放进去。</li>
+        <li>使用内部存储时，放进 <em>/storage/emulated/0/Android/data/com.seleuco.mame4d2024.zh/files/ips</em>。</li>
+        <li>zip 和 7z 压缩包可以直接放，不用解压。解压后的结构是 <em>ips/19xxjr2/xxx.dat</em>。</li>
+      </ul>
+      <h3>内置的补丁</h3>
+      <ul>
+        <li><strong>19XX - 命运否决战（日版 951207），19xxjr2：</strong>“中文版”和“简体中文”两种汉化。</li>
+        <li><strong>19XX - 命运否决战（美版 951207），19xxu：</strong>复数加强版（开始键切换子弹，火力最强，炸弹无限）。</li>
+        <li><strong>1942：</strong>Galaga X，补丁包缺少 <em>1942b</em> 文件夹中的文件，补齐后才能使用。</li>
+      </ul>
+      <h3>注意</h3>
+      <ul>
+        <li>联机对战时不使用补丁，因为双方的游戏数据必须相同。</li>
+        <li>打开补丁前保存的即时存档，可能与打开补丁后的游戏不兼容。</li>
+        <li>没有 .dat 列表、只有单个 .ips 文件的补丁无法识别。</li>
+      </ul>
+  </div><!-- /content -->
+</div><!-- /page -->
+
+</body>
+</html>
