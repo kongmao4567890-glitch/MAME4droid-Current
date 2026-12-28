@@ -1,6 +1,25 @@
 --- a/save.cpp
 +++ b/save.cpp
-@@ -929,10 +929,12 @@
+@@ -53,7 +53,8 @@
+ // Available flags
+ enum
+ {
+-	SS_MSB_FIRST = 0x02
++	SS_MSB_FIRST = 0x02,
++	SS_KNOWN_ROMS = 0x40    // states of patched ROMs have a folder of their own, see running_machine::saves_name
+ };
+ 
+ #define STATE_MAGIC_NUM         "MAMESAVE"
+@@ -422,7 +423,7 @@
+ 	u8 header[HEADER_SIZE];
+ 	memcpy(&header[0], STATE_MAGIC_NUM, 8);
+ 	header[8] = SAVE_VERSION;
+-	header[9] = NATIVE_ENDIAN_VALUE_LE_BE(0, SS_MSB_FIRST);
++	header[9] = NATIVE_ENDIAN_VALUE_LE_BE(0, SS_MSB_FIRST) | SS_KNOWN_ROMS;
+ 	strncpy((char *)&header[0x0a], machine().system().name, 0x1c - 0x0a);
+ 	u32 sig = signature();
+ 	put_u32le(&header[0x1c], sig);
+@@ -929,10 +930,12 @@
  			const u64 supported = m_save.supported();
  			const char *const warning = supported || !m_first_time_warning ? "" :
  				"Rewind warning: Save states are not officially supported for this machine.\n";

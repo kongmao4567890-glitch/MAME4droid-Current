@@ -192,7 +192,7 @@ public class Emulator {
 	final static public int SEARCH_REQUEST = 90;
 	// share of an upright area for the list of games, percent (0: keep the 4:3 one)
 	final static public int PORTRAIT_FILL = 91;
-	// 1 while the list shows a game running, see PreviewService
+	// 1 while the list shows a game running, 2 while it wants pictures of others, see PreviewService
 	final static public int PREVIEW_WANTED = 92;
 	// enlarge the pixels of games as squares, for the native renderer
 	final static public int SHARP_SCALING = 93;
@@ -475,7 +475,7 @@ public class Emulator {
 				}
 				oldInMenu = inMenu;
 				if (mm.getPreviewHelper() != null)
-					mm.getPreviewHelper().update(inMenu && Emulator.getValue(Emulator.PREVIEW_WANTED) == 1, inMenu);
+					mm.getPreviewHelper().update(inMenu ? Emulator.getValue(Emulator.PREVIEW_WANTED) : 0, inMenu);
 				if (inMenu && Emulator.getValue(Emulator.SEARCH_REQUEST) == 1) {
 					mm.runOnUiThread(new Runnable() {
 						public void run() {
@@ -947,7 +947,7 @@ public class Emulator {
 				final String versionName = mm.getMainHelper().getVersion();
 				Emulator.setValueStr(Emulator.VERSION, versionName);
 				if (mm.getPreviewHelper() != null && mm.getPreviewHelper().isPossible())
-					Emulator.setValueStr(Emulator.PREVIEW_FILE, PreviewService.getSharedFile(mm));
+					Emulator.setValueStr(Emulator.PREVIEW_FILE, PreviewService.getSharedFile(mm, ""));
 
 				/* Start MAME's own UI in the app language (loads the matching
 				 * language/<name>/strings.mo shipped in the assets bundle), unless

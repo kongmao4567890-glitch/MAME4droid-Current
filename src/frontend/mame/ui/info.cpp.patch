@@ -1,0 +1,27 @@
+--- a/info.cpp
++++ b/info.cpp
+@@ -375,6 +375,24 @@
+ 
+ 
+ //-------------------------------------------------
++//  has_only_media_warnings - returns true if it
++//  is the ROMs that aren't as they should be, and
++//  not the emulation
++//-------------------------------------------------
++
++bool machine_static_info::has_only_media_warnings() const noexcept
++{
++	return
++			m_media_warnings && !m_severe_media_warnings &&
++			!(machine_flags() & (MACHINE_ERRORS | MACHINE_WARNINGS | MACHINE_BTANB)) &&
++			!(emulation_flags() & DEVICE_ERRORS) &&
++			!unemulated_features() &&
++			!imperfect_features() &&
++			!has_nonworking_devices();
++}
++
++
++//-------------------------------------------------
+ //  has_severe_warnings - returns true if the
+ //  system has issues that warrant a red message
+ //-------------------------------------------------

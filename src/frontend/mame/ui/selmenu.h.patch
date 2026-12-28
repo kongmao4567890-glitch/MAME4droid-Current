@@ -47,31 +47,32 @@
  		DIVIDER_TRACK
  	};
  
-@@ -238,6 +263,13 @@
+@@ -238,7 +263,13 @@
  		void set_snapx_driver(game_driver const *value) { m_snapx_driver = value; }
  		void set_snapx_software(ui_software_info const *software) { m_snapx_software = software; }
  
+-		bitmap_argb32 &no_avail_bitmap() { return m_no_avail_bitmap; }
 +		// DAV HACK: the selected system while it's running, see preview.h
 +		bitmap_rgb32 &preview_bitmap() { return m_preview_bitmap; }
 +		render_texture *preview_texture() { return m_preview_texture.get(); }
 +		game_driver const *preview_driver = nullptr;
-+		int preview_width = 0, preview_height = 0;
++		int preview_width = 0, preview_height = 0; // 0 if there is no picture yet
++		bool no_picture = false; // looked for the other kind and found none
 +		// END DAV HACK
-+
- 		bitmap_argb32 &no_avail_bitmap() { return m_no_avail_bitmap; }
  
  		bitmap_vector const &toolbar_bitmaps() { return m_toolbar_bitmaps; }
-@@ -251,6 +283,9 @@
+ 		texture_ptr_vector const &toolbar_textures() { return m_toolbar_textures; }
+@@ -251,7 +282,8 @@
  		game_driver const       *m_snapx_driver;
  		ui_software_info const  *m_snapx_software;
  
+-		bitmap_argb32           m_no_avail_bitmap;
 +		bitmap_rgb32            m_preview_bitmap;  // DAV HACK
 +		texture_ptr             m_preview_texture; // DAV HACK
-+
- 		bitmap_argb32           m_no_avail_bitmap;
  
  		bitmap_vector           m_toolbar_bitmaps;
-@@ -291,10 +326,23 @@
+ 		texture_ptr_vector      m_toolbar_textures;
+@@ -291,10 +323,25 @@
  	float right_arrows_bottom() const noexcept { return m_right_heading_top + (0.9F * line_height()); }
  	float left_divider_left() const noexcept { return lr_border() + m_left_panel_width; }
  	float left_divider_right() const noexcept { return lr_border() + m_left_panel_width + m_divider_width; }
@@ -92,12 +93,20 @@
 +	// END DAV HACK
  
  	bool snapx_valid() const { return m_cache.snapx_bitmap().valid(); }
-+	bool draw_preview(ui_system_info const &system); // DAV HACK
++	bool draw_preview(ui_system_info const &system, bool settled); // DAV HACK
++	void draw_card(std::string_view title, std::string_view text);
++	void make_pictures(ui_system_info const &selected);
 +	std::tuple<int, bool, bool> update_picture_track(bool changed, ui_event const &uievt); // DAV HACK
  
  	void draw_divider(u32 flags, float x1, bool right);
  
-@@ -312,6 +360,12 @@
+@@ -307,11 +354,18 @@
+ 
+ 	// get selected software and/or driver
+ 	virtual void get_selection(ui_software_info const *&software, ui_system_info const *&system) const = 0;
++	virtual ui_system_info const *system_at(int index) const { return nullptr; } // DAV HACK
+ 
+ 	// show configuration menu
  	virtual void show_config_menu(int index) = 0;
  
  	virtual bool accept_search() const { return true; }
@@ -141,13 +150,20 @@
  	std::tuple<int, bool, bool> update_divider_track(bool changed, ui_event const &uievt);
  
  	bool main_force_visible_selection();
-@@ -412,6 +483,38 @@
+@@ -412,6 +483,45 @@
  		return false;
  	}
  
 +	// DAV HACK: the artwork waits for the selection to settle
 +	void const                              *m_art_selection = nullptr;
 +	std::chrono::steady_clock::time_point   m_art_selected_at;
++	bool                                    m_art_passing = false;      // it changed again soon after
++
++	// making pictures for the systems in the list
++	int                                     m_make_top = -1;
++	int                                     m_make_count = 0;
++	int                                     m_make_next = 0;
++	std::chrono::steady_clock::time_point   m_make_start;
 +
 +	// the header with the search field, and the panel below the list
 +	int                                     m_list_rows = 0;            // that metrics were computed for

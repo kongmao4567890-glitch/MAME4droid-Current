@@ -87,6 +87,10 @@ Status: Unemulated Protection => 状态：保护芯片未模拟
 Status: NOT WORKING => 状态：无法运行
 Status: Working => 状态：可以运行
 Source file: %1$s => 源文件：%1$s
+\n\nTap the screen or press any key to continue (%1$d) => \n\n点屏幕或按任意键继续（%1$d 秒后自动继续）
+Some ROMs are missing or from another MAME version, most games run anyway => 部分 ROM 缺少或来自其他 MAME 版本，多数游戏不受影响
+Saved automatically on exit => 退出时自动保存
+Quick save => 快速保存
 The selected system is missing one or more required ROMs/disk images. Please select a different system.\n\nPress any key to continue. => 所选系统缺少一个或多个必需的 ROM/磁盘映像，请选择其他系统。\n\n按任意键继续。
 Open menus in the active window => 在活动窗口中打开菜单
 Hide systems that don't require ROMs in available filter => 在“可用”筛选中隐藏不需要 ROM 的系统
@@ -184,6 +188,7 @@ Some files of this patch are missing => 这个补丁缺少文件
 There are no ROMs for that version => 您的 ROM 里没有那个版本
 Game Preview => 游戏预览
 Preview at %1$dx (drag or tap to resize) => 预览 %1$d 倍速（拖动或点画面改大小）
+Opening the preview... => 正在打开预览…
 Preview (drag or tap to resize) => 有声预览（拖动或点画面改大小）
 Mute, faster => 静音快进
 With sound => 开声音
@@ -558,7 +563,7 @@ Attempt to read disk with BM Mode 0\n => 试图在 BM 模式 0 下读取磁盘\n
 %s: NetLink enabled => %s：已启用 NetLink
 %s Invalid Display Mode! => %s 显示模式无效！
  Please: Start with <2> and <Z> buttons pressed to run system properly =>  请按住 <2> 和 <Z> 按钮启动，系统才能正常运行
-No image\nAvailable => 暂无\n图像
+There is no picture of this kind => 没有这类图片
 # 修正 MAME 自带译文中的错译与不通顺之处
 []
 \n\nThere are working clones of this system: %s => \n\n此系统有可以运行的克隆版：%s

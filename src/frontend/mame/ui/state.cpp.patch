@@ -32,7 +32,21 @@
  		set_selection(nullptr);
  	}
  	item_append(menu_item_type::SEPARATOR);
-@@ -431,11 +438,66 @@
+@@ -304,6 +311,13 @@
+ 	if (iter != m_filename_to_code_map.end())
+ 		return iter->second;
+ 
++	// DAV HACK
++	if (file_name == "auto")
++		return _("Saved automatically on exit");
++	if (file_name == "quick")
++		return _("Quick save");
++	// END DAV HACK
++
+ 	// otherwise these are the same
+ 	return file_name;
+ }
+@@ -431,11 +445,66 @@
  	}
  	else
  	{
@@ -99,7 +113,7 @@
  //-------------------------------------------------
  //  custom_pointer_updated - override pointer
  //  handling
-@@ -461,7 +523,7 @@
+@@ -461,7 +530,7 @@
  	autopause_menu<>::recompute_metrics(width, height, aspect);
  
  	// set up custom render proc
@@ -108,7 +122,7 @@
  }
  
  
-@@ -471,7 +533,7 @@
+@@ -471,7 +540,7 @@
  
  void menu_load_save_state_base::custom_render(uint32_t flags, void *selectedref, float top, float bottom, float origx1, float origy1, float origx2, float origy2)
  {
@@ -117,7 +131,7 @@
  	unsigned count(0U);
  
  	// add fixed footer if supplied
-@@ -486,6 +548,11 @@
+@@ -486,6 +555,11 @@
  		text[count++] = m_delete_prompt;
  	}
  

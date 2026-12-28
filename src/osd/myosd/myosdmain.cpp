@@ -157,7 +157,16 @@ extern "C" void myosd_pushEvent(myosd_inputevent event)
         event.data.pointer_data.y *= myosd_pointer_scale[1];
     }
 
-    if(osdInterface!= nullptr && osdInterface->isMachine() && osdInterface->target()!= nullptr) {
+    if(osdInterface == nullptr || !osdInterface->isMachine() || osdInterface->target() == nullptr) {
+        // released while one game goes and the next comes: nobody to tell, but
+        // the next press is a new one
+        if (event.type == event.MYOSD_FINGER_UP)
+            touch_down = false;
+        else if (event.type == event.MYOSD_MOUSE_BT1_UP)
+            buttons &= ~1U;
+        else if (event.type == event.MYOSD_MOUSE_BT2_UP)
+            buttons &= ~2U;
+    } else {
 
         /* CLICK/TAP_DISTANCE are squared desktop pixels;
          * scale them to the current target size (~240p = 1x). */
