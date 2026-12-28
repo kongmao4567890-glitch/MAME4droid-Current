@@ -1,19 +1,23 @@
 --- a/selgame.h
 +++ b/selgame.h
-@@ -69,6 +69,7 @@
+@@ -69,6 +69,9 @@
  	virtual void get_selection(ui_software_info const *&software, ui_system_info const *&system) const override;
  	virtual void show_config_menu(int index) override;
  	virtual bool accept_search() const override { return !isfavorite(); }
-+	virtual std::string search_filter_text() const override;
++	virtual void prepare_search() override;
++	virtual std::vector<std::string> tab_names(int &current) const override;
++	virtual void tab_selected(int index) override;
  
  	// text for main top/bottom panels
  	virtual void make_topbox_text(std::string &line0, std::string &line1, std::string &line2) const override;
-@@ -83,7 +84,7 @@
+@@ -83,7 +86,9 @@
  	void build_available_list();
  
  	bool isfavorite() const;
 -	void populate_search();
-+	void populate_search(machine_filter const *flt);
++	void populate_search(std::function<bool (ui_system_info const &)> const &shown);
++	void populate_index();
++	void set_filter(machine_filter::type type);
  	bool load_available_machines();
  	void load_custom_filters();
  

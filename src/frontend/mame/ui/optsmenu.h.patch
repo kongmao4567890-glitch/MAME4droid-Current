@@ -1,0 +1,13 @@
+--- a/optsmenu.h
++++ b/optsmenu.h
+@@ -73,7 +73,9 @@
+ 		FILTER_MENU = 2001,
+ 		FILTER_ADJUST,
+ 		CONF_DIR,
+-		CUSTOM_MENU
++		CUSTOM_MENU,
++		LIST_ROWS, // DAV HACK
++		LIST_VERSIONS
+ 	};
+ 
+ 	machine_filter_data &m_filter_data;

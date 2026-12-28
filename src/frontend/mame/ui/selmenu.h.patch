@@ -1,12 +1,15 @@
 --- a/selmenu.h
 +++ b/selmenu.h
-@@ -171,6 +171,18 @@
+@@ -171,6 +171,21 @@
  		return (uintptr_t(selected_ref) > m_skip_main_items) ? selected_ref : m_prev_selected;
  	}
  
 +	// DAV HACK
-+	/// Height of the header with this many lines, the search field and the toolbar.
-+	float header_space(int lines);
++	/// Height of the header with two lines of text, the search field and tabs.
++	float header_space();
++	void toggle_left_panel();
++	float footer_space() const { return (2.0F * line_height()) + (3.0F * tb_border()); }
++	/// How many systems are listed at a time is a setting of its own for this.
 +	/// Whether the target is upright: pictures and information go below the list.
 +	bool stacked() const { return m_stacked; }
 +	// END DAV HACK
@@ -19,15 +22,25 @@
  	bool show_left_panel() const { return !(m_panels_status & HIDE_LEFT_PANEL); }
  	bool show_right_panel() const { return !(m_panels_status & HIDE_RIGHT_PANEL); }
  	u8 right_panel() const { return m_right_panel; }
-@@ -213,6 +225,7 @@
+@@ -193,6 +208,7 @@
+ 	int         m_available_items;
+ 	int         m_skip_main_items;
+ 	void        *m_prev_selected;
++	std::vector<int>    m_index_items;  // DAV HACK: first item for #, A, B... or -1
+ 	int         m_total_lines;
+ 	int         m_topline_datsview;
+ 	int         m_filter_highlight;
+@@ -213,6 +229,9 @@
  		RIGHT_SWITCH,
  		RIGHT_DRAG,
  		TOOLBAR_TRACK,
 +		SEARCH_TRACK, // DAV HACK
++		TAB_TRACK,
++		INDEX_TRACK,
  		DIVIDER_TRACK
  	};
  
-@@ -291,8 +304,19 @@
+@@ -291,8 +310,19 @@
  	float right_arrows_bottom() const noexcept { return m_right_heading_top + (0.9F * line_height()); }
  	float left_divider_left() const noexcept { return lr_border() + m_left_panel_width; }
  	float left_divider_right() const noexcept { return lr_border() + m_left_panel_width + m_divider_width; }
@@ -49,15 +62,20 @@
  
  	bool snapx_valid() const { return m_cache.snapx_bitmap().valid(); }
  
-@@ -312,6 +336,7 @@
+@@ -312,6 +342,12 @@
  	virtual void show_config_menu(int index) = 0;
  
  	virtual bool accept_search() const { return true; }
-+	virtual std::string search_filter_text() const = 0; // DAV HACK: what else limits the list
++	// DAV HACK
++	virtual std::string search_filter_text() const { return std::string(); }    // what else limits the list
++	virtual void prepare_search() { }                                           // before typing in a list without search
++	virtual std::vector<std::string> tab_names(int &current) const { return std::vector<std::string>(); }
++	virtual void tab_selected(int index) { }
++	// END DAV HACK
  	void select_prev()
  	{
  		if (!m_prev_selected)
-@@ -340,6 +365,7 @@
+@@ -340,6 +376,7 @@
  	std::pair<bool, bool> next_info_view();
  	std::pair<bool, bool> previous_info_view();
  
@@ -65,15 +83,24 @@
  	void draw_toolbar(u32 flags, float x1, float y1, float x2, float y2);
  	void draw_star(float x0, float y0);
  	void draw_icon(int linenum, void *selectedref, float x1, float y1);
-@@ -367,6 +393,7 @@
+@@ -367,6 +404,16 @@
  	std::tuple<int, bool, bool> update_right_switch(bool changed, ui_event const &uievt);
  	std::tuple<int, bool, bool> update_right_drag(bool changed, ui_event const &uievt);
  	std::tuple<int, bool, bool> update_toolbar_track(bool changed, ui_event const &uievt);
-+	std::tuple<int, bool, bool> update_search_track(bool changed, ui_event const &uievt); // DAV HACK
++	// DAV HACK
++	std::tuple<int, bool, bool> update_search_track(bool changed, ui_event const &uievt);
++	std::tuple<int, bool, bool> update_tab_track(bool changed, ui_event const &uievt);
++	std::tuple<int, bool, bool> update_index_track(bool changed, ui_event const &uievt);
++	void draw_tabs(u32 flags, float x1, float y1, float x2, float y2);
++	void draw_index(u32 flags);
++	int index_letter(float y) const;
++	int list_rows() const;
++	bool fling();
++	// END DAV HACK
  	std::tuple<int, bool, bool> update_divider_track(bool changed, ui_event const &uievt);
  
  	bool main_force_visible_selection();
-@@ -412,6 +439,20 @@
+@@ -412,6 +459,34 @@
  		return false;
  	}
  
@@ -82,8 +109,22 @@
 +	std::chrono::steady_clock::time_point   m_art_selected_at;
 +
 +	// the header with the search field, and the panel below the list
-+	int                                     m_header_lines = 3;
++	int                                     m_list_rows = 0;            // that metrics were computed for
++	bool                                    m_have_tabs = false;
 +	float                                   m_search_height = 0.0F;
++	float                                   m_tabs_height = 0.0F;
++	std::pair<float, float>                 m_tabs_vbounds;
++	std::pair<float, float>                 m_search_row;               // the field, without the text above
++	float                                   m_search_right = 0.0F;
++	float                                   m_index_width = 0.0F;
++	std::pair<float, float>                 m_index_vbounds;
++	bool                                    m_divider_dragged = false;
++
++	// scrolling goes on when a finger lets go in motion
++	float                                   m_fling_speed = 0.0F;       // lines per second
++	float                                   m_fling_position = 0.0F;
++	std::chrono::steady_clock::time_point   m_fling_time;
++	float                                   m_drag_y = 0.0F;
 +	std::pair<float, float>                 m_search_vbounds;       // where a tap starts a search
 +	float                                   m_search_clear_left = 0.0F;
 +	bool                                    m_stacked = false;

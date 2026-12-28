@@ -1,6 +1,6 @@
 --- a/moptions.cpp
 +++ b/moptions.cpp
-@@ -44,16 +44,21 @@
+@@ -44,16 +44,25 @@
  
  	// misc options
  	{ nullptr,                              nullptr,            option_type::HEADER,     "UI MISC OPTIONS" },
@@ -10,6 +10,10 @@
  	{ OPTION_UNTHROTTLE_MUTE,               "0",                option_type::BOOLEAN,    "mute audio when running unthrottled or when fast-forwarding" },
 -	{ OPTION_MENU_PAUSE,                    "0",                option_type::BOOLEAN,    "automatically pause when showing menus" },
 +	{ OPTION_MENU_PAUSE,                    "1",                option_type::BOOLEAN,    "automatically pause when showing menus" },
++	{ OPTION_LIST_ROWS_UPRIGHT "(6-30)",     "14",               option_type::INTEGER,    "systems to list at a time on an upright display" },
++	{ OPTION_LIST_ROWS_WIDE "(6-30)",        "12",               option_type::INTEGER,    "systems to list at a time on a wide display" },
++	{ OPTION_LIST_GROUP_VERSIONS,            "0",                option_type::BOOLEAN,    "list only the main version of each system" },
++	{ OPTION_RECENT_SYSTEMS,                 "",                 option_type::STRING,     "systems that were started, last one first" },
 +	{ OPTION_MENU_OPACITY "(10-100)",        "60",               option_type::INTEGER,    "how opaque menus are while a system is running (percent)" },
 +	{ OPTION_CPU_OVERCLOCK "(50-400)",       "100",              option_type::INTEGER,    "main CPU speed of systems without a setting of their own (percent)" },
  	{ OPTION_UI_FOLLOW_FOCUS,               "0",                option_type::BOOLEAN,    "open menus in active window" },

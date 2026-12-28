@@ -10,3 +10,20 @@
  	};
  
  	virtual ~menu();
+@@ -211,6 +212,8 @@
+ 	std::pair<uint32_t, uint32_t> target_size() const { return m_last_size; }
+ 	float x_aspect() const { return m_last_aspect; }
+ 	float line_height() const { return m_line_height; }
++	void set_text_scale(float scale) { m_text_scale = scale; } // DAV HACK: before metrics are computed
++	float text_scale() const { return m_text_scale; }
+ 	float gutter_width() const { return m_gutter_width; }
+ 	float tb_border() const { return m_tb_border; }
+ 	float lr_border() const { return m_lr_border; }
+@@ -550,6 +553,7 @@
+ 	std::pair<uint32_t, uint32_t> m_last_size;      // pixel size of UI container when metrics were computed
+ 	float                   m_last_aspect;          // aspect ratio of UI container when metrics were computed
+ 	float                   m_line_height;
++	float                   m_text_scale = 1.0F;    // DAV HACK
+ 	float                   m_gutter_width;
+ 	float                   m_tb_border;
+ 	float                   m_lr_border;

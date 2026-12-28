@@ -1,6 +1,14 @@
 --- a/utils.cpp
 +++ b/utils.cpp
-@@ -673,7 +673,7 @@
+@@ -94,6 +94,7 @@
+ 		N_p("machine-filter", "Not Mechanical"),
+ 		N_p("machine-filter", "Category"),
+ 		N_p("machine-filter", "Favorites"),
++		N_p("machine-filter", "Recently Played"), // DAV HACK
+ 		N_p("machine-filter", "BIOS"),
+ 		N_p("machine-filter", "Not BIOS"),
+ 		N_p("machine-filter", "Parents"),
+@@ -673,7 +674,7 @@
  public:
  	available_machine_filter_impl(machine_filter_data const &data, char const *value, util::core_file *file, unsigned indent) { }
  
@@ -9,7 +17,41 @@
  };
  
  
-@@ -2030,6 +2030,14 @@
+@@ -862,6 +863,7 @@
+ 
+ using all_machine_filter            = inclusive_machine_filter_impl<machine_filter::ALL>;
+ using favorite_machine_filter       = inclusive_machine_filter_impl<machine_filter::FAVORITE>;
++using recent_machine_filter         = inclusive_machine_filter_impl<machine_filter::RECENT>; // DAV HACK: the menu makes the list
+ 
+ 
+ 
+@@ -1208,7 +1210,7 @@
+ 
+ 	static bool type_allowed(unsigned pos, type n)
+ 	{
+-		return (FIRST <= n) && (LAST >= n) && (ALL != n) && (FAVORITE != n) && (CUSTOM != n);
++		return (FIRST <= n) && (LAST >= n) && (ALL != n) && (FAVORITE != n) && (RECENT != n) && (CUSTOM != n);
+ 	}
+ 
+ 	static bool types_contradictory(type n, type m)
+@@ -1235,6 +1237,7 @@
+ 		case ALL:
+ 		case CATEGORY:
+ 		case FAVORITE:
++		case RECENT: // DAV HACK
+ 		case MANUFACTURER:
+ 		case YEAR:
+ 		case SOURCE_FILE:
+@@ -1800,6 +1803,8 @@
+ 		return std::make_unique<category_machine_filter>(data, value, file, indent);
+ 	case FAVORITE:
+ 		return std::make_unique<favorite_machine_filter>(data, value, file, indent);
++	case RECENT: // DAV HACK
++		return std::make_unique<recent_machine_filter>(data, value, file, indent);
+ 	case BIOS:
+ 		return std::make_unique<bios_machine_filter>(data, value, file, indent);
+ 	case NOT_BIOS:
+@@ -2030,6 +2035,14 @@
  }
  
  

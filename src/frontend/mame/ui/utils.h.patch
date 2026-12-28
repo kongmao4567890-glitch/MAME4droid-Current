@@ -22,7 +22,46 @@
  struct ui_software_info
  {
  	ui_software_info() { }
-@@ -405,6 +418,15 @@
+@@ -180,6 +193,7 @@
+ 		NOT_MECHANICAL,
+ 		CATEGORY,
+ 		FAVORITE,
++		RECENT, // DAV HACK
+ 		BIOS,
+ 		NOT_BIOS,
+ 		PARENTS,
+@@ -286,6 +300,30 @@
+ 
+ 	void finalise();
+ 
++	// DAV HACK: offer only years, manufacturers and so on of systems that can be played
++	template <typename T> void limit(T const &systems)
++	{
++		machine_filter_data limited;
++		for (ui_system_info const &info : systems)
++		{
++			if (info.available && is_playable(*info.driver))
++			{
++				limited.add_manufacturer(info.driver->manufacturer);
++				limited.add_year(info.driver->year);
++				limited.add_source_file(info.driver->type.source());
++			}
++		}
++		limited.finalise();
++		if ((m_manufacturers != limited.m_manufacturers) || (m_years != limited.m_years) || (m_source_files != limited.m_source_files))
++		{
++			m_filters.clear(); // they refer to what is replaced
++			m_manufacturers.swap(limited.m_manufacturers);
++			m_years.swap(limited.m_years);
++			m_source_files.swap(limited.m_source_files);
++		}
++	}
++	// END DAV HACK
++
+ 	// use heuristics to extract meaningful parts from machine metadata
+ 	static std::string extract_manufacturer(std::string const &manufacturer);
+ 
+@@ -405,6 +443,15 @@
  			return true;
  		}
  	}

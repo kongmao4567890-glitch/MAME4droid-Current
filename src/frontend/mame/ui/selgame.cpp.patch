@@ -8,16 +8,27 @@
  #include "romload.h"
  #include "softlist_dev.h"
  #include "uiinput.h"
-@@ -137,7 +138,7 @@
+@@ -74,6 +75,10 @@
+ 	if (!load_available_machines())
+ 		build_available_list();
+ 
++	// DAV HACK
++	m_persistent_data.filter_data().limit(m_persistent_data.systems());
++	// END DAV HACK
++
+ 	if (s_first_start)
+ 	{
+ 		//s_first_start = false; TODO: why wasn't it ever clearing the first start flag?
+@@ -137,7 +142,7 @@
  	m_icons.clear();
  
  	// configure the custom rendering
 -	set_custom_space(3.0F * line_height() + 5.0F * tb_border(), 4.0F * line_height() + 3.0F * tb_border());
-+	set_custom_space(header_space(stacked() ? 3 : 2), 4.0F * line_height() + 3.0F * tb_border()); // DAV HACK
++	set_custom_space(header_space(), footer_space()); // DAV HACK
  }
  
  
-@@ -194,6 +195,13 @@
+@@ -194,6 +199,13 @@
  //  handle
  //-------------------------------------------------
  
@@ -31,7 +42,7 @@
  bool menu_select_game::handle(event const *ev)
  {
  	if (!m_prev_selected && (item_count() > 0))
-@@ -269,7 +277,9 @@
+@@ -269,7 +281,9 @@
  						else
  						{
  							ui_software_info const *const swinfo(reinterpret_cast<ui_software_info const *>(ev->itemref));
@@ -42,7 +53,7 @@
  							mfav.remove_favorite_software(*swinfo);
  							reset(reset_options::SELECT_FIRST);
  						}
-@@ -283,6 +293,16 @@
+@@ -283,6 +297,16 @@
  			}
  		}
  	}
@@ -59,19 +70,49 @@
  
  	return changed;
  }
-@@ -311,23 +331,7 @@
+@@ -306,46 +330,69 @@
+ 			m_prev_selected = nullptr;
+ 		m_populated_favorites = false;
+ 		m_displaylist.clear();
++		std::vector<unsigned> versions; // DAV HACK
+ 		machine_filter const *const flt(m_persistent_data.filter_data().get_current_filter());
++		// DAV HACK
++		// only these lists have systems that can't be played or aren't there
++		machine_filter::type const filter_type(m_persistent_data.filter_data().get_current_filter_type());
++		bool const recent(machine_filter::RECENT == filter_type);
++		bool const everything(
++				(machine_filter::ALL == filter_type) || (machine_filter::UNAVAILABLE == filter_type) || (machine_filter::NOT_WORKING == filter_type) ||
++				(machine_filter::BIOS == filter_type) || (machine_filter::CUSTOM == filter_type));
++		auto const shown =
++				[flt, everything] (ui_system_info const &info)
++				{
++					return (everything || (info.available && is_playable(*info.driver))) && (!flt || flt->apply(info));
++				};
++		// END DAV HACK
+ 
  		// if search is not empty, find approximate matches
  		if (!m_search.empty())
  		{
 -			populate_search();
 -			if (flt)
--			{
++			populate_search(shown);
++		}
++		// DAV HACK
++		else if (recent)
++		{
++			for (std::string const &name : tokenize(ui().options().recent_systems(), ','))
+ 			{
 -				for (auto it = m_searchlist.begin(); (m_searchlist.end() != it) && (MAX_VISIBLE_SEARCH > m_displaylist.size()); ++it)
--				{
++				int const index(driver_list::find(name.c_str()));
++				if (0 <= index)
+ 				{
 -					if (flt->apply(it->second))
 -						m_displaylist.emplace_back(it->second);
--				}
--			}
++					ui_system_info const &info(m_persistent_data.systems()[index]);
++					if (shown(info))
++						m_displaylist.emplace_back(info);
+ 				}
+ 			}
 -			else
 -			{
 -				std::transform(
@@ -80,20 +121,61 @@
 -						std::back_inserter(m_displaylist),
 -						[] (auto const &entry) { return entry.second; });
 -			}
-+			populate_search(flt);
  		}
++		// END DAV HACK
  		else
  		{
-@@ -356,7 +360,7 @@
+ 			// if filter is set on category, build category list
+ 			auto const &sorted(m_persistent_data.sorted_list());
+-			if (!flt)
++			// DAV HACK
++			bool const group(ui().options().list_group_versions() && (machine_filter::CLONES != filter_type));
++			std::string_view last;
++			for (ui_system_info const &sysinfo : sorted)
+ 			{
+-				for (ui_system_info const &sysinfo : sorted)
+-					m_displaylist.emplace_back(sysinfo);
+-			}
+-			else
+-			{
+-				for (ui_system_info const &sysinfo : sorted)
++				if (shown(sysinfo))
+ 				{
+-					if (flt->apply(sysinfo))
++					// versions of a system follow each other
++					std::string_view const name(sysinfo.is_clone ? sysinfo.driver->parent : sysinfo.driver->name);
++					if (group && (name == last))
++					{
++						++versions.back();
++					}
++					else
++					{
+ 						m_displaylist.emplace_back(sysinfo);
++						if (group)
++							versions.emplace_back(1);
++					}
++					last = name;
+ 				}
+ 			}
++			// END DAV HACK
+ 		}
+ 
+ 		// iterate over entries
+@@ -356,7 +403,12 @@
  			if ((old_item_selected == -1) && (elem.driver->name == reselect_last::driver()))
  				old_item_selected = curitem;
  
 -			item_append(elem.description, elem.is_clone ? FLAG_DEEMPHASIZE : 0, (void *)&elem);
-+			item_append(elem.description, system_item_note(*elem.driver), system_item_flags(*elem.driver, elem.is_clone), (void *)&elem); // DAV HACK
++			// DAV HACK
++			std::string note(system_item_note(*elem.driver));
++			if (note.empty() && (versions.size() > curitem) && (1 < versions[curitem]))
++				note = string_format(_("%1$u versions"), versions[curitem]);
++			item_append(elem.description, std::move(note), system_item_flags(*elem.driver, elem.is_clone), (void *)&elem);
++			// END DAV HACK
  			curitem++;
  		}
  	}
-@@ -385,13 +389,13 @@
+@@ -385,18 +437,20 @@
  						}
  
  						ui_system_info const &sysinfo = m_persistent_data.systems()[driver_list::find(info.driver->name)];
@@ -109,7 +191,14 @@
  					}
  					curitem++;
  				});
-@@ -453,6 +457,19 @@
+ 	}
+ 
++	populate_index(); // DAV HACK
++
+ 	// add special items
+ 	if (stack_has_special_main_menu())
+ 	{
+@@ -453,6 +507,19 @@
  		int const drivnum = driver_list::find(drivername);
  		if (0 <= drivnum)
  			included[drivnum] = true;
@@ -129,12 +218,12 @@
  	}
  
  	// now check and include NONE_NEEDED
-@@ -730,16 +747,39 @@
+@@ -730,16 +797,39 @@
  //  populate search list
  //-------------------------------------------------
  
 -void menu_select_game::populate_search()
-+void menu_select_game::populate_search(machine_filter const *flt)
++void menu_select_game::populate_search(std::function<bool (ui_system_info const &)> const &shown)
  {
 -	// ensure search list is populated
 -	if (m_searchlist.empty())
@@ -145,12 +234,9 @@
 +	system_search const search(m_search);
 +	std::vector<std::reference_wrapper<ui_system_info const> > found[system_search::NONE];
 +	for (ui_system_info const &info : sorted)
- 	{
--		auto const &sorted(m_persistent_data.sorted_list());
--		m_searchlist.reserve(sorted.size());
--		for (ui_system_info const &info : sorted)
++	{
 +		int const kind(search.match(info));
-+		if ((system_search::NONE != kind) && (!flt || flt->apply(info)))
++		if ((system_search::NONE != kind) && shown(info))
 +			found[kind].emplace_back(info);
 +	}
 +	for (int kind = 0; system_search::NONE > kind; ++kind)
@@ -167,15 +253,18 @@
 +	// nothing has it: list what looks similar, in case it was misspelt
 +	m_searchlist.clear();
 +	for (ui_system_info const &info : sorted)
-+	{
-+		if (!flt || flt->apply(info))
+ 	{
+-		auto const &sorted(m_persistent_data.sorted_list());
+-		m_searchlist.reserve(sorted.size());
+-		for (ui_system_info const &info : sorted)
++		if (shown(info))
  			m_searchlist.emplace_back(1.0, std::ref(info));
  	}
 +	// END DAV HACK
  
  	// keep track of what we matched against
  	const std::u32string ucs_search(ustr_from_utf8(normalize_unicode(m_search, unicode_normalization_form::D, true)));
-@@ -799,6 +839,11 @@
+@@ -799,6 +889,11 @@
  			m_searchlist.begin(),
  			m_searchlist.end(),
  			[] (auto const &lhs, auto const &rhs) { return lhs.first < rhs.first; });
@@ -187,7 +276,7 @@
  }
  
  
-@@ -1015,28 +1060,61 @@
+@@ -1015,29 +1110,127 @@
  
  void menu_select_game::make_topbox_text(std::string &line0, std::string &line1, std::string &line2) const
  {
@@ -203,59 +292,123 @@
 +    //MAME4droid
  
 -	if (m_populated_favorites)
--	{
--		line1.clear();
-+	// who made and translated this, and where the cheats are for those who have them on
++	// who made and translated this
 +	std::string credits(_("translator-credits"));
 +	if (credits == "translator-credits")
 +		credits.clear();
-+	std::string const cheats(machine().options().cheat() ? _("Cheats: in a game, open the menu and choose Cheat Options") : "");
-+	auto const join =
-+			[] (std::string &&left, std::string const &right)
-+			{
-+				if (!left.empty() && !right.empty())
-+					left.append("    ");
-+				return std::move(left.append(right));
-+			};
-+	if (stacked())
-+	{
-+		line0 = string_format(_("%1$s(%2$s) %5$s Systems: %3$d/%4$d"),
-+							  "MAME4droid",
-+							  bare_build_version,
-+							  m_available_items,
-+							  (driver_list::total() - 1),
-+							  emulator_info::myosd_droid_version
-+							  );
-+		line1 = join(_("by David Valdeita (Seleuco)"), credits);
-+		line2 = cheats;
++	line0 = string_format(_("%1$s(%2$s) %5$s Systems: %3$d/%4$d"),
++						  "MAME4droid",
++						  bare_build_version,
++						  m_available_items,
++						  (driver_list::total() - 1),
++						  emulator_info::myosd_droid_version
++						  );
++	line1 = _("by David Valdeita (Seleuco)");
++	if (!credits.empty())
++		line1.append("    ").append(credits);
++	// and where the cheats are for those who have them on, if there is space
++	if (!stacked() && machine().options().cheat())
++		line1.append("    ").append(_("Cheats: in a game, open the menu and choose Cheat Options"));
++// END DAV HACK
++}
++
++
++// DAV HACK
++//-------------------------------------------------
++//  a search looks at all there is to play
++//-------------------------------------------------
++
++void menu_select_game::prepare_search()
++{
++	machine_filter::type const type(m_persistent_data.filter_data().get_current_filter_type());
++	if ((machine_filter::FAVORITE == type) || (machine_filter::RECENT == type))
++		set_filter(machine_filter::AVAILABLE);
++}
++
++
++//-------------------------------------------------
++//  tabs for the lists that are used most
++//-------------------------------------------------
++
++static constexpr machine_filter::type TAB_FILTERS[] = { machine_filter::AVAILABLE, machine_filter::RECENT, machine_filter::FAVORITE };
++
++std::vector<std::string> menu_select_game::tab_names(int &current) const
++{
++	std::vector<std::string> result{ _("All Games"), _("Recent"), _("Favorites") };
++	machine_filter::type const type(m_persistent_data.filter_data().get_current_filter_type());
++	current = std::distance(std::begin(TAB_FILTERS), std::find(std::begin(TAB_FILTERS), std::end(TAB_FILTERS), type));
++	if (std::size(TAB_FILTERS) > current)
+ 	{
+-		line1.clear();
++		result.emplace_back(_("More Filters"));
  	}
  	else
  	{
--		machine_filter const *const it(m_persistent_data.filter_data().get_current_filter());
+ 		machine_filter const *const it(m_persistent_data.filter_data().get_current_filter());
 -		char const *const filter(it ? it->filter_text() : nullptr);
 -		if (filter)
 -			line1 = string_format(_("%1$s: %2$s - Search: %3$s_"), it->display_name(), filter, m_search);
 -		else
 -			line1 = string_format(_("Search: %1$s_"), m_search);
-+		line0 = string_format(_("%1$s(%2$s) %5$s by David Valdeita (Seleuco) Systems: %3$d/%4$d"),
-+							  "MAME4droid",
-+							  bare_build_version,
-+							  m_available_items,
-+							  (driver_list::total() - 1),
-+							  emulator_info::myosd_droid_version
-+							  );
-+		line1 = join(std::move(credits), cheats);
- 	}
-+// END DAV HACK
++		char const *const text(it ? it->filter_text() : nullptr);
++		result.emplace_back((text && *text) ? std::string(text) : std::string(machine_filter::display_name(type)));
++	}
++	return result;
 +}
 +
++void menu_select_game::tab_selected(int index)
++{
++	if (std::size(TAB_FILTERS) > index)
++	{
++		m_search.clear();
++		set_filter(TAB_FILTERS[index]);
+ 	}
++	else
++	{
++		toggle_left_panel();
++	}
++}
++
++void menu_select_game::set_filter(machine_filter::type type)
++{
++	set_switch_image();
++	m_persistent_data.filter_data().get_filter(type); // creates it if need be
++	m_persistent_data.filter_data().set_current_filter_type(type);
++	m_filter_highlight = type;
++	reset(reset_options::SELECT_FIRST);
++}
  
 -	line2.clear();
-+std::string menu_select_game::search_filter_text() const
++
++//-------------------------------------------------
++//  first system for each letter
++//-------------------------------------------------
++
++void menu_select_game::populate_index()
 +{
-+	machine_filter const *const it(m_persistent_data.filter_data().get_current_filter());
-+	char const *const filter(it ? it->filter_text() : nullptr);
-+	return filter ? string_format(_("%1$s: %2$s"), it->display_name(), filter) : std::string();
++	m_index_items.clear();
++	if (m_populated_favorites || !m_search.empty() || (machine_filter::RECENT == m_persistent_data.filter_data().get_current_filter_type()))
++		return;
++
++	m_index_items.resize(27, -1);
++	int item(0);
++	for (ui_system_info const &info : m_displaylist)
++	{
++		// versions are listed after their parent, by its name
++		wchar_t letter;
++		if (info.is_clone)
++			letter = !info.reading_parent.empty() ? info.reading_parent[0] : info.parent.empty() ? L'#' : wchar_t(u8(info.parent[0]));
++		else
++			letter = !info.reading_description.empty() ? info.reading_description[0] : info.description.empty() ? L'#' : wchar_t(u8(info.description[0]));
++		if ((L'a' <= letter) && (L'z' >= letter))
++			letter -= L'a' - L'A';
++		int const index(((L'A' <= letter) && (L'Z' >= letter)) ? (letter - L'A' + 1) : 0);
++		if (0 > m_index_items[index])
++			m_index_items[index] = item;
++		++item;
++	}
  }
++// END DAV HACK
  
  
+ std::string menu_select_game::make_software_description(ui_software_info const &software, ui_system_info const *system) const

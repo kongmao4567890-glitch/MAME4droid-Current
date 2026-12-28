@@ -5,7 +5,7 @@
  
  	// configure the custom rendering
 -	set_custom_space(4.0F * line_height() + 5.0F * tb_border(), 4.0F * line_height() + 3.0F * tb_border());
-+	set_custom_space(header_space(2), 4.0F * line_height() + 3.0F * tb_border()); // DAV HACK
++	set_custom_space(header_space(), footer_space()); // DAV HACK
  }
  
  //-------------------------------------------------

@@ -1,0 +1,17 @@
+--- a/menu.cpp
++++ b/menu.cpp
+@@ -971,12 +971,12 @@
+ 
+ void menu::recompute_metrics(uint32_t width, uint32_t height, float aspect)
+ {
+-	float const ui_line_height = ui().get_line_height(target());
++	float const ui_line_height = ui().get_line_height(target(), m_text_scale); // DAV HACK
+ 
+ 	// force whole pixels for line height, gutters and borders
+ 	m_line_height = std::floor(ui_line_height * float(height)) / float(height);
+ 	m_gutter_width = std::floor(0.5F * ui_line_height * aspect * float(width)) / float(width);
+-	m_tb_border = std::floor(ui().box_tb_border() * float(height)) / float(height);
++	m_tb_border = std::floor((std::min)(ui().box_tb_border(), 0.25F * ui_line_height) * float(height)) / float(height); // DAV HACK
+ 	m_lr_border = std::floor(ui().box_lr_border() * aspect * float(width)) / float(width);
+ 
+ 	m_lr_arrow_width = 0.4F * m_line_height * aspect;
