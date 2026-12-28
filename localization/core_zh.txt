@@ -182,6 +182,10 @@ Can't be used: %1$u of its files are missing, the first one is %2$s.ips.  Put th
 Made for another version.  Select it to start that version with the patch:\n%1$s (%2$s) => 这个补丁用于另一个版本。按确定可启动那个版本并启用补丁：\n%1$s（%2$s）
 Some files of this patch are missing => 这个补丁缺少文件
 There are no ROMs for that version => 您的 ROM 里没有那个版本
+Game Preview => 游戏预览
+%1$dx Speed => %1$d 倍速
+Preview (%1$dx speed, tap for larger) => 实时预览（%1$d 倍速，点画面放大）
+Preview (%1$dx speed, tap for smaller) => 实时预览（%1$d 倍速，点画面缩小）
 With a Patch => 补丁版
 Original => 原版
 Without Patches => 不使用补丁

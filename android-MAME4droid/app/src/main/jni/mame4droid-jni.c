@@ -43,6 +43,7 @@
 
 //mame4droid funtions
 int  (*android_main)(int argc, char **argv) = NULL;
+int  (*previewMain)(void) = NULL;
 void (*setAudioCallbacks)(void *func1,void *func2,void *func3)= NULL;
 void (*setVideoCallbacks)(void *func1,void *func2) = NULL;
 void (*setInputCallbacks)(void *func1) = NULL;
@@ -144,6 +145,7 @@ static void load_lib(const char *str)
     android_main = dlsym(libdl, "myosd_droid_main");
      __android_log_print(ANDROID_LOG_DEBUG, "mame4droid-jni","myosd_droid_main %d\n", android_main!=NULL);
 
+    previewMain = dlsym(libdl, "myosd_droid_preview_main");
     setVideoCallbacks = dlsym(libdl, "myosd_droid_setVideoCallbacks");
      __android_log_print(ANDROID_LOG_DEBUG, "mame4droid-jni","myosd_droid_setVideoCallbacks %d\n", setVideoCallbacks!=NULL);
 
@@ -935,6 +937,42 @@ JNIEXPORT void JNICALL Java_com_seleuco_mame4droid_Emulator_runT
        android_main(0, NULL);
     else
        __android_log_print(ANDROID_LOG_WARN, "mame4droid-jni", "error no android main!");
+}
+
+/* The process that shows the game selected in the list: it has no activity, so
+ * only the files are connected to Java. */
+JNIEXPORT void JNICALL Java_com_seleuco_mame4droid_Emulator_preview
+  (JNIEnv *env, jclass c, jstring lib, jstring dir, jstring file, jstring roms)
+{
+    const char *str = (*env)->GetStringUTFChars(env, lib, 0);
+    load_lib(str);
+    (*env)->ReleaseStringUTFChars(env, lib, str);
+
+    if(previewMain==NULL || initMyOSD==NULL || setSAFCallbacks==NULL || setMyValue==NULL || setMyValueStr==NULL)
+    {
+        __android_log_print(ANDROID_LOG_WARN, "mame4droid-jni", "no previews in this library");
+        return;
+    }
+
+    setSAFCallbacks(&myJNI_safOpenFile,&myJNI_safReadDir,&myJNI_safGetNextDirEntry,&myJNI_safCloseDir,&myJNI_safDeleteFile);
+
+    str = (*env)->GetStringUTFChars(env, dir, 0);
+    initMyOSD(str, 640, 480);
+    (*env)->ReleaseStringUTFChars(env, dir, str);
+
+    str = (*env)->GetStringUTFChars(env, file, 0);
+    setMyValueStr(com_seleuco_mame4droid_Emulator_PREVIEW_FILE, 0, str);
+    (*env)->ReleaseStringUTFChars(env, file, str);
+
+    str = (*env)->GetStringUTFChars(env, roms, 0);
+    if(*str)
+    {
+        setMyValue(com_seleuco_mame4droid_Emulator_USING_SAF, 0, 1);
+        setMyValueStr(com_seleuco_mame4droid_Emulator_SAF_PATH, 0, str);
+    }
+    (*env)->ReleaseStringUTFChars(env, roms, str);
+
+    previewMain();
 }
 
 JNIEXPORT int JNICALL Java_com_seleuco_mame4droid_Emulator_setKeyData

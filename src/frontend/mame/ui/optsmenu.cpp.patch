@@ -1,6 +1,6 @@
 --- a/optsmenu.cpp
 +++ b/optsmenu.cpp
-@@ -16,6 +16,7 @@
+@@ -16,17 +16,21 @@
  #include "ui/inputdevices.h"
  #include "ui/inputmap.h"
  #include "ui/miscmenu.h"
@@ -8,7 +8,12 @@
  #include "ui/selector.h"
  #include "ui/sndmenu.h"
  #include "ui/submenu.h"
-@@ -27,6 +28,8 @@
+ #include "ui/ui.h"
+ 
+ #include "mame.h"
++#include "preview.h"
+ #include "mameopts.h"
+ 
  #include "fileio.h"
  #include "rendfont.h"
  
@@ -17,7 +22,7 @@
  
  namespace ui {
  
-@@ -186,6 +189,14 @@
+@@ -186,6 +190,19 @@
  		item_append(name, active_filter.adjust_text(), active_filter.arrow_flags(), (void *)(FILTER_ADJUST));
  	}
  
@@ -26,13 +31,18 @@
 +	bool const group(ui().options().list_group_versions());
 +	item_append(_("Games per Screen"), std::to_string(rows), get_arrow_flags(6, 30, rows), (void *)(uintptr_t)LIST_ROWS);
 +	item_append(_("Other Versions of a Game"), group ? _("Ask When Starting") : _("Listed One by One"), group ? FLAG_LEFT_ARROW : FLAG_RIGHT_ARROW, (void *)(uintptr_t)LIST_VERSIONS);
++	if (preview::available())
++	{
++		int const speed(ui().options().preview_speed());
++		item_append(_("Game Preview"), speed ? string_format(_("%1$dx Speed"), speed) : std::string(_("Off")), get_arrow_flags(0, 8, speed), (void *)(uintptr_t)PREVIEW);
++	}
 +	item_append_on_off(_("Choose IPS Patch When Starting"), ui().options().ask_patch(), 0, (void *)(uintptr_t)ASK_PATCH);
 +	// END DAV HACK
 +
  	item_append(menu_item_type::SEPARATOR);
  
  	// add options items
-@@ -256,6 +267,31 @@
+@@ -256,6 +273,39 @@
  					});
  		}
  		break;
@@ -50,6 +60,14 @@
 +		if (menu_event.iptkey == IPT_UI_LEFT || menu_event.iptkey == IPT_UI_RIGHT || menu_event.iptkey == IPT_UI_SELECT)
 +		{
 +			ui().options().set_value(OPTION_LIST_GROUP_VERSIONS, ui().options().list_group_versions() ? 0 : 1, OPTION_PRIORITY_CMDLINE);
++			changed = true;
++		}
++		break;
++	case PREVIEW:
++		if (menu_event.iptkey == IPT_UI_LEFT || menu_event.iptkey == IPT_UI_RIGHT)
++		{
++			int const speed(ui().options().preview_speed() + ((menu_event.iptkey == IPT_UI_LEFT) ? -1 : 1));
++			ui().options().set_value(OPTION_PREVIEW_SPEED, std::clamp(speed, 0, 8), OPTION_PRIORITY_CMDLINE);
 +			changed = true;
 +		}
 +		break;

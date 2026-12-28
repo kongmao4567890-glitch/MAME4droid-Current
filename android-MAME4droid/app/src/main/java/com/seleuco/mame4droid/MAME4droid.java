@@ -63,6 +63,7 @@ import android.view.WindowManager;
 import android.widget.FrameLayout;
 
 import com.seleuco.mame4droid.helpers.AdpfHelper;
+import com.seleuco.mame4droid.helpers.PreviewHelper;
 import com.seleuco.mame4droid.helpers.DialogHelper;
 import com.seleuco.mame4droid.helpers.LocaleHelper;
 import com.seleuco.mame4droid.helpers.MainHelper;
@@ -91,6 +92,7 @@ public class MAME4droid extends Activity {
 	protected ScraperHelper scraperHelper = null;
 	protected NetPlayHelper NetPlayHelper = null;
 	protected AdpfHelper adpfHelper = null;
+	protected PreviewHelper previewHelper = null;
 
 	protected InputHandler inputHandler = null;
 
@@ -116,6 +118,10 @@ public class MAME4droid extends Activity {
 
 	public NetPlayHelper getNetPlay() {
 		return NetPlayHelper;
+	}
+
+	public PreviewHelper getPreviewHelper() {
+		return previewHelper;
 	}
 
 	public AdpfHelper getAdpfHelper() {
@@ -167,6 +173,7 @@ public class MAME4droid extends Activity {
 		scraperHelper = new ScraperHelper(this);
 		NetPlayHelper = new NetPlayHelper(this);
 		adpfHelper = new AdpfHelper(this);
+		previewHelper = new PreviewHelper(this);
 
 		inputHandler = new InputHandler(this);
 
@@ -344,6 +351,9 @@ public class MAME4droid extends Activity {
 		if (NetPlayHelper != null)
 			NetPlayHelper.resume();
 
+		if (previewHelper != null)
+			previewHelper.resume();
+
 		if (adpfHelper != null && prefsHelper != null && prefsHelper.isFramePacingEnabled())
 			adpfHelper.startThermal();
 
@@ -372,6 +382,9 @@ public class MAME4droid extends Activity {
 
 		if (NetPlayHelper != null)
 			NetPlayHelper.pause();
+
+		if (previewHelper != null)
+			previewHelper.pause();
 
 		if (adpfHelper != null)
 			adpfHelper.stopThermal();

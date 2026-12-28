@@ -95,8 +95,12 @@ extern "C" {
 #define com_seleuco_mame4droid_Emulator_SEARCH_REQUEST 90L
 #undef com_seleuco_mame4droid_Emulator_PORTRAIT_FILL
 #define com_seleuco_mame4droid_Emulator_PORTRAIT_FILL 91L
+#undef com_seleuco_mame4droid_Emulator_PREVIEW_WANTED
+#define com_seleuco_mame4droid_Emulator_PREVIEW_WANTED 92L
 #undef com_seleuco_mame4droid_Emulator_SEARCH_TEXT
 #define com_seleuco_mame4droid_Emulator_SEARCH_TEXT 8L
+#undef com_seleuco_mame4droid_Emulator_PREVIEW_FILE
+#define com_seleuco_mame4droid_Emulator_PREVIEW_FILE 9L
 #undef com_seleuco_mame4droid_Emulator_HISCORE
 #define com_seleuco_mame4droid_Emulator_HISCORE 73L
 #undef com_seleuco_mame4droid_Emulator_BITMAP_FILTERING
@@ -206,6 +210,13 @@ JNIEXPORT void JNICALL Java_com_seleuco_mame4droid_Emulator_setNativeSize
  */
 JNIEXPORT void JNICALL Java_com_seleuco_mame4droid_Emulator_runT
   (JNIEnv *, jclass);
+
+/*
+ * Class:     com_seleuco_mame4droid_Emulator
+ * Method:    preview
+ */
+JNIEXPORT void JNICALL Java_com_seleuco_mame4droid_Emulator_preview
+  (JNIEnv *, jclass, jstring, jstring, jstring, jstring);
 
 /*
  * Class:     com_seleuco_mame4droid_Emulator

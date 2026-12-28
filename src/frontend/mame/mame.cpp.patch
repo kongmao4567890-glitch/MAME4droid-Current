@@ -1,0 +1,31 @@
+--- a/mame.cpp
++++ b/mame.cpp
+@@ -33,6 +33,8 @@
+ 
+ #include <ctime>
+ 
++#include "preview.ipp"
++
+ 
+ //**************************************************************************
+ //  MACHINE MANAGER
+@@ -269,7 +271,7 @@
+ 
+ 		// otherwise, perform validity checks before anything else
+ 		bool is_empty = (system == &GAME_NAME(___empty));
+-		if (!is_empty)
++		if (!is_empty && !preview::serving()) // DAV HACK: takes too long for a glance
+ 		{
+ 			validity_checker valid(m_options, true);
+ 			valid.set_verbose(false);
+@@ -471,6 +473,10 @@
+ 
+ bool emulator_info::frame_hook()
+ {
++	// DAV HACK
++	if (preview::serving() && mame_machine_manager::instance()->machine())
++		preview::frame(*mame_machine_manager::instance()->machine());
++	// END DAV HACK
+ 	return mame_machine_manager::instance()->lua()->frame_hook();
+ }
+ 

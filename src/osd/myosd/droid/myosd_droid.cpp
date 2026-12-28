@@ -11,6 +11,7 @@
 #include "opensl_snd.h"
 
 
+#include <signal.h>
 #include <unistd.h>
 #include <fcntl.h>
 
@@ -219,6 +220,10 @@ static int (*safOpenFile_callback)(const char *pathName,const char *mode) = null
 static int (*safReadDir_callback)(const char *dirName, int reload) = nullptr;
 
 static char **(*safGetNextDirEntry_callback)(int dirId) = nullptr;
+
+// shared with the process that runs previews, see preview.h
+static std::string myosd_droid_preview_file;
+extern "C" int myosd_preview_wanted();
 
 static void (*safCloseDir_callback)(int dirId) = nullptr;
 
@@ -589,6 +594,8 @@ int myosd_droid_getMyValue(int key, int i) {
             pthread_mutex_unlock(&search_mutex);
             return requested ? 1 : 0;
         }
+        case com_seleuco_mame4droid_Emulator_PREVIEW_WANTED:
+            return myosd_preview_wanted();
         case com_seleuco_mame4droid_Emulator_NETPLAY_KEEPS_GAME:
             /* 1 = a drop-in started now would carry on with the game on
              * screen; 0 = it would relaunch it to get the pinning. */
@@ -705,6 +712,9 @@ void myosd_droid_setMyValueStr(int key, int i, const char *value) {
         }
         case com_seleuco_mame4droid_Emulator_GAME_SELECTED:
             myosd_netplay_selected_game = value;
+            break;
+        case com_seleuco_mame4droid_Emulator_PREVIEW_FILE:
+            myosd_droid_preview_file = value;
             break;
         case com_seleuco_mame4droid_Emulator_SEARCH_TEXT:
             pthread_mutex_lock(&search_mutex);
@@ -1641,6 +1651,64 @@ bool myosd_take_search_text(std::string &text) {
 int myosd_droid_adjust_ui_font_rows(int current) {
     if ((current == 20 || current == 25) && current != myosd_droid_ui_font_rows)
         return myosd_droid_ui_font_rows;
+    return 0;
+}
+
+/* ============================================================
+ * Previews: a second process runs the game selected in the list, see
+ * src/frontend/mame/preview.h and PreviewService.java
+ * ============================================================ */
+namespace preview { bool wait_request(std::string &name); void finished(); }
+
+std::string myosd_preview_file() { return myosd_droid_preview_file; }
+
+static void droid_preview_output_cb(int channel, const char *text) {
+    if (channel == MYOSD_OUTPUT_ERROR)
+        __android_log_print(ANDROID_LOG_WARN, "MAME4droid_preview", "%s", text);
+}
+
+extern "C" int myosd_droid_preview_main(void) {
+
+    /* the list notices and goes on with the next game, the system needn't */
+    for (int const number : { SIGSEGV, SIGBUS, SIGABRT, SIGFPE, SIGILL, SIGTRAP })
+        signal(number, [] (int) { _exit(1); });
+
+    myosd_callbacks callbacks;
+    memset(&callbacks, 0, sizeof(callbacks));
+    callbacks.output_text = droid_preview_output_cb;
+    callbacks.sound_init = [] (int, int) { };
+    callbacks.sound_play = [] (void *, int) { };
+    callbacks.sound_exit = [] () { };
+
+    /* there is a window, but nothing is drawn to it */
+    myosd_set(MYOSD_DISPLAY_WIDTH, 640);
+    myosd_set(MYOSD_DISPLAY_HEIGHT, 480);
+    myosd_set(MYOSD_DISPLAY_WIDTH_OSD, 640);
+    myosd_set(MYOSD_DISPLAY_HEIGHT_OSD, 480);
+
+    std::string name;
+    while (preview::wait_request(name)) {
+        std::vector<std::string> args{
+                "mame4x", name,
+                "-sound", "none",
+                "-skip_gameinfo", "-nocheat", "-noplugins",
+                "-romcompat", "2",
+                "-uifont", "uismall.bdf",
+                "-artpath", "/dev/null/artwork",
+                "-ipspath", "/dev/null/ips",
+                "-cfg_directory", "/dev/null",
+                "-nvram_directory", "preview/nvram",
+                "-diff_directory", "preview/diff" };
+        if (myosd_droid_using_saf && !myosd_droid_safpath.empty()) {
+            args.emplace_back("-rompath");
+            args.emplace_back(myosd_droid_safpath + ";./roms");
+        }
+        std::vector<char *> argv;
+        for (std::string &arg : args)
+            argv.emplace_back(arg.data());
+        myosd_main(argv.size(), argv.data(), &callbacks, sizeof(callbacks));
+        preview::finished();
+    }
     return 0;
 }
 

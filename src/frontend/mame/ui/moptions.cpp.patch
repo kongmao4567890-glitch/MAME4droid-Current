@@ -1,6 +1,6 @@
 --- a/moptions.cpp
 +++ b/moptions.cpp
-@@ -44,16 +44,26 @@
+@@ -44,16 +44,28 @@
  
  	// misc options
  	{ nullptr,                              nullptr,            option_type::HEADER,     "UI MISC OPTIONS" },
@@ -12,6 +12,8 @@
 +	{ OPTION_MENU_PAUSE,                    "1",                option_type::BOOLEAN,    "automatically pause when showing menus" },
 +	{ OPTION_LIST_ROWS_UPRIGHT "(6-30)",     "14",               option_type::INTEGER,    "systems to list at a time on an upright display" },
 +	{ OPTION_LIST_ROWS_WIDE "(6-30)",        "12",               option_type::INTEGER,    "systems to list at a time on a wide display" },
++	{ OPTION_PREVIEW_SPEED "(0-8)",           "3",                option_type::INTEGER,    "speed to show the selected system running in place of its snapshot, 0 to only show pictures" },
++	{ OPTION_LARGE_PICTURE,                  "1",                option_type::BOOLEAN,    "more room for the picture of the selected system, and less for the list" },
 +	{ OPTION_ASK_PATCH,                      "1",                option_type::BOOLEAN,    "ask which IPS patch to use when a system that has some is started" },
 +	{ OPTION_LIST_GROUP_VERSIONS,            "1",                option_type::BOOLEAN,    "list each system once, and ask for the version when it is started" },
 +	{ OPTION_RECENT_SYSTEMS,                 "",                 option_type::STRING,     "systems that were started, last one first" },

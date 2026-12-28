@@ -192,6 +192,8 @@ public class Emulator {
 	final static public int SEARCH_REQUEST = 90;
 	// share of an upright area for the list of games, percent (0: keep the 4:3 one)
 	final static public int PORTRAIT_FILL = 91;
+	// 1 while the list shows a game running, see PreviewService
+	final static public int PREVIEW_WANTED = 92;
 
 	//set str
 	final static public int SAF_PATH = 1;
@@ -202,6 +204,7 @@ public class Emulator {
 	final static public int GAME_SELECTED = 6;
 	final static public int LANGUAGE = 7;
 	final static public int SEARCH_TEXT = 8;
+	final static public int PREVIEW_FILE = 9;
 
 	//get str
 	final static public int MAME_VERSION = 1;
@@ -228,6 +231,13 @@ public class Emulator {
 	final static public int LIGHTGUN_DATA = 4;
 
 	private static MAME4droid mm = null;
+
+	// only in the process that shows previews, where there is no activity
+	private static PreviewFiles previewFiles = null;
+
+	static void setPreviewFiles(PreviewFiles files) {
+		previewFiles = files;
+	}
 
 	private static boolean isEmulating = false;
 
@@ -462,6 +472,8 @@ public class Emulator {
 					}
 				}
 				oldInMenu = inMenu;
+				if (mm.getPreviewHelper() != null)
+					mm.getPreviewHelper().update(inMenu && Emulator.getValue(Emulator.PREVIEW_WANTED) == 1, inMenu);
 				if (inMenu && Emulator.getValue(Emulator.SEARCH_REQUEST) == 1) {
 					mm.runOnUiThread(new Runnable() {
 						public void run() {
@@ -932,6 +944,8 @@ public class Emulator {
 				init(libPath, resPath, Math.max(sz.getWidth(), sz.getHeight()), Math.min(sz.getWidth(), sz.getHeight()));
 				final String versionName = mm.getMainHelper().getVersion();
 				Emulator.setValueStr(Emulator.VERSION, versionName);
+				if (mm.getPreviewHelper() != null && mm.getPreviewHelper().isPossible())
+					Emulator.setValueStr(Emulator.PREVIEW_FILE, PreviewService.getSharedFile(mm));
 
 				/* Start MAME's own UI in the app language (loads the matching
 				 * language/<name>/strings.mo shipped in the assets bundle), unless
@@ -1105,6 +1119,8 @@ public class Emulator {
 	}
 
 	static int safOpenFile(String pathName, String mode) {
+		if (previewFiles != null)
+			return previewFiles.openFile(pathName, mode);
 		//System.out.println("-->Llaman a safOpenFile en java "+pathName+" "+mode);
 
 		String file = "";
@@ -1122,6 +1138,8 @@ public class Emulator {
 	}
 
 	static int safDeleteFile(String pathName) {
+		if (previewFiles != null)
+			return -1;
 		String file = "";
 
 		String romPath = mm.getPrefsHelper().getROMsDIR();
@@ -1135,6 +1153,8 @@ public class Emulator {
 	}
 
 	static int safReadDir(String dirName, int reload) {
+		if (previewFiles != null)
+			return previewFiles.readDir(dirName);
 		//System.out.println("Llaman a safReadDir en java "+dirName);
 
 		//boolean res = mm.getSAFHelper().listUriFiles(reload == 1);
@@ -1152,11 +1172,17 @@ public class Emulator {
 	}
 
 	static String[] safGetNextDirEntry(int dirId) {
+		if (previewFiles != null)
+			return previewFiles.getNextDirEntry(dirId);
 		//System.out.println("Llaman a safGetNextDirEntry en java "+dirId);
 		return mm.getSAFHelper().getNextDirEntry(dirId);
 	}
 
 	static void safCloseDir(int dirId) {
+		if (previewFiles != null) {
+			previewFiles.closeDir(dirId);
+			return;
+		}
 		//System.out.println("Llaman a safCloseDir en java "+dirId);
 		mm.getSAFHelper().closeDir(dirId);
 	}
@@ -1166,6 +1192,9 @@ public class Emulator {
 
 	protected static native void setNativeSize(int nativeWidth, int nativeHeight);
 	protected static native void runT();
+
+	/** Runs the games the list asks for, see PreviewService. Doesn't return. */
+	static native void preview(String libPath, String resPath, String file, String romsPath);
 	synchronized public static native void setDigitalData(int i, long data);
 	synchronized public static native void setAnalogData(int t, int i, float v1, float v2);
 	public static native int getValue(int key, int i);

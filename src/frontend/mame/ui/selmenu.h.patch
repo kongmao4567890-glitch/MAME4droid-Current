@@ -34,9 +34,11 @@
  	int         m_total_lines;
  	int         m_topline_datsview;
  	int         m_filter_highlight;
-@@ -213,6 +233,9 @@
+@@ -212,7 +232,11 @@
+ 		RIGHT_TRACK_LINE,
  		RIGHT_SWITCH,
  		RIGHT_DRAG,
++		RIGHT_PICTURE, // DAV HACK
  		TOOLBAR_TRACK,
 +		SEARCH_TRACK, // DAV HACK
 +		TAB_TRACK,
@@ -44,7 +46,31 @@
  		DIVIDER_TRACK
  	};
  
-@@ -291,8 +314,19 @@
+@@ -238,6 +262,13 @@
+ 		void set_snapx_driver(game_driver const *value) { m_snapx_driver = value; }
+ 		void set_snapx_software(ui_software_info const *software) { m_snapx_software = software; }
+ 
++		// DAV HACK: the selected system while it's running, see preview.h
++		bitmap_rgb32 &preview_bitmap() { return m_preview_bitmap; }
++		render_texture *preview_texture() { return m_preview_texture.get(); }
++		game_driver const *preview_driver = nullptr;
++		int preview_width = 0, preview_height = 0;
++		// END DAV HACK
++
+ 		bitmap_argb32 &no_avail_bitmap() { return m_no_avail_bitmap; }
+ 
+ 		bitmap_vector const &toolbar_bitmaps() { return m_toolbar_bitmaps; }
+@@ -251,6 +282,9 @@
+ 		game_driver const       *m_snapx_driver;
+ 		ui_software_info const  *m_snapx_software;
+ 
++		bitmap_rgb32            m_preview_bitmap;  // DAV HACK
++		texture_ptr             m_preview_texture; // DAV HACK
++
+ 		bitmap_argb32           m_no_avail_bitmap;
+ 
+ 		bitmap_vector           m_toolbar_bitmaps;
+@@ -291,10 +325,23 @@
  	float right_arrows_bottom() const noexcept { return m_right_heading_top + (0.9F * line_height()); }
  	float left_divider_left() const noexcept { return lr_border() + m_left_panel_width; }
  	float left_divider_right() const noexcept { return lr_border() + m_left_panel_width + m_divider_width; }
@@ -65,8 +91,12 @@
 +	// END DAV HACK
  
  	bool snapx_valid() const { return m_cache.snapx_bitmap().valid(); }
++	bool draw_preview(ui_system_info const &system); // DAV HACK
++	std::tuple<int, bool, bool> update_picture_track(bool changed, ui_event const &uievt); // DAV HACK
  
-@@ -312,6 +346,12 @@
+ 	void draw_divider(u32 flags, float x1, bool right);
+ 
+@@ -312,6 +359,12 @@
  	virtual void show_config_menu(int index) = 0;
  
  	virtual bool accept_search() const { return true; }
@@ -79,7 +109,7 @@
  	void select_prev()
  	{
  		if (!m_prev_selected)
-@@ -340,6 +380,7 @@
+@@ -340,6 +393,7 @@
  	std::pair<bool, bool> next_info_view();
  	std::pair<bool, bool> previous_info_view();
  
@@ -87,7 +117,7 @@
  	void draw_toolbar(u32 flags, float x1, float y1, float x2, float y2);
  	void draw_star(float x0, float y0);
  	void draw_icon(int linenum, void *selectedref, float x1, float y1);
-@@ -367,6 +408,16 @@
+@@ -367,6 +421,17 @@
  	std::tuple<int, bool, bool> update_right_switch(bool changed, ui_event const &uievt);
  	std::tuple<int, bool, bool> update_right_drag(bool changed, ui_event const &uievt);
  	std::tuple<int, bool, bool> update_toolbar_track(bool changed, ui_event const &uievt);
@@ -99,12 +129,13 @@
 +	void draw_index(u32 flags);
 +	int index_letter(float y) const;
 +	int list_rows() const;
++	int visible_list_rows() const;
 +	bool fling();
 +	// END DAV HACK
  	std::tuple<int, bool, bool> update_divider_track(bool changed, ui_event const &uievt);
  
  	bool main_force_visible_selection();
-@@ -412,6 +463,34 @@
+@@ -412,6 +477,36 @@
  		return false;
  	}
  
@@ -128,6 +159,8 @@
 +	float                                   m_fling_speed = 0.0F;       // lines per second
 +	float                                   m_fling_position = 0.0F;
 +	std::chrono::steady_clock::time_point   m_fling_time;
++	bool                                    m_preview_live = false;
++	bool                                    m_large_picture = false;
 +	float                                   m_drag_y = 0.0F;
 +	std::pair<float, float>                 m_search_vbounds;       // where a tap starts a search
 +	float                                   m_search_clear_left = 0.0F;
