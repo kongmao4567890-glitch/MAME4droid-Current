@@ -20,6 +20,8 @@
 #include "modules/monitor/monitor_module.h"
 #include "modules/render/render_module.h"
 
+#include <algorithm>
+
 //============================================================
 //  myosd_window_info
 //============================================================
@@ -33,6 +35,7 @@ myosd_window_info::myosd_window_info(
 	osd_window_t(machine, renderprovider, 0, monitor, config),
 	m_osd(osd),
 	m_min_width(0), m_min_height(0),
+	m_host_width(0), m_host_height(0),
 	m_vis_width(0), m_vis_height(0),
 	m_in_menu(false)
 {
@@ -116,21 +119,44 @@ void myosd_window_info::update()
 		}
 	}
 
-	// check for a change in the min-size of render target *or* size of the vis screen
-	if (min_width != m_min_width || min_height != m_min_height
-		 || vis_width != m_vis_width || vis_height != m_vis_height) {
+	// Games are drawn at a low resolution and enlarged, which blurs the text of
+	// menus over them. While there is one, draw at the resolution of the list,
+	// that is the one of the display. The shape is the same, so the host needn't
+	// lay out anything again: it is only told about the size without a menu.
+	int draw_width = min_width, draw_height = min_height;
+	float draw_aspect = pixel_aspect;
+	if (in_game && m_in_menu && vis_width > 0 && vis_height > 0) {
+		float const scale = std::min(
+				float(myosd_display_width_osd) / float(vis_width),
+				float(myosd_display_height_osd) / float(vis_height));
+		if (scale > 1.1f) {
+			draw_width = int((float(vis_width) * scale) + 0.5f);
+			draw_height = int((float(vis_height) * scale) + 0.5f);
+			draw_aspect = 1.0f;
+		}
+	}
 
-		m_min_width = min_width;
-		m_min_height = min_height;
+	// check for a change in the min-size of render target *or* size of the vis screen
+	bool const host_change = min_width != m_host_width || min_height != m_host_height
+			|| vis_width != m_vis_width || vis_height != m_vis_height;
+	if (host_change) {
+		m_host_width = min_width;
+		m_host_height = min_height;
 		m_vis_width = vis_width;
 		m_vis_height = vis_height;
 
 		if (m_osd.callbacks().video_change != nullptr) {
 			m_osd.callbacks().video_change(min_width, min_height, vis_width, vis_height);
 		}
-
-		target()->set_bounds(min_width, min_height, pixel_aspect);
 	}
+	if (host_change || draw_width != m_min_width || draw_height != m_min_height) {
+		m_min_width = draw_width;
+		m_min_height = draw_height;
+		target()->set_bounds(draw_width, draw_height, draw_aspect);
+	}
+	// the host counts pointer positions in the size it knows
+	myosd_pointer_scale[0] = float(draw_width) / float(std::max(min_width, 1));
+	myosd_pointer_scale[1] = float(draw_height) / float(std::max(min_height, 1));
 
 	// hand the live primitives to the renderer; the actual GL draw
 	// happens later on the GL thread (myosd_video_onDrawFrame)

@@ -229,7 +229,7 @@ private:
 			std::string const name(entry->name);
 			if (osd::directory::entry::entry_type::DIR == entry->type)
 			{
-				if ('.' != name[0])
+				if (("." != name) && (".." != name))
 					(is_wanted(lower(name)) ? wanted : folders).emplace_back(name);
 			}
 			else if (core_filename_ends_with(name, ".zip") || core_filename_ends_with(name, ".7z"))

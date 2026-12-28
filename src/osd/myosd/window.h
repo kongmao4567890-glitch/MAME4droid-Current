@@ -51,7 +51,8 @@ public:
 private:
 	my_osd_interface &m_osd;
 
-	int m_min_width, m_min_height;
+	int m_min_width, m_min_height;      // of what is drawn
+	int m_host_width, m_host_height;    // what the host has been told
 	int m_vis_width, m_vis_height;
 
 	//screen rect lookup state (see update())

@@ -49,6 +49,7 @@
 // MYOSD globals
 //============================================================
 int myosd_display_width;
+float myosd_pointer_scale[2] = { 1.0f, 1.0f };
 int myosd_display_height;
 int myosd_display_width_osd;
 int myosd_display_height_osd;
@@ -148,6 +149,12 @@ extern "C" void myosd_pushEvent(myosd_inputevent event)
     static int mouse_clicks = 0, touch_clicks = 0;
     static int mouse_px = 0, mouse_py = 0, touch_px = 0, touch_py = 0;
     static std::chrono::steady_clock::time_point mouse_t0, touch_t0;
+
+    // see myosd_window_info::update
+    if (event.type != event.MYOSD_KEY_EVENT) {
+        event.data.pointer_data.x *= myosd_pointer_scale[0];
+        event.data.pointer_data.y *= myosd_pointer_scale[1];
+    }
 
     if(osdInterface!= nullptr && osdInterface->isMachine() && osdInterface->target()!= nullptr) {
 

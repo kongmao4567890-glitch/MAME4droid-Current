@@ -9,22 +9,25 @@
  void text_layout::emit(render_container &container, float x, float y)
  {
  	emit(container, 0, m_lines.size(), x, y);
-@@ -667,6 +669,20 @@
+@@ -667,6 +669,23 @@
  			if (ch.style.bgcolor.a() != 0)
  				container.add_rect(char_x, char_y, char_x + char_width, char_y + char_height, ch.style.bgcolor, PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
  
-+			// a shadow keeps the text readable over the picture of the game
++			// an outline keeps the text readable over the picture of the game
 +			if (s_shadow && (ch.style.bgcolor.a() == 0) && (ch.character > ' '))
 +			{
-+				float const offset = char_height / 16.0f;
-+				container.add_char(
-+						char_x + (offset * xscale() / yscale()),
-+						char_y + offset,
-+						char_height,
-+						xscale() / yscale(),
-+						rgb_t(ch.style.fgcolor.a(), 0, 0, 0),
-+						font(),
-+						ch.character);
++				float const offset = char_height / 20.0f;
++				for (int side = 0; side < 4; ++side)
++				{
++					container.add_char(
++							char_x + (((side & 1) ? offset : -offset) * xscale() / yscale()),
++							char_y + ((side & 2) ? offset : -offset),
++							char_height,
++							xscale() / yscale(),
++							rgb_t(ch.style.fgcolor.a(), 0, 0, 0),
++							font(),
++							ch.character);
++				}
 +			}
 +
  			// render the foreground

@@ -35,6 +35,7 @@
 extern int myosd_display_width;
 extern int myosd_display_height;
 extern int myosd_display_width_osd;
+extern float myosd_pointer_scale[2]; // from the size the host knows to the one that is drawn
 extern int myosd_display_height_osd;
 extern int myosd_fps;
 extern int myosd_zoom_to_window;
