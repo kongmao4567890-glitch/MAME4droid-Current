@@ -8,7 +8,13 @@
  #include "emu.h"
  
  #include "config.h"
-@@ -21,6 +22,7 @@
+@@ -16,11 +17,13 @@
+ #include "debug/debugvw.h"
+ #include "debugger.h"
+ #include "dirtc.h"
++#include "drivenum.h"
+ #include "emuopts.h"
+ #include "fileio.h"
  #include "http.h"
  #include "image.h"
  #include "input.h"
@@ -16,7 +22,7 @@
  #include "main.h"
  #include "natkeyboard.h"
  #include "network.h"
-@@ -45,6 +47,13 @@
+@@ -45,6 +48,13 @@
  #include <emscripten.h>
  #endif
  
@@ -30,7 +36,7 @@
  
  
  //**************************************************************************
-@@ -169,6 +178,15 @@
+@@ -169,6 +179,15 @@
  	// initialize the base time (needed for doing record/playback)
  	::time(&m_base_time);
  
@@ -46,28 +52,28 @@
  	// initialize the input system and input ports for the game
  	// this must be done before memory_init in order to allow specifying
  	// callbacks based on input port tags
-@@ -252,6 +270,9 @@
+@@ -252,6 +271,9 @@
  	// complete address spaces).  These operations must proceed in this
  	// order
  	m_rom_load = std::make_unique<rom_load_manager>(*this);
 +
 +	// what was saved while patched ROMs still used the same files could make the original hang
-+	m_saves_known = myosd_netplay_is_active() || !m_rom_load->patch_key().empty() || ipspatch::saves_known(options(), system());
++	m_saves_known = (&system() == &GAME_NAME(___empty)) || myosd_netplay_is_active() || !m_rom_load->patch_key().empty() || ipspatch::saves_known(options(), system());
  	m_memory.initialize();
  
  	// save the random seed or save states might be broken in drivers that use the rand() method
-@@ -302,6 +323,10 @@
+@@ -302,6 +324,10 @@
  	if (filename[0] != 0 && !m_video->is_recording())
  		m_video->begin_recording(filename, movie_recording::format::AVI);
  
 +	// earlier versions kept the states of patched ROMs with the others
-+	if (!m_rom_load->patch_key().empty() && !*options().state_name())
++	if (!m_rom_load->patch_key().empty() && (get_statename(options().state_name()) == saves_name()))
 +		ipspatch::adopt_states(options(), basename(), saves_name());
 +
  	const char *savegame = options().state();
  	if (savegame[0] != 0)
  	{
-@@ -321,7 +346,7 @@
+@@ -321,7 +347,7 @@
  				break;
  			}
  		}
@@ -76,7 +82,7 @@
  			schedule_load("auto");
  	}
  
-@@ -423,6 +448,12 @@
+@@ -423,6 +449,12 @@
  			// handle save/load
  			if (m_saveload_schedule != saveload_schedule::NONE)
  				handle_saveload();
@@ -89,7 +95,7 @@
  		}
  		m_manager.http()->clear();
  
-@@ -530,6 +561,18 @@
+@@ -530,6 +562,18 @@
  
  
  //-------------------------------------------------
@@ -108,7 +114,7 @@
  //  get_statename - allow to specify a subfolder of
  //  the state directory for state loading/saving,
  //  very useful for consoles or computers
-@@ -607,7 +650,7 @@
+@@ -607,7 +651,7 @@
  
  	// substitute path and gamename up front
  	strreplace(statename_str, "/", PATH_SEPARATOR);
@@ -117,7 +123,7 @@
  
  	return statename_str;
  }
-@@ -947,8 +990,8 @@
+@@ -947,8 +991,8 @@
  	// if no name, bail
  	if (!m_saveload_pending_file.empty())
  	{
@@ -128,7 +134,7 @@
  
  		// if there are anonymous timers, we can't save just yet, and we can't load yet either
  		// because the timers might overwrite data we have loaded
-@@ -956,7 +999,11 @@
+@@ -956,7 +1000,11 @@
  		{
  			// if more than a second has passed, we're probably screwed
  			if ((this->time() - m_saveload_schedule_time) > attotime::from_seconds(1))
@@ -141,7 +147,7 @@
  			else
  				return; // return without cancelling the operation
  		}
-@@ -976,29 +1023,46 @@
+@@ -976,29 +1024,46 @@
  				switch (saverr)
  				{
  				case STATERR_INVALID_HEADER:
@@ -197,7 +203,7 @@
  					break;
  				}
  
-@@ -1013,7 +1077,11 @@
+@@ -1013,7 +1078,11 @@
  			}
  			else
  			{
@@ -210,7 +216,7 @@
  			}
  		}
  	}
-@@ -1180,7 +1248,7 @@
+@@ -1180,7 +1249,7 @@
  {
  	// start with either basename or basename_biosnum
  	std::ostringstream result;
@@ -219,7 +225,7 @@
  	if (root_device().system_bios() != 0 && root_device().default_bios() != root_device().system_bios())
  		util::stream_format(result, "_%d", root_device().system_bios() - 1);
  
-@@ -1218,7 +1286,7 @@
+@@ -1218,7 +1287,7 @@
  	for (device_nvram_interface &nvram : nvram_interface_enumerator(root_device()))
  	{
  		emu_file file(options().nvram_directory(), OPEN_FLAG_READ);
@@ -228,16 +234,16 @@
  		{
  			if (!nvram.nvram_load(file))
  				osd_printf_error("Error reading NVRAM file %s\n", file.filename());
-@@ -1236,6 +1304,8 @@
+@@ -1236,6 +1305,8 @@
  
  void running_machine::nvram_save()
  {
-+	if (m_rom_load->patch_key().empty() && !myosd_netplay_is_active())
++	if ((&system() != &GAME_NAME(___empty)) && m_rom_load->patch_key().empty() && !myosd_netplay_is_active())
 +		ipspatch::set_saves_known(options(), system());
  	for (device_nvram_interface &nvram : nvram_interface_enumerator(root_device()))
  	{
  		if (nvram.nvram_can_save())
-@@ -1355,6 +1425,17 @@
+@@ -1355,6 +1426,17 @@
  {
  	// FIXME: this crashes if localtime or gmtime returns nullptr
  	time = t;

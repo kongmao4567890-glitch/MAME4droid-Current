@@ -17,11 +17,8 @@
  	bool m_populated_favorites;
  
  	static bool s_first_start;
-@@ -67,8 +68,12 @@
- 
- 	// get selected software and/or driver
+@@ -69,6 +70,9 @@
  	virtual void get_selection(ui_software_info const *&software, ui_system_info const *&system) const override;
-+	virtual ui_system_info const *system_at(int index) const override; // DAV HACK
  	virtual void show_config_menu(int index) override;
  	virtual bool accept_search() const override { return !isfavorite(); }
 +	virtual void prepare_search() override;
@@ -30,7 +27,7 @@
  
  	// text for main top/bottom panels
  	virtual void make_topbox_text(std::string &line0, std::string &line1, std::string &line2) const override;
-@@ -83,7 +88,14 @@
+@@ -83,7 +87,14 @@
  	void build_available_list();
  
  	bool isfavorite() const;

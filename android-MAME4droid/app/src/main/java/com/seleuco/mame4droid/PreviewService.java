@@ -35,24 +35,9 @@ public class PreviewService extends Service {
 
 	private boolean running = false;
 
-	/**
-	 * The file shared with the list, and after a | the folder for the pictures
-	 * that are kept, see preview.h. The system may empty that one when there is
-	 * no space left.
-	 */
-	public static String getSharedFile(Context context, String channel) {
-		return new File(context.getFilesDir(), "preview.bin").getPath() + channel
-			+ "|" + new File(context.getCacheDir(), "previews").getPath();
-	}
-
-	/** Which of the two files is it for? */
-	protected String getChannel() {
-		return "";
-	}
-
-	/** The list comes first. */
-	protected int getPriority() {
-		return 4 * Process.THREAD_PRIORITY_LESS_FAVORABLE;
+	/** The file both processes share. */
+	public static String getSharedFile(Context context) {
+		return new File(context.getFilesDir(), "preview.bin").getPath();
 	}
 
 	/** What the service has to know; it can't be sent along when binding. */
@@ -78,7 +63,8 @@ public class PreviewService extends Service {
 
 	private void run() {
 		try {
-			Process.setThreadPriority(getPriority());
+			// the list comes first
+			Process.setThreadPriority(4 * Process.THREAD_PRIORITY_LESS_FAVORABLE);
 
 			SharedPreferences settings = getSharedPreferences(SETTINGS, MODE_PRIVATE);
 			String lib = settings.getString("lib", null);
@@ -92,7 +78,7 @@ public class PreviewService extends Service {
 					return;
 				Emulator.setPreviewFiles(new PreviewFiles(this, roms, Uri.parse(uri)));
 			}
-			Emulator.preview(lib, dir, getSharedFile(this, getChannel()), roms);
+			Emulator.preview(lib, dir, getSharedFile(this), roms);
 		} catch (Throwable e) {
 			Log.e(TAG, "No preview", e);
 		}

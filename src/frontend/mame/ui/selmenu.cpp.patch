@@ -658,15 +658,15 @@
 +	for (bool const right : { false, true })
  	{
 -		if ((x >= left_divider_left()) && (x < left_divider_right()))
--		{
--			m_pointer_action = pointer_action::DIVIDER_TRACK;
++		if (in_divider(right, x, y))
+ 		{
+ 			m_pointer_action = pointer_action::DIVIDER_TRACK;
 -			m_clicked_line = 0;
 -			return std::make_tuple(IPT_INVALID, true, true);
 -		}
 -		else if ((x >= right_divider_left()) && (x < right_divider_right()))
-+		if (in_divider(right, x, y))
- 		{
- 			m_pointer_action = pointer_action::DIVIDER_TRACK;
+-		{
+-			m_pointer_action = pointer_action::DIVIDER_TRACK;
 -			m_clicked_line = 1;
 +			m_clicked_line = right ? 1 : 0;
 +			m_base_pointer = m_last_pointer = std::make_pair(x, y);
@@ -1338,7 +1338,7 @@
  						UI_LINE_WIDTH, ui().colors().border_color(), PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
  			}
  		}
-@@ -3657,18 +4392,62 @@
+@@ -3657,18 +4392,59 @@
  void menu_select_launch::arts_render(u32 flags)
  {
  	// draw the heading
@@ -1379,10 +1379,7 @@
 +	{
 +		m_preview_live = draw_preview(*system, settled);
 +		if (m_preview_live)
-+		{
-+			make_pictures(*system);
 +			return;
-+		}
 +	}
 +
 +	bool const loaded(
@@ -1403,7 +1400,7 @@
  		{
  			emu_file snapfile(get_arts_searchpath(), OPEN_FLAG_READ);
  			bitmap_argb32 tmp_bitmap;
-@@ -3695,13 +4474,15 @@
+@@ -3695,13 +4471,15 @@
  
  		// if the image is available, loaded and valid, display it
  		draw_snapx();
@@ -1420,7 +1417,7 @@
  		{
  			emu_file snapfile(get_arts_searchpath(), OPEN_FLAG_READ);
  			bitmap_argb32 tmp_bitmap;
-@@ -3714,6 +4495,8 @@
+@@ -3714,6 +4492,8 @@
  
  		// if the image is available, loaded and valid, display it
  		draw_snapx();
@@ -1429,7 +1426,7 @@
  	}
  }
  
-@@ -3724,18 +4507,8 @@
+@@ -3724,18 +4504,8 @@
  
  void menu_select_launch::arts_render_images(bitmap_argb32 &&tmp_bitmap)
  {
@@ -1450,7 +1447,7 @@
  
  	bitmap_argb32 &snapx_bitmap(m_cache.snapx_bitmap());
  	if (!tmp_bitmap.valid())
-@@ -3772,7 +4545,7 @@
+@@ -3772,7 +4542,7 @@
  		dest_xPixel = tmp_bitmap.width() * ratio;
  		dest_yPixel *= ratio;
  	}
@@ -1459,7 +1456,7 @@
  	{
  		// resize the bitmap if necessary
  		float const ratio(std::min(ratioW, ratioH));
-@@ -3806,6 +4579,167 @@
+@@ -3806,6 +4576,127 @@
  }
  
  
@@ -1506,33 +1503,28 @@
 +		return false;
 +
 +	int width, height;
-+	auto const use_picture =
-+			[this, &width, &height] ()
-+			{
-+				m_cache.preview_width = width;
-+				m_cache.preview_height = height;
-+				m_cache.preview_texture()->set_bitmap(m_cache.preview_bitmap(), rectangle(0, width - 1, 0, height - 1), TEXFORMAT_RGB32);
-+			};
 +	if (m_cache.preview_driver != system.driver)
 +	{
-+		// until it runs, a picture from before
 +		m_cache.preview_driver = system.driver;
 +		m_cache.preview_width = m_cache.preview_height = 0;
-+		if (preview::kept_picture(system.driver->name, m_cache.preview_bitmap(), width, height))
-+			use_picture();
 +	}
 +	if (settled)
 +	{
 +		preview::show(system.driver->name, sound ? 1 : ui().options().preview_speed(), sound);
 +		if (preview::fetch(m_cache.preview_bitmap(), width, height))
-+			use_picture();
++		{
++			m_cache.preview_width = width;
++			m_cache.preview_height = height;
++			m_cache.preview_texture()->set_bitmap(m_cache.preview_bitmap(), rectangle(0, width - 1, 0, height - 1), TEXFORMAT_RGB32);
++		}
 +	}
 +	if (!m_cache.preview_width)
 +	{
 +		if (settled && preview::failed())
 +			return false; // maybe there is another picture
-+		draw_card(system.description, _("Opening the preview..."));
-+		return true;
++		if ((std::chrono::steady_clock::now() - m_art_selected_at) > std::chrono::milliseconds(700))
++			draw_card(system.description, _("Opening the preview..."));
++		return true; // most start sooner, so nothing that would only flash
 +	}
 +
 +	// as large as fits
@@ -1586,48 +1578,13 @@
 +				line_height());
 +	}
 +}
-+
-+
-+//-------------------------------------------------
-+//  let another process make pictures of systems
-+//  that haven't been selected yet
-+//-------------------------------------------------
-+
-+void menu_select_launch::make_pictures(ui_system_info const &selected)
-+{
-+	auto const now(std::chrono::steady_clock::now());
-+	if ((top_line != m_make_top) || (m_available_items != m_make_count))
-+	{
-+		m_make_top = top_line;
-+		m_make_count = m_available_items;
-+		m_make_next = 0;
-+		m_make_start = now;
-+	}
-+	m_make_start = (std::max)(m_make_start, m_art_selected_at);
-+
-+	// what is selected is first, and nobody may be looking after a while
-+	auto const time(now - m_make_start);
-+	if ((m_make_count <= m_make_next) || (std::chrono::milliseconds(1500) > time) || (std::chrono::minutes(2) < time) || !preview::ready_for_picture())
-+		return;
-+
-+	// what is visible, what comes after that, and then from the top
-+	for (int i = 0; (16 > i) && (m_make_count > m_make_next); ++i)
-+	{
-+		ui_system_info const *const system(system_at(((std::max)(m_make_top, 0) + m_make_next++) % m_make_count));
-+		if (system && (system != &selected) && system->available && is_playable(*system->driver) && !preview::has_picture(system->driver->name))
-+		{
-+			preview::make_picture(system->driver->name);
-+			break;
-+		}
-+	}
-+}
 +// END DAV HACK
 +
 +
  //-------------------------------------------------
  //  draw snapshot
  //-------------------------------------------------
-@@ -3876,7 +4810,7 @@
+@@ -3876,7 +4767,7 @@
  	std::ostringstream str;
  	if (!auditor.records().empty())
  	{
@@ -1636,7 +1593,7 @@
  		auditor.summarize(nullptr, &str);
  		osd_printf_info(std::move(str).str());
  		str.str("");
-@@ -3895,7 +4829,7 @@
+@@ -3895,7 +4786,7 @@
  	std::ostringstream str;
  	if (!auditor.records().empty())
  	{
@@ -1645,7 +1602,7 @@
  		auditor.summarize(nullptr, &str);
  		osd_printf_info(std::move(str).str());
  		str.str("");
-@@ -4131,7 +5065,7 @@
+@@ -4131,7 +5022,7 @@
  	if (system)
  		str << system->description;
  	else
@@ -1654,7 +1611,7 @@
  	str << "\t\n\n";
  
  	util::stream_format(str, _("Short Name\t%1$s\n"), driver.name);
-@@ -4144,7 +5078,7 @@
+@@ -4144,7 +5035,7 @@
  		util::stream_format(
  				str,
  				_("System is Clone of\t%1$s\n"),

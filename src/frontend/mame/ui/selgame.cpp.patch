@@ -667,7 +667,10 @@
 +			found[kind].emplace_back(info);
 +	}
 +	for (int kind = 0; system_search::NONE > kind; ++kind)
-+	{
+ 	{
+-		auto const &sorted(m_persistent_data.sorted_list());
+-		m_searchlist.reserve(sorted.size());
+-		for (ui_system_info const &info : sorted)
 +		for (ui_system_info const &info : found[kind])
 +		{
 +			if (MAX_VISIBLE_SEARCH > m_displaylist.size())
@@ -680,10 +683,7 @@
 +	// nothing has it: list what looks similar, in case it was misspelt
 +	m_searchlist.clear();
 +	for (ui_system_info const &info : sorted)
- 	{
--		auto const &sorted(m_persistent_data.sorted_list());
--		m_searchlist.reserve(sorted.size());
--		for (ui_system_info const &info : sorted)
++	{
 +		if (shown(info))
  			m_searchlist.emplace_back(1.0, std::ref(info));
  	}
@@ -703,27 +703,7 @@
  }
  
  
-@@ -987,6 +1353,19 @@
- 	}
- }
- 
-+// DAV HACK
-+ui_system_info const *menu_select_game::system_at(int index) const
-+{
-+	void *const ref(item(index).ref());
-+	if (uintptr_t(ref) <= m_skip_main_items)
-+		return nullptr;
-+	if (!m_populated_favorites)
-+		return reinterpret_cast<ui_system_info const *>(ref);
-+	ui_software_info const &software(*reinterpret_cast<ui_software_info const *>(ref));
-+	return software.startempty ? &m_persistent_data.systems()[driver_list::find(software.driver->name)] : nullptr;
-+}
-+// END DAV HACK
-+
- void menu_select_game::show_config_menu(int index)
- {
- 	if (!m_populated_favorites)
-@@ -1015,29 +1394,138 @@
+@@ -1015,29 +1381,138 @@
  
  void menu_select_game::make_topbox_text(std::string &line0, std::string &line1, std::string &line2) const
  {
@@ -804,20 +784,19 @@
 -			line1 = string_format(_("Search: %1$s_"), m_search);
 +		char const *const text(it ? it->filter_text() : nullptr);
 +		result.emplace_back((text && *text) ? std::string(text) : std::string(machine_filter::display_name(type)));
- 	}
++	}
 +	if (stack_has_special_main_menu())
 +		result.emplace_back(_("Settings"));
 +	return result;
 +}
- 
--	line2.clear();
++
 +void menu_select_game::tab_selected(int index)
 +{
 +	if (std::size(TAB_FILTERS) > index)
 +	{
 +		m_search.clear();
 +		set_filter(TAB_FILTERS[index]);
-+	}
+ 	}
 +	else if (std::size(TAB_FILTERS) == index)
 +	{
 +		toggle_left_panel();
@@ -841,7 +820,8 @@
 +//-------------------------------------------------
 +//  first system for each letter
 +//-------------------------------------------------
-+
+ 
+-	line2.clear();
 +void menu_select_game::populate_index()
 +{
 +	m_index_items.clear();
