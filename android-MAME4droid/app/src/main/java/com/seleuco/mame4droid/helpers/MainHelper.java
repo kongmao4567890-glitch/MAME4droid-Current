@@ -688,6 +688,7 @@ public class MainHelper {
         updateEmuValues();
 
         inputView.updateSkin();
+        if (mm.getGameOverlay() != null) mm.getGameOverlay().refresh();
 
         if (prefsHelper.isTiltSensorEnabled())
             inputHandler.getTiltSensor().enable();

@@ -207,6 +207,12 @@ public class Emulator {
 	final static public int COVERS_WANTED = 98;
 	// where the picture of a game that has a place of its own ends, in ten-thousandths of the height
 	final static public int PICTURE_BOTTOM = 99;
+	final static public int QUICK_COMMAND = 100;
+	final static public int GAME_SPEED = 101;
+	final static public int GAME_SPEED_NOW = 102;
+	final static public int GO_BACK = 103;
+	final static public int GAME_SILENT = 104;
+	final static public int PICTURE_BOX = 105;
 
 	//set str
 	final static public int SAF_PATH = 1;
@@ -304,6 +310,13 @@ public class Emulator {
 	private static boolean inMenu = false;
 	private static boolean oldInMenu = false;
 	private static int pictureBottom = -1;
+
+	// how many pictures there were
+	private static volatile int frames = 0;
+
+	public static int getFrames() {
+		return frames;
+	}
 
 	public static boolean isInGame() {
 		return Emulator.getValue(Emulator.IN_GAME) == 1;
@@ -452,10 +465,11 @@ public class Emulator {
 		int mhz = getGameRefreshMilliHz();
 		if (mhz <= 1000) return;
 		float hz = mhz / 1000f;
+		// a faster game has less time for each picture
+		if (mm.getAdpfHelper() != null) mm.getAdpfHelper().setTargetFps(hz * Math.max(100, Emulator.getValue(Emulator.GAME_SPEED_NOW)) / 100f);
 		if (Math.abs(hz - gameRefreshHz) < 0.05f) return;
 		gameRefreshHz = hz;
 		try { ((EmulatorViewGL) mm.getEmuView()).setContentFrameRate(hz); } catch (Throwable ignored) {}
-		if (mm.getAdpfHelper() != null) mm.getAdpfHelper().setTargetFps(hz);
 	}
 
 	// GL render wall-time for ADPF (called from the GL thread each draw)
@@ -471,6 +485,7 @@ public class Emulator {
 
 	//Method to update frame
 	static void requestRenderFrame() {
+		frames++;
 
 		//synchronized (lock1) {
 			try {
@@ -483,6 +498,7 @@ public class Emulator {
 					mm.runOnUiThread(new Runnable() {
 						public void run() {
 							if (mm.getInputView() != null) mm.getInputView().updatePanel();
+							if (mm.getGameOverlay() != null) mm.getGameOverlay().refresh();
 						}
 					});
 				}
@@ -513,6 +529,7 @@ public class Emulator {
 					mm.runOnUiThread(new Runnable() {
 						public void run() {
 							mm.getMainHelper().updateMAME4droid();
+							if (mm.getGameOverlay() != null) mm.getGameOverlay().refresh();
 						}
 					});
 				}
@@ -535,6 +552,8 @@ public class Emulator {
 								com.seleuco.mame4droid.helpers.SearchDialog.show(mm);
 							} else if (request == 3) {
 								mm.getCoverHelper().toggle();
+							} else if (request == 4 || request == 5) {
+								com.seleuco.mame4droid.helpers.QuickActions.showPage(mm, request == 4);
 							} else if (!Emulator.isInOptions()) {
 								com.seleuco.mame4droid.input.GameController.rememberOptionKey(null);
 								Emulator.setInOptions(true);

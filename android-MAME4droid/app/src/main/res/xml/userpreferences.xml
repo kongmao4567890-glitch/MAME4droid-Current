@@ -107,6 +107,12 @@
 			android:title="@string/pref_vibrate_title" android:summary="@string/pref_vibrate_summary"
 			android:defaultValue="false" />
 
+		<PreferenceScreen android:key="floatButton"
+			android:title="@string/quick_page_button" android:summary="@string/quick_page_button_summary" />
+
+		<PreferenceScreen android:key="pictureInformation"
+			android:title="@string/quick_page_information" android:summary="@string/quick_page_information_summary" />
+
     <PreferenceScreen android:key="touchController" android:title="@string/prefscr_touch_controller_title"
 	        android:summary="@string/prefscr_touch_controller_summary" android:persistent="false">
 

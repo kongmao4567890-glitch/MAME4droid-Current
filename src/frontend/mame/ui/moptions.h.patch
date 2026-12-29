@@ -1,6 +1,6 @@
 --- a/moptions.h
 +++ b/moptions.h
-@@ -42,10 +42,39 @@
+@@ -42,10 +42,40 @@
  #define OPTION_SKIP_WARNINGS          "skip_warnings"
  #define OPTION_UNTHROTTLE_MUTE        "unthrottle_mute"
  #define OPTION_MENU_PAUSE             "menu_pause"
@@ -21,6 +21,7 @@
  #define OPTION_INFOS_SIZE             "infos_text_size"
 +#define OPTION_KEEP_PROGRESS          "keep_progress"
 +#define OPTION_LEVEL_VOLUME           "level_volume"
++#define OPTION_KEEP_MUSIC             "keep_music"
 +#define OPTION_LIST_WALL              "list_wall"
 +#define OPTION_UI_THEME               "ui_theme"
 +#define OPTION_UI_SKIN                "ui_skin"
@@ -40,7 +41,7 @@
  #define OPTION_FONT_ROWS              "font_rows"
  #define OPTION_UI_BORDER_COLOR        "ui_border_color"
  #define OPTION_UI_BACKGROUND_COLOR    "ui_bg_color"
-@@ -85,6 +114,9 @@
+@@ -85,6 +115,9 @@
  class ui_options : public core_options
  {
  public:
@@ -50,7 +51,7 @@
  	// construction/destruction
  	ui_options();
  
-@@ -117,6 +149,27 @@
+@@ -117,6 +150,28 @@
  	bool forced_4x3_snapshot() const { return bool_value(OPTION_FORCED4X3); }
  	bool unthrottle_mute() const { return bool_value(OPTION_UNTHROTTLE_MUTE); }
  	bool menu_pause() const { return bool_value(OPTION_MENU_PAUSE); }
@@ -73,6 +74,7 @@
 +	const char *recent_systems() const { return value(OPTION_RECENT_SYSTEMS); }
 +	char const *keep_progress() const { return value(OPTION_KEEP_PROGRESS); }
 +	bool level_volume() const { return bool_value(OPTION_LEVEL_VOLUME); }
++	bool keep_music() const { return bool_value(OPTION_KEEP_MUSIC); }
 +	int menu_opacity() const { return int_value(OPTION_MENU_OPACITY); }
 +	int cpu_overclock() const { return int_value(OPTION_CPU_OVERCLOCK); }
  	bool ui_follow_focus() const { return bool_value(OPTION_UI_FOLLOW_FOCUS); }

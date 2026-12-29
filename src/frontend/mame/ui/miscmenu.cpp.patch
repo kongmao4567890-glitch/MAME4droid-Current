@@ -1,6 +1,6 @@
 --- a/miscmenu.cpp
 +++ b/miscmenu.cpp
-@@ -13,18 +13,24 @@
+@@ -13,18 +13,25 @@
  
  #include "ui/inifile.h"
  #include "ui/selector.h"
@@ -21,11 +21,12 @@
 +#include "config.h" // DAV HACK
  #include "drivenum.h"
  #include "fileio.h"
++#include "gamerate.h" // DAV HACK
 +#include "ipspatch.h"
  #include "romload.h"
  #include "uiinput.h"
  
-@@ -41,6 +47,11 @@
+@@ -41,6 +48,12 @@
  #include <locale>
  
  
@@ -33,11 +34,12 @@
 +
 +
 +bool myosd_effects_work(); // DAV HACK
++void myosd_request_page(int page);
 +
  namespace ui {
  
  /***************************************************************************
-@@ -48,6 +59,1392 @@
+@@ -48,6 +61,1413 @@
  ***************************************************************************/
  
  /*-------------------------------------------------
@@ -81,7 +83,10 @@
 +	case LEVEL:         help = _("menu-quick", "Makes quiet games louder and loud ones softer, so that all sound about the same.  How loud a game is gets learned in the first minutes and is remembered"); break;
 +	case CPU_SYSTEM:    help = _("menu-quick", "Main CPU speed of this game only.  Go left past the lowest value to use the one for all games.  Higher values cure slowdown in the original game but need a faster phone"); break;
 +	case CPU_ALL:       help = _("menu-quick", "Main CPU speed of every game without a setting of its own.  Set it back to 100 if games run wrong"); break;
-+	case FAST:          help = _("menu-quick", "Run as fast as the phone can, to skip long scenes"); break;
++	case GAME_SPEED:    help = _("menu-quick", "How fast this game goes on, until you leave it.  If the phone can't do that, it goes as fast as possible"); break;
++	case KEEP_MUSIC:    help = _("menu-quick", "Music and sounds stay as usual when the game is faster or slower.  Turn this off if a game goes wrong then"); break;
++	case FLOAT_BUTTON:  help = _("menu-quick", "A small button on the picture that opens cheats, states, speed and more"); break;
++	case INFORMATION:   help = _("menu-quick", "Time, battery, pictures per second and more on the picture"); break;
 +	case SPEED:         help = _("menu-quick", "Show the emulation speed in the corner"); break;
 +	}
 +	if (help)
@@ -125,10 +130,18 @@
 +		item_append(menu_item_type::SEPARATOR);
 +	}
 +
-+	if (!ui().in_game())
-+		return;
-+	item_append_on_off(_("menu-quick", "Fast Forward"), !machine().video().throttled(), 0, (void *)FAST);
-+	item_append_on_off(_("menu-quick", "Show Speed"), ui().show_fps(), 0, (void *)SPEED);
++	if (ui().in_game() && !myosd_netplay_is_active())
++	{
++		int const speed(ui().game_speed());
++		item_append(_("menu-quick", "Game Speed"), string_format("%d%%", speed), get_arrow_flags(game_rate::SLOWEST, game_rate::FASTEST, speed), (void *)GAME_SPEED);
++	}
++	item_append_on_off(_("menu-quick", "Keep the Music at Other Speeds"), ui().options().keep_music(), 0, (void *)KEEP_MUSIC);
++	if (ui().in_game())
++		item_append_on_off(_("menu-quick", "Show Speed"), ui().show_fps(), 0, (void *)SPEED);
++	item_append(menu_item_type::SEPARATOR);
++
++	item_append(_("menu-quick", "Floating Button"), 0, (void *)FLOAT_BUTTON);
++	item_append(_("menu-quick", "Information on the Picture"), 0, (void *)INFORMATION);
 +	item_append(menu_item_type::SEPARATOR);
 +}
 +
@@ -189,9 +202,19 @@
 +		if (clear || step)
 +			ui().set_default_cpu_overclock(clear ? 100 : ui().options().cpu_overclock() + (step * 10));
 +		break;
-+	case FAST:
-+		machine().video().set_throttled(clear || !machine().video().throttled());
++	case GAME_SPEED:
++		if (clear || step)
++			ui().set_game_speed(clear ? 100 : game_rate::next(ui().game_speed(), step));
 +		break;
++	case KEEP_MUSIC:
++		ui().options().set_value(OPTION_KEEP_MUSIC, clear || !ui().options().keep_music(), OPTION_PRIORITY_CMDLINE);
++		ui().set_game_speed(ui().game_speed());
++		break;
++	case FLOAT_BUTTON:
++	case INFORMATION:
++		if (IPT_UI_SELECT == ev->iptkey)
++			myosd_request_page((FLOAT_BUTTON == uintptr_t(ev->itemref)) ? 4 : 5);
++		return false;
 +	case SPEED:
 +		ui().set_show_fps(!clear && !ui().show_fps());
 +		break;
@@ -1430,7 +1453,7 @@
      menu_bios_selection - populates the main
      bios selection menu
  -------------------------------------------------*/
-@@ -836,6 +2233,9 @@
+@@ -836,6 +2256,9 @@
  				if (ev->iptkey == IPT_UI_SELECT)
  					menu::stack_push<submenu>(ui(), target(), submenu::control_options(), m_sys.driver, &m_opts);
  				break;
@@ -1440,7 +1463,7 @@
  			case ADVANCED:
  				if (ev->iptkey == IPT_UI_SELECT)
  					menu::stack_push<submenu>(ui(), target(), submenu::advanced_options(), m_sys.driver, &m_opts);
-@@ -876,6 +2276,7 @@
+@@ -876,6 +2299,7 @@
  	item_append(_(submenu::advanced_options()[0].description), 0, (void *)(uintptr_t)ADVANCED);
  	item_append(_(submenu::video_options()[0].description), 0, (void *)(uintptr_t)VIDEO);
  	item_append(_(submenu::control_options()[0].description), 0, (void *)(uintptr_t)CONTROLLER);
@@ -1448,7 +1471,7 @@
  	item_append(menu_item_type::SEPARATOR);
  
  	if (!m_want_favorite)
-@@ -990,7 +2391,7 @@
+@@ -990,7 +2414,7 @@
  		{
  			first = false;
  			bool const enabled = p.m_start;

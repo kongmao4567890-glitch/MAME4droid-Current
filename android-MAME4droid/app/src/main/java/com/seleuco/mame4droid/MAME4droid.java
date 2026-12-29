@@ -75,6 +75,7 @@ import com.seleuco.mame4droid.input.ControlCustomizer;
 import com.seleuco.mame4droid.input.GameController;
 import com.seleuco.mame4droid.input.InputHandler;
 import com.seleuco.mame4droid.views.IEmuView;
+import com.seleuco.mame4droid.views.GameOverlay;
 import com.seleuco.mame4droid.views.InputView;
 
 import java.util.List;
@@ -84,6 +85,8 @@ public class MAME4droid extends Activity {
 	protected View emuView = null;
 
 	protected InputView inputView = null;
+
+	private GameOverlay gameOverlay = null;
 
 	protected MainHelper mainHelper = null;
 	protected PrefsHelper prefsHelper = null;
@@ -140,6 +143,10 @@ public class MAME4droid extends Activity {
 
 	public View getEmuView() {
 		return emuView;
+	}
+
+	public GameOverlay getGameOverlay() {
+		return gameOverlay;
 	}
 
 	public InputView getInputView() {
@@ -302,6 +309,11 @@ public class MAME4droid extends Activity {
 		}
 
 		inputHandler.setInputListeners();
+
+		// over all of this, as it can be anywhere
+		gameOverlay = new GameOverlay(this);
+		addContentView(gameOverlay, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+		gameOverlay.post(gameOverlay::refresh);
 	}
 
 	public void runMAME4droid() {

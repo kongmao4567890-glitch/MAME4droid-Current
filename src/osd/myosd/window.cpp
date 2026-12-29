@@ -32,6 +32,7 @@ bool myosd_drawable_area(int &width, int &height, int &home);
 bool myosd_effects_work();
 std::atomic<int> myosd_picture_placed{0}; // the app needn't care for its shape then
 std::atomic<int> myosd_picture_bottom{10000}; // where it ends, in ten-thousandths of the height
+std::atomic<int> myosd_picture_box[4]{0, 0, 10000, 10000}; // left, top, right, bottom of it in the same way
 
 myosd_window_info::myosd_window_info(
 		running_machine &machine,
@@ -86,7 +87,12 @@ void myosd_window_info::update()
 	// a picture that was given a place of its own is put into all of the area there is
 	int area_width = 0, area_height = 0, area_home = 100;
 	myosd_picture_placed = in_game && target()->picture_place().active && myosd_drawable_area(area_width, area_height, area_home);
-	myosd_picture_bottom = (myosd_picture_placed && (0 < target()->height())) ? std::clamp(int((10000.0f * target()->picture_bounds().y1 / float(target()->height())) + 0.5f), 0, 10000) : 10000;
+	render_bounds const box(myosd_picture_placed ? target()->picture_bounds() : render_bounds{ 0.0f, 0.0f, 1.0f, 1.0f });
+	float const box_width = myosd_picture_placed ? float(std::max<int>(target()->width(), 1)) : 1.0f, box_height = myosd_picture_placed ? float(std::max<int>(target()->height(), 1)) : 1.0f;
+	float const edges[4] = { box.x0 / box_width, box.y0 / box_height, box.x1 / box_width, box.y1 / box_height };
+	for (int i = 0; i < 4; i++)
+		myosd_picture_box[i] = std::clamp(int((10000.0f * edges[i]) + 0.5f), 0, 10000);
+	myosd_picture_bottom = myosd_picture_box[3].load();
 	if (myosd_picture_placed) {
 		if (!myosd_effects_work()) {
 			// drawn by the processor, so no more pixels than usual

@@ -8,13 +8,15 @@
  #include "emu.h"
  
  #include "config.h"
-@@ -16,11 +17,13 @@
+@@ -16,16 +17,21 @@
  #include "debug/debugvw.h"
  #include "debugger.h"
  #include "dirtc.h"
 +#include "drivenum.h"
  #include "emuopts.h"
  #include "fileio.h"
++#include "gamerate.h" // DAV HACK
++#include "history.h" // DAV HACK
  #include "http.h"
  #include "image.h"
  #include "input.h"
@@ -22,7 +24,13 @@
  #include "main.h"
  #include "natkeyboard.h"
  #include "network.h"
-@@ -45,6 +48,13 @@
+ #include "render.h"
+ #include "romload.h"
++#include "screen.h" // DAV HACK
+ #include "tilemap.h"
+ #include "uiinput.h"
+ 
+@@ -45,6 +51,17 @@
  #include <emscripten.h>
  #endif
  
@@ -33,10 +41,14 @@
 +time_t        myosd_netplay_basetime(void);
 +extern "C" void myosd_netplay_service_deferred_load(void);
 +// END DAV HACK
++
++
++#include "gamerate.ipp" // DAV HACK
++#include "history.ipp"
  
  
  //**************************************************************************
-@@ -169,6 +179,15 @@
+@@ -169,6 +186,15 @@
  	// initialize the base time (needed for doing record/playback)
  	::time(&m_base_time);
  
@@ -52,7 +64,7 @@
  	// initialize the input system and input ports for the game
  	// this must be done before memory_init in order to allow specifying
  	// callbacks based on input port tags
-@@ -302,6 +321,10 @@
+@@ -302,6 +328,10 @@
  	if (filename[0] != 0 && !m_video->is_recording())
  		m_video->begin_recording(filename, movie_recording::format::AVI);
  
@@ -63,7 +75,7 @@
  	const char *savegame = options().state();
  	if (savegame[0] != 0)
  	{
-@@ -321,7 +344,7 @@
+@@ -321,7 +351,7 @@
  				break;
  			}
  		}
@@ -72,7 +84,17 @@
  			schedule_load("auto");
  	}
  
-@@ -423,6 +446,12 @@
+@@ -405,6 +435,9 @@
+ 		emscripten_set_running_machine(this);
+ #endif
+ 
++		state_history history(*this); // DAV HACK
++		game_rate rate(*this);
++
+ 		// run the CPUs until a reset or exit
+ 		while ((!m_hard_reset_pending && !m_exit_pending) || m_saveload_schedule != saveload_schedule::NONE)
+ 		{
+@@ -423,6 +456,14 @@
  			// handle save/load
  			if (m_saveload_schedule != saveload_schedule::NONE)
  				handle_saveload();
@@ -81,11 +103,13 @@
 +			// clean scheduler boundary (m_callback_timer==null,
 +			// m_executing_device==null), never inside a timeslice/timer callback.
 +			myosd_netplay_service_deferred_load();
++			history.update();
++			rate.update();
 +// END DAV HACK
  		}
  		m_manager.http()->clear();
  
-@@ -530,6 +559,30 @@
+@@ -530,6 +571,30 @@
  
  
  //-------------------------------------------------
@@ -116,7 +140,7 @@
  //  get_statename - allow to specify a subfolder of
  //  the state directory for state loading/saving,
  //  very useful for consoles or computers
-@@ -607,7 +660,7 @@
+@@ -607,7 +672,7 @@
  
  	// substitute path and gamename up front
  	strreplace(statename_str, "/", PATH_SEPARATOR);
@@ -125,7 +149,7 @@
  
  	return statename_str;
  }
-@@ -646,6 +699,23 @@
+@@ -646,6 +711,23 @@
  
  
  //-------------------------------------------------
@@ -149,7 +173,7 @@
  //  set_saveload_filename - specifies the filename
  //  for state loading/saving
  //-------------------------------------------------
-@@ -675,6 +745,14 @@
+@@ -675,6 +757,14 @@
  	resume();
  }
  
@@ -164,7 +188,7 @@
  
  //-------------------------------------------------
  //  immediate_save - save state.
-@@ -786,6 +864,8 @@
+@@ -786,6 +876,8 @@
  
  void running_machine::resume()
  {
@@ -173,7 +197,7 @@
  	// ignore if nothing has changed
  	if (!m_paused)
  		return;
-@@ -947,8 +1027,8 @@
+@@ -947,8 +1039,8 @@
  	// if no name, bail
  	if (!m_saveload_pending_file.empty())
  	{
@@ -184,7 +208,7 @@
  
  		// if there are anonymous timers, we can't save just yet, and we can't load yet either
  		// because the timers might overwrite data we have loaded
-@@ -956,7 +1036,11 @@
+@@ -956,7 +1048,11 @@
  		{
  			// if more than a second has passed, we're probably screwed
  			if ((this->time() - m_saveload_schedule_time) > attotime::from_seconds(1))
@@ -197,7 +221,15 @@
  			else
  				return; // return without cancelling the operation
  		}
-@@ -976,29 +1060,53 @@
+@@ -970,35 +1066,61 @@
+ 			if (!filerr)
+ 			{
+ 				// read/write the save state
++				if (game_rate::instance()) // DAV HACK
++					game_rate::instance()->normal();
+ 				save_error saverr = (m_saveload_schedule == saveload_schedule::LOAD) ? m_save.read_file(file) : m_save.write_file(file);
+ 
+ 				// handle the result
  				switch (saverr)
  				{
  				case STATERR_INVALID_HEADER:
@@ -261,7 +293,7 @@
  					break;
  				}
  
-@@ -1013,7 +1121,11 @@
+@@ -1013,7 +1135,11 @@
  			}
  			else
  			{
@@ -274,7 +306,7 @@
  			}
  		}
  	}
-@@ -1022,6 +1134,14 @@
+@@ -1022,6 +1148,14 @@
  	m_saveload_pending_file.clear();
  	m_saveload_searchpath = nullptr;
  	m_saveload_schedule = saveload_schedule::NONE;
@@ -289,7 +321,7 @@
  }
  
  
-@@ -1180,7 +1300,7 @@
+@@ -1180,7 +1314,7 @@
  {
  	// start with either basename or basename_biosnum
  	std::ostringstream result;
@@ -298,7 +330,7 @@
  	if (root_device().system_bios() != 0 && root_device().default_bios() != root_device().system_bios())
  		util::stream_format(result, "_%d", root_device().system_bios() - 1);
  
-@@ -1218,7 +1338,14 @@
+@@ -1218,7 +1352,14 @@
  	for (device_nvram_interface &nvram : nvram_interface_enumerator(root_device()))
  	{
  		emu_file file(options().nvram_directory(), OPEN_FLAG_READ);
@@ -314,7 +346,7 @@
  		{
  			if (!nvram.nvram_load(file))
  				osd_printf_error("Error reading NVRAM file %s\n", file.filename());
-@@ -1355,6 +1482,17 @@
+@@ -1355,6 +1496,17 @@
  {
  	// FIXME: this crashes if localtime or gmtime returns nullptr
  	time = t;

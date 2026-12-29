@@ -216,6 +216,8 @@ public class DialogHelper {
 				final String sPadLayout = mm.getString(R.string.opt_pad_layout);
 				final String sPadSkin = mm.getString(R.string.opt_pad_skin);
 				final String sSearch = mm.getString(R.string.opt_search);
+				final String sFloat = mm.getString(R.string.quick_page_button);
+				final String sInformation = mm.getString(R.string.quick_page_information);
 
 				final boolean saveload = Emulator.isInGameButNotInMenu() && Emulator.getValue(Emulator.PAUSE)!=1;
 				/* Help and the search only make sense in the frontend (browsing
@@ -247,6 +249,10 @@ public class DialogHelper {
 					items.add(sPadLayout);
 					items.add(sPadSkin);
 				}
+				if (!mm.getMainHelper().isAndroidTV()) {
+					items.add(sFloat);
+					items.add(sInformation);
+				}
 
 				builder.setCancelable(true);
 				final int[] icons = new int[items.size()];
@@ -261,6 +267,8 @@ public class DialogHelper {
 						: item.equals(sKeyboard) ? R.drawable.ic_keyboard
 						: item.equals(sPadLayout) ? R.drawable.ic_move
 						: item.equals(sPadSkin) ? R.drawable.ic_palette
+						: item.equals(sFloat) ? R.drawable.ic_float
+						: item.equals(sInformation) ? R.drawable.ic_info
 						: R.drawable.ic_settings;
 				}
 				builder.setAdapter(new ArrayAdapter<String>(mm, R.layout.option_item, items) {
@@ -302,6 +310,8 @@ public class DialogHelper {
 							mm.getInputHandler().getControlCustomizer().start();
 						} else if (item.equals(sPadSkin)) {
 							PadSkinDialog.show(mm, () -> mm.getInputView().updateSkin(), () -> Emulator.resume());
+						} else if (item.equals(sFloat) || item.equals(sInformation)) {
+							QuickActions.showPage(mm, item.equals(sFloat));
 						}
 						Emulator.setInOptions(false);
 

@@ -1,0 +1,13 @@
+--- a/timer.cpp
++++ b/timer.cpp
+@@ -172,7 +172,10 @@
+ 		// call the real callback
+ 		int vpos = m_screen->vpos();
+ 		if (!m_callback.isnull())
++		{
++			device_execute_interface::screen_beat const beat; // DAV HACK
+ 			(m_callback)(*this, vpos);
++		}
+ 
+ 		// advance by the increment only if we will still be within the screen bounds
+ 		if (m_increment != 0 && (vpos + m_increment) < m_screen->height())

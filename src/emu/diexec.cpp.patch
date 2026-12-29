@@ -1,0 +1,75 @@
+--- a/diexec.cpp
++++ b/diexec.cpp
+@@ -449,7 +449,7 @@
+ 	// reconfigure periodic interrupts
+ 	if (m_timed_interrupt_period != attotime::zero)
+ 	{
+-		attotime timedint_period = m_timed_interrupt_period;
++		attotime timedint_period = timed_interrupt_period(); // DAV HACK
+ 		assert(m_timedint_timer != nullptr);
+ 		m_timedint_timer->adjust(timedint_period, 0, timedint_period);
+ 	}
+@@ -554,11 +554,47 @@
+ 	if (!vblank_state)
+ 		return;
+ 
++	// DAV HACK: as often as usual although there are more pictures
++	if (1.0 < m_vblankint_rate)
++	{
++		m_vblankint_phase += 1.0 / m_vblankint_rate;
++		if (1.0 > m_vblankint_phase)
++			return;
++		m_vblankint_phase -= 1.0;
++	}
++
+ 	// generate the interrupt callback
+ 	if (!suspended(SUSPEND_REASON_HALT | SUSPEND_REASON_RESET | SUSPEND_REASON_DISABLE | SUSPEND_REASON_CLOCK))
+ 	{
++		m_vblankint_now = true; // DAV HACK
+ 		if (!m_vblank_interrupt.isnull())
+ 			m_vblank_interrupt(device());
++		m_vblankint_now = false;
++	}
++}
++
++
++//-------------------------------------------------
++//  set_interrupt_rate - DAV HACK: interrupts
++//  more or less often than the system asks for
++//-------------------------------------------------
++
++attotime device_execute_interface::timed_interrupt_period() const
++{
++	return (1.0 == m_timedint_rate) ? m_timed_interrupt_period : attotime::from_double(m_timed_interrupt_period.as_double() / m_timedint_rate);
++}
++
++void device_execute_interface::set_interrupt_rate(double timed, double vblank)
++{
++	m_vblankint_rate = vblank;
++	if (timed == m_timedint_rate)
++		return;
++	double const change(m_timedint_rate / timed);
++	m_timedint_rate = timed;
++	if (m_timedint_timer && m_timedint_timer->enabled() && (attotime::zero != m_timed_interrupt_period))
++	{
++		attotime const period(timed_interrupt_period());
++		m_timedint_timer->adjust(attotime::from_double(m_timedint_timer->remaining().as_double() * change), 0, period);
+ 	}
+ }
+ 
+@@ -669,6 +705,15 @@
+ 	if (TEMPLOG) printf("setline(%s,%d,%d,%d)\n", m_execute->device().tag(), m_linenum, state, (vector == USE_STORED_VECTOR) ? 0 : vector);
+ 	assert(state == ASSERT_LINE || state == HOLD_LINE || state == CLEAR_LINE);
+ 
++	// DAV HACK: a processor for sound gets the beat as often as usual when the game is faster
++	if ((1.0 < m_execute->m_vblankint_rate) && (CLEAR_LINE != state) && screen_beat::active() && !m_execute->m_vblankint_now)
++	{
++		m_phase += 1.0 / m_execute->m_vblankint_rate;
++		if (1.0 > m_phase)
++			return;
++		m_phase -= 1.0;
++	}
++
+ 	// if we're full of events, flush the queue and log a message
+ 	int event_index = m_qindex++;
+ 	if (event_index >= std::size(m_queue))

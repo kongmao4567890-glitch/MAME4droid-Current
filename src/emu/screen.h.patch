@@ -1,0 +1,19 @@
+--- a/screen.h
++++ b/screen.h
+@@ -379,6 +379,7 @@
+ 
+ 	// dynamic configuration
+ 	void configure(int width, int height, const rectangle &visarea, attoseconds_t frame_period);
++	void set_rate(double rate); // DAV HACK: that much faster than the system asks for
+ 	void reset_origin(int beamy = 0, int beamx = 0);
+ 	void set_visible_area(int min_x, int max_x, int min_y, int max_y);
+ 	void set_brightness(u8 brightness) { m_brightness = brightness; }
+@@ -497,6 +498,8 @@
+ 
+ 	// screen timing
+ 	attoseconds_t       m_frame_period;             // attoseconds per frame
++	attoseconds_t       m_usual_period = 0;         // DAV HACK: as the system asked for
++	double              m_rate = 1.0;
+ 	attoseconds_t       m_scantime;                 // attoseconds per scanline
+ 	attoseconds_t       m_pixeltime;                // attoseconds per pixel
+ 	attoseconds_t       m_vblank_period;            // attoseconds per VBLANK period

@@ -1,7 +1,65 @@
-diff --git a/screen.cpp b/screen.cpp
 --- a/screen.cpp
 +++ b/screen.cpp
-@@ -1671,6 +1671,12 @@
+@@ -931,6 +931,8 @@
+ void screen_device::device_post_load()
+ {
+ 	realloc_screen_bitmaps();
++	if (1.0 == m_rate) // DAV HACK
++		m_usual_period = m_frame_period;
+ }
+ 
+ 
+@@ -998,6 +1000,9 @@
+ 	realloc_screen_bitmaps();
+ 
+ 	// compute timing parameters
++	m_usual_period = frame_period; // DAV HACK
++	if (1.0 != m_rate)
++		frame_period = attoseconds_t(double(frame_period) / m_rate);
+ 	m_frame_period = frame_period;
+ 	m_scantime = frame_period / height;
+ 	m_pixeltime = frame_period / (height * width);
+@@ -1005,7 +1010,7 @@
+ 	// if an old style VBLANK_TIME was specified in the MACHINE_CONFIG,
+ 	// use it; otherwise calculate the VBLANK period from the visible area
+ 	if (m_oldstyle_vblank_supplied)
+-		m_vblank_period = m_vblank;
++		m_vblank_period = (1.0 != m_rate) ? attoseconds_t(double(m_vblank) / m_rate) : m_vblank;
+ 	else
+ 		m_vblank_period = m_scantime * (height - visarea.height());
+ 
+@@ -1033,6 +1038,21 @@
+ 
+ 
+ //-------------------------------------------------
++//  set_rate - make it faster or slower than the
++//  system asks for
++//-------------------------------------------------
++
++void screen_device::set_rate(double rate)
++{
++	if (rate == m_rate)
++		return;
++	m_rate = rate;
++	if (m_usual_period)
++		configure(m_width, m_height, m_visarea, m_usual_period);
++}
++
++
++//-------------------------------------------------
+ //  reset_origin - reset the timing such that the
+ //  given (x,y) occurs at the current time
+ //-------------------------------------------------
+@@ -1134,7 +1154,7 @@
+ {
+ 	rectangle visarea(min_x, max_x, min_y, max_y);
+ 	assert(!visarea.empty());
+-	configure(m_width, m_height, visarea, m_frame_period);
++	configure(m_width, m_height, visarea, m_usual_period);
+ }
+ 
+ 
+@@ -1671,6 +1691,12 @@
  //  signal the VBLANK period has begun
  //-------------------------------------------------
  
@@ -14,7 +72,23 @@ diff --git a/screen.cpp b/screen.cpp
  TIMER_CALLBACK_MEMBER(screen_device::vblank_begin)
  {
  	// reset the starting VBLANK time
-@@ -1715,8 +1721,14 @@
+@@ -1682,9 +1708,12 @@
+ 		machine().video().frame_update();
+ 
+ 	// call the screen specific callbacks
+-	for (auto &item : m_callback_list)
+-		item->m_callback(*this, true);
+-	m_screen_vblank(1);
++	{
++		device_execute_interface::screen_beat const beat; // DAV HACK
++		for (auto &item : m_callback_list)
++			item->m_callback(*this, true);
++		m_screen_vblank(1);
++	}
+ 
+ 	// reset the VBLANK start timer for the next frame
+ 	m_vblank_begin_timer->adjust(time_until_vblank_start());
+@@ -1715,8 +1744,14 @@
  
  	// increment the frame number counter
  	m_frame_number++;

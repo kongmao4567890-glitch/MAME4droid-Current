@@ -1,0 +1,50 @@
+--- a/diexec.h
++++ b/diexec.h
+@@ -159,6 +159,20 @@
+ 	void adjust_icount(int delta) noexcept { if (executing()) *m_icountptr += delta; }
+ 	void abort_timeslice() noexcept;
+ 
++	// DAV HACK: periodic interrupts that much more often, and those by the screen that much less often
++	void set_interrupt_rate(double timed, double vblank);
++
++	/// While one of these exists the screen gives the beat for what is done.
++	class screen_beat
++	{
++	public:
++		screen_beat() { ++s_depth; }
++		~screen_beat() { --s_depth; }
++		static bool active() { return 0 < s_depth; }
++	private:
++		static inline int s_depth = 0;
++	};
++
+ 	// input and interrupt management
+ 	void set_input_line(int linenum, int state) { assert(device().started()); m_input[linenum].set_state_synced(state); }
+ 	[[deprecated("set_input_line_vector is deprecated; use set_irq_acknowledge_callback instead")]]
+@@ -269,6 +283,7 @@
+ 		u8              m_curstate;         // most recently processed state
+ 		s32             m_queue[32];        // queue of pending events
+ 		int             m_qindex;           // index within the queue
++		double          m_phase = 0.0;      // DAV HACK: how near the next one by the screen is
+ 
+ 	private:
+ 		TIMER_CALLBACK_MEMBER(empty_event_queue);
+@@ -303,6 +318,10 @@
+ 	device_irq_acknowledge_delegate m_driver_irq;       // driver-specific IRQ callback
+ 	device_input            m_input[MAX_INPUT_LINES];   // data about inputs
+ 	emu_timer *             m_timedint_timer;           // reference to this device's periodic interrupt timer
++	double                  m_timedint_rate = 1.0;      // DAV HACK: that much more often
++	double                  m_vblankint_rate = 1.0;     // that much less often
++	double                  m_vblankint_phase = 0.0;
++	bool                    m_vblankint_now = false;
+ 
+ 	// cycle counting and executing
+ 	profile_type            m_profiler;                 // profiler tag
+@@ -337,6 +356,7 @@
+ 	void on_vblank(screen_device &screen, bool vblank_state);
+ 
+ 	TIMER_CALLBACK_MEMBER(trigger_periodic_interrupt);
++	attotime timed_interrupt_period() const; // DAV HACK
+ 	TIMER_CALLBACK_MEMBER(irq_pulse_clear) { set_input_line(int(param), CLEAR_LINE); }
+ 	void suspend_resume_changed();
+ 

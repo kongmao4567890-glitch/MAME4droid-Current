@@ -504,6 +504,9 @@ public class UserPreferences extends PreferenceActivity implements OnSharedPrefe
 			else if (pref.getKey().equals("padSkin")) {
 				com.seleuco.mame4droid.helpers.PadSkinDialog.show(this, null, null);
 			}
+			else if (pref.getKey().equals("floatButton") || pref.getKey().equals("pictureInformation")) {
+				com.seleuco.mame4droid.helpers.QuickDialog.show(this, pref.getKey().equals("floatButton"), null, null);
+			}
 			else if (pref.getKey().equals("defaultControlLayout")) {
 
 				 AlertDialog.Builder builder = new AlertDialog.Builder(this);

@@ -28,7 +28,7 @@
 +	virtual void custom_render(uint32_t flags, void *selectedref, float top, float bottom, float x1, float y1, float x2, float y2) override;
 +
 +private:
-+	enum : unsigned { OPACITY = 1, PAUSE, PROGRESS, RAPID_FIRE, CPU_SYSTEM, CPU_ALL, FAST, SPEED, VOLUME, LEVEL };
++	enum : unsigned { OPACITY = 1, PAUSE, PROGRESS, RAPID_FIRE, CPU_SYSTEM, CPU_ALL, GAME_SPEED, SPEED, VOLUME, LEVEL, KEEP_MUSIC, FLOAT_BUTTON, INFORMATION };
 +
 +	virtual void menu_deactivated() override;
 +	virtual void populate() override;

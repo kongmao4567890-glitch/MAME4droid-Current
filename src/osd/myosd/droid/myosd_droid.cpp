@@ -30,6 +30,7 @@
 #include <sys/stat.h>
 
 #include <atomic>
+#include <deque>
 #include <mutex>
 #include <chrono>
 #include <string>
@@ -75,6 +76,7 @@ static int myosd_droid_res_height_native = 1;
 extern float myosd_screen_rect[4];
 extern std::atomic<int> myosd_picture_placed;
 extern std::atomic<int> myosd_picture_bottom;
+extern std::atomic<int> myosd_picture_box[4];
 
 //last drawable area reported by Java (0 = none yet)
 static int myosd_droid_area_width = 0;
@@ -143,6 +145,13 @@ static pthread_mutex_t search_mutex = PTHREAD_MUTEX_INITIALIZER;
 static bool myosd_droid_search_requested = false;   // by the list, for the app to see
 static bool myosd_droid_options_requested = false;
 static bool myosd_droid_covers_requested = false;
+static int myosd_droid_page_requested = 0;
+
+// what the app wants from the game while it goes on, and how it is
+static std::deque<int> quick_commands;
+static std::mutex quick_mutex;
+static std::atomic<bool> go_back_wanted{false};
+static std::atomic<int> game_speed{100}, game_speed_reached{100}, game_silent{0};
 static bool myosd_droid_search_pending = false;     // by the app, for the list to take
 static std::string myosd_droid_search_shown;
 static std::string myosd_droid_search_text;
@@ -534,6 +543,18 @@ void myosd_droid_setMyValue(int key, int i, int value) {
         case com_seleuco_mame4droid_Emulator_SIMPLE_UI:
             myosd_droid_simple_ui = value;
             break;
+        case com_seleuco_mame4droid_Emulator_QUICK_COMMAND: {
+            std::lock_guard<std::mutex> const lock(quick_mutex);
+            // of several speeds only the last one counts (above 1000, see mame_ui_manager::handler_ingame)
+            if (!quick_commands.empty() && (1000 <= value) && (1000 <= quick_commands.back()))
+                quick_commands.back() = value;
+            else if (8 > quick_commands.size())
+                quick_commands.push_back(value);
+            break;
+        }
+        case com_seleuco_mame4droid_Emulator_GO_BACK:
+            go_back_wanted = 0 != value;
+            break;
         case com_seleuco_mame4droid_Emulator_EXIT_GAME:
             myosd_droid_exitGame = value;
             keyboard[MYOSD_KEY_ESC] = value ? 0x80: 0;
@@ -664,10 +685,11 @@ int myosd_droid_getMyValue(int key, int i) {
             return myosd_droid_inGame;
         case com_seleuco_mame4droid_Emulator_SEARCH_REQUEST: {
             pthread_mutex_lock(&search_mutex);
-            int const requested = myosd_droid_search_requested ? 1 : myosd_droid_options_requested ? 2 : myosd_droid_covers_requested ? 3 : 0;
+            int const requested = myosd_droid_search_requested ? 1 : myosd_droid_options_requested ? 2 : myosd_droid_covers_requested ? 3 : myosd_droid_page_requested;
             myosd_droid_search_requested = false;
             myosd_droid_options_requested = false;
             myosd_droid_covers_requested = false;
+            myosd_droid_page_requested = 0;
             pthread_mutex_unlock(&search_mutex);
             return requested;
         }
@@ -675,6 +697,14 @@ int myosd_droid_getMyValue(int key, int i) {
             return wanted_revision;
         case com_seleuco_mame4droid_Emulator_PICTURE_PLACED:
             return myosd_picture_placed;
+        case com_seleuco_mame4droid_Emulator_GAME_SPEED:
+            return game_speed;
+        case com_seleuco_mame4droid_Emulator_GAME_SPEED_NOW:
+            return game_speed_reached;
+        case com_seleuco_mame4droid_Emulator_GAME_SILENT:
+            return game_silent;
+        case com_seleuco_mame4droid_Emulator_PICTURE_BOX:
+            return ((0 <= i) && (4 > i)) ? myosd_picture_box[i].load() : 0;
         case com_seleuco_mame4droid_Emulator_PICTURE_BOTTOM:
             return myosd_picture_bottom;
         case com_seleuco_mame4droid_Emulator_COVER_TILT_WANTED:
@@ -1738,6 +1768,30 @@ void myosd_request_options() {
     pthread_mutex_lock(&search_mutex);
     myosd_droid_options_requested = true;
     pthread_mutex_unlock(&search_mutex);
+}
+
+// one of the app's own pages: 4 for the floating button, 5 for the information
+void myosd_request_page(int page) {
+    pthread_mutex_lock(&search_mutex);
+    myosd_droid_page_requested = page;
+    pthread_mutex_unlock(&search_mutex);
+}
+
+int myosd_take_quick_command() {
+    std::lock_guard<std::mutex> const lock(quick_mutex);
+    if (quick_commands.empty())
+        return 0;
+    int const command = quick_commands.front();
+    quick_commands.pop_front();
+    return command;
+}
+
+bool myosd_go_back_wanted() { return go_back_wanted; }
+
+void myosd_tell_game(int speed, int reached, bool silent) {
+    game_speed = speed;
+    game_speed_reached = reached;
+    game_silent = silent ? 1 : 0;
 }
 
 void myosd_request_covers() {
