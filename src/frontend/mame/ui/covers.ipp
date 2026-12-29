@@ -196,7 +196,7 @@ private:
 			done.key = job.key;
 			done.serial = job.serial;
 			done.looked = job.look;
-			done.style = job.design.style;
+			done.style = job.design.look();
 			done.width = job.width;
 			done.height = job.height;
 			bitmap_argb32 copy;

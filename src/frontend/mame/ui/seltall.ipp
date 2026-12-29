@@ -411,7 +411,7 @@ void menu_select_launch::tall_render_front(bitmap_argb32 &dest, cover_design con
 		int const left((width - across) / 2);
 		bitmap_argb32 cover(across, down);
 		tall_draw_front(cover, box, false);
-		int const stripe((std::max)(int((w * 3.4F / 103.0F) + 0.5F), 2));
+		int const stripe(box.stripe ? (std::max)(int((w * 3.4F / 103.0F) + 0.5F), 2) : 0);
 		rgb_t const shell(tall_shell(box.hash)), paper(0xff, 0xef, 0xea, 0xe0), pink(0xff, 0xff, 0x2f, 0xa8), cyan(0xff, 0x28, 0xe0, 0xff);
 		auto const over = [] (rgb_t under, rgb_t color, float coverage) { return tall_mix(under, color, std::clamp(coverage, 0.0F, 1.0F)); };
 		for (int y = 0; dest.height() > y; ++y)
@@ -497,7 +497,7 @@ void menu_select_launch::tall_render_front(bitmap_argb32 &dest, cover_design con
 		return;
 	}
 	bitmap_argb32 front(width, height);
-	tall_draw_front(front, box, true);
+	tall_draw_front(front, box, box.stripe);
 	rgb_t const outline(0x0e, 0x09, 0x06);
 	for (int y = 0; dest.height() > y; ++y)
 	{
@@ -537,7 +537,7 @@ void menu_select_launch::tall_render_side(bitmap_argb32 &dest, cover_design cons
 	if (box.picture.valid())
 	{
 		front.allocate(front_width, front_height);
-		tall_draw_front(front, box, true);
+		tall_draw_front(front, box, box.stripe);
 	}
 	for (int y = 0; height > y; ++y)
 	{
@@ -1370,7 +1370,7 @@ auto menu_select_launch::tall_cover_of(game_driver const *driver, std::string_vi
 		if (cover_loader::kept const *const kept = cover_loader::instance().recall(key))
 		{
 			box.pixels = kept->pixels;
-			box.style = kept->style;
+			box.look = kept->style;
 			box.width = kept->width;
 			box.height = kept->height;
 			box.found = box.looked = kept->found; // (there may be a picture by now if there was none)
@@ -1392,8 +1392,11 @@ auto menu_select_launch::make_tall_texture(std::shared_ptr<cover_pixels const> c
 // what there is of it; and it's asked for if that isn't what is needed
 render_texture *menu_select_launch::tall_front(tall_box &box, game_driver const *driver, int width, int height, int side_width, bool poster)
 {
-	int const style(m_t.style);
-	bool const fits(box.pixels && (box.style == style) && ((box.width * 100) >= (width * 92)) && ((box.width * 100) <= ((width * 140) + 1600)));
+	cover_design design;
+	design.style = m_t.style;
+	design.stripe = palette().flat && ((TALL_FLAT == m_t.style) || (TALL_BOX == m_t.style)); // only the gallery has it
+	int const style(design.style), looks(design.look());
+	bool const fits(box.pixels && (box.look == looks) && ((box.width * 100) >= (width * 92)) && ((box.width * 100) <= ((width * 140) + 1600)));
 	bool const look(driver && (!box.looked || (box.found && !fits)));
 	if (look || (!fits && !box.found && poster))
 	{
@@ -1425,6 +1428,7 @@ render_texture *menu_select_launch::tall_front(tall_box &box, game_driver const 
 			job.side_width = side_width;
 			job.design.hash = box.hash;
 			job.design.style = style;
+			job.design.stripe = design.stripe;
 			job.design.corner = TALL_CORNER * line_height() * float(target_size().second) / float((std::max)(width - (2 * TALL_RIM), 1));
 			if (look)
 				job.folders = m_t.folders;
@@ -1432,7 +1436,7 @@ render_texture *menu_select_launch::tall_front(tall_box &box, game_driver const 
 				job.design.texts = box.texts;
 		}
 	}
-	if (!box.pixels || (box.style != style))
+	if (!box.pixels || (box.look != looks))
 		return nullptr;
 	if (!box.front)
 	{
@@ -1484,10 +1488,10 @@ void menu_select_launch::tall_take_covers()
 			m_t.old_textures.emplace_back(std::move(box.side));
 		box.front = tall_texture();
 		box.side = tall_texture();
-		if (!box.pixels || (box.style != done.style))
+		if (!box.pixels || (box.look != done.style))
 			box.since = std::chrono::steady_clock::now();
 		box.pixels = done.pixels;
-		box.style = done.style;
+		box.look = done.style;
 		box.width = done.width;
 		box.height = done.height;
 		box.texts.reset();
