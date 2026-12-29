@@ -205,6 +205,8 @@ public class Emulator {
 	final static public int PICTURE_PLACED = 97;
 	// (a number that changes) the games there are, 0: on the display, 1: all
 	final static public int COVERS_WANTED = 98;
+	// where the picture of a game that has a place of its own ends, in ten-thousandths of the height
+	final static public int PICTURE_BOTTOM = 99;
 
 	//set str
 	final static public int SAF_PATH = 1;
@@ -301,6 +303,7 @@ public class Emulator {
 
 	private static boolean inMenu = false;
 	private static boolean oldInMenu = false;
+	private static int pictureBottom = -1;
 
 	public static boolean isInGame() {
 		return Emulator.getValue(Emulator.IN_GAME) == 1;
@@ -472,6 +475,17 @@ public class Emulator {
 		//synchronized (lock1) {
 			try {
 				Emulator.inMenu = Emulator.getValue(Emulator.IN_MENU) == 1;
+
+				// the panel below goes along with the picture
+				final int bottom = Emulator.getValue(PICTURE_PLACED) == 1 ? Emulator.getValue(PICTURE_BOTTOM) : -1;
+				if (bottom != pictureBottom || inMenu != oldInMenu) {
+					pictureBottom = bottom;
+					mm.runOnUiThread(new Runnable() {
+						public void run() {
+							if (mm.getInputView() != null) mm.getInputView().updatePanel();
+						}
+					});
+				}
 
 				if (inMenu != oldInMenu) {
 

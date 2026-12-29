@@ -130,6 +130,7 @@ public class PrefsHelper implements OnSharedPreferenceChangeListener {
 	final static public String PREF_DEFINED_CONTROL_LAYOUT_PANEL = "PREF_DEFINED_CONTROL_LAYOUT_PANEL";
 	final static public String PREF_PAD_SKIN = "PREF_PAD_SKIN";
 	final static public String PREF_PAD_NUMBERS = "PREF_PAD_NUMBERS";
+	final static public String PREF_PANEL_FILLED = "PREF_PANEL_FILLED";
 
 	final static public String PREF_DISABLE_RIGHT_STICK = "PREF_DISABLE_RIGHT_STICK";
 	final static public String PREF_CONTROLLER_DISABLE_BUTTONS_IN_FRONTEND = "PREF_CONTROLLER_DISABLE_BUTTONS_IN_FRONTEND";
@@ -718,6 +719,10 @@ public class PrefsHelper implements OnSharedPreferenceChangeListener {
 
 	public int getPadSkin() {
 		return getSharedPreferences().getInt(PREF_PAD_SKIN, 0);
+	}
+
+	public boolean isPanelFilled() {
+		return getSharedPreferences().getBoolean(PREF_PANEL_FILLED, true);
 	}
 
 	public boolean isPadNumbers() {

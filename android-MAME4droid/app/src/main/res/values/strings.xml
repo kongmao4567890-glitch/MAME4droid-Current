@@ -684,9 +684,11 @@
     <string name="pad_stick">Stick</string>
     <string name="pad_button">Button %1$d</string>
     <string name="pad_edit_title">Drag the buttons where you want them</string>
-    <string name="pad_edit_hint">Tap one to choose it; + and - change the size of all numbered buttons</string>
+    <string name="pad_edit_hint">Drag a button, or the space between them to move all</string>
     <string name="pad_edit_chosen">Drag it or use the arrows; + and - change its size</string>
     <string name="pad_edit_corner">In this corner, some phones ignore touches</string>
+    <string name="pref_panel_filled_title">Panel up to the picture</string>
+    <string name="pref_panel_filled_summary">Upright: no black space between the picture and the panel, and the buttons are higher</string>
     <string name="pad_edit_snap">Align</string>
     <string name="pad_edit_undo">Undo</string>
     <string name="pad_edit_reset">Reset</string>

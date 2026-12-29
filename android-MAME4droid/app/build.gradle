@@ -20,8 +20,8 @@ android {
         applicationId "com.seleuco.mame4d2024"
         minSdkVersion 29
         targetSdkVersion 37
-        versionCode 162
-        versionName '1.48.1'
+        versionCode 163
+        versionName '1.49.0'
 
         // installs next to the original app instead of replacing it
         applicationIdSuffix ".zh"

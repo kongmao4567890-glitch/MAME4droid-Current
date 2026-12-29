@@ -251,6 +251,20 @@ public class ControlCustomizer {
 		if (isStick(item.shown)) placeStick();
 	}
 
+	/** All of it together, as far as nothing leaves the display. */
+	private void moveAll(int dx, int dy) {
+		int width = mm.getInputView().getWidth(), height = mm.getInputView().getHeight();
+		for (Item item : items()) {
+			Rect r = item.shown.getRect();
+			dx = Math.max(-r.left, Math.min(width - r.right, dx));
+			dy = Math.max(-r.top, Math.min(height - r.bottom, dy));
+		}
+		for (Item item : items()) {
+			for (InputValue part : item.parts) part.setOffset(part.getXoff() + dx, part.getYoff() + dy);
+		}
+		placeStick();
+	}
+
 	private void resize(int step) {
 		remember();
 		InputValue stick = stick(values());
@@ -374,7 +388,7 @@ public class ControlCustomizer {
 	}
 
 	private boolean can(int action) {
-		return action > DOWN ? (action != UNDO || !undos.isEmpty()) : selected != null;
+		return action != UNDO || !undos.isEmpty();
 	}
 
 	private void act(int action) {
@@ -382,8 +396,13 @@ public class ControlCustomizer {
 		switch (action) {
 			case LEFT: case RIGHT: case UP: case DOWN: {
 				int step = Math.max(1, px(1));
-				Rect r = selected.shown.getRect();
-				moveTo(selected, r.centerX() + (action == LEFT ? -step : action == RIGHT ? step : 0), r.centerY() + (action == UP ? -step : action == DOWN ? step : 0));
+				int dx = action == LEFT ? -step : action == RIGHT ? step : 0, dy = action == UP ? -step : action == DOWN ? step : 0;
+				if (selected == null) {
+					moveAll(dx, dy);
+				} else {
+					Rect r = selected.shown.getRect();
+					moveTo(selected, r.centerX() + dx, r.centerY() + dy);
+				}
 				break;
 			}
 			case SMALLER: resize(-10); break;
@@ -437,7 +456,7 @@ public class ControlCustomizer {
 
 	private final Handler handler = new Handler(Looper.getMainLooper());
 	private int finger = -1, held = -1, downX, downY, fromX, fromY;
-	private boolean cardDragged = false, moved = false;
+	private boolean cardDragged = false, allDragged = false, moved = false;
 
 	// an arrow goes on as long as it is held
 	private final Runnable again = new Runnable() {
@@ -469,7 +488,7 @@ public class ControlCustomizer {
 			case MotionEvent.ACTION_DOWN: {
 				finger = event.getPointerId(0);
 				int x = downX = (int) event.getX(0), y = downY = (int) event.getY(0);
-				moved = cardDragged = false;
+				moved = cardDragged = allDragged = false;
 				held = -1;
 				dragged = null;
 				items();
@@ -493,6 +512,11 @@ public class ControlCustomizer {
 						Rect r = dragged.shown.getRect();
 						fromX = r.centerX();
 						fromY = r.centerY();
+					} else {
+						// between them: all of it goes along
+						allDragged = true;
+						fromX = x;
+						fromY = y;
 					}
 				}
 				mm.getInputView().invalidate();
@@ -508,6 +532,12 @@ public class ControlCustomizer {
 					if (!moved) remember();
 					moved = true;
 					drag(dragged, fromX + dx, fromY + dy);
+				} else if (allDragged) {
+					if (!moved) remember();
+					moved = true;
+					moveAll(downX + dx - fromX, downY + dy - fromY);
+					fromX = downX + dx;
+					fromY = downY + dy;
 				} else if (cardDragged) {
 					moved = true;
 					cardX = fromX + dx;
@@ -539,7 +569,7 @@ public class ControlCustomizer {
 		int action = held;
 		finger = held = -1;
 		dragged = null;
-		cardDragged = false;
+		cardDragged = allDragged = false;
 		guideX = guideY = -1;
 		if (action > DOWN && places[action].contains(x, y)) act(action);
 		mm.getInputView().invalidate();
@@ -589,7 +619,7 @@ public class ControlCustomizer {
 		for (Item item : items) {
 			Rect r = item.shown.getRect();
 			box.set(r);
-			boolean on = item == selected;
+			boolean on = item == selected || allDragged && moved;
 			if (on) canvas.drawRoundRect(box, px(10), px(10), fill(0x26ffd400));
 			canvas.drawRoundRect(box, px(10), px(10), line(0x66000000, px(on ? 4 : 2)));
 			canvas.drawRoundRect(box, px(10), px(10), line(on ? YELLOW : 0x8cffffff, px(on ? 2 : 1)));

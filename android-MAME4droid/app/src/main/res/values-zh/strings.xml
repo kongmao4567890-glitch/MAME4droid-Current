@@ -661,9 +661,11 @@
     <string name="pad_stick">摇杆</string>
     <string name="pad_button">按键 %1$d</string>
     <string name="pad_edit_title">拖动按键来摆放</string>
-    <string name="pad_edit_hint">点一下选中；用加减号调整所有按键的大小</string>
+    <string name="pad_edit_hint">拖按键单独移动，拖空白处整套一起移动</string>
     <string name="pad_edit_chosen">拖动，或用箭头微调；用加减号调整大小</string>
     <string name="pad_edit_corner">太靠角落，手机的边缘防误触可能让它不灵，往里移一点</string>
+    <string name="pref_panel_filled_title">面板接到画面下方</string>
+    <string name="pref_panel_filled_summary">竖屏时面板自动向上铺到画面下沿，不留黑边，按键也更高、更顺手</string>
     <string name="pad_edit_snap">对齐</string>
     <string name="pad_edit_undo">撤销</string>
     <string name="pad_edit_reset">默认</string>

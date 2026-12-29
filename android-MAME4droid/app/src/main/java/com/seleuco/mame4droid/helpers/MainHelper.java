@@ -731,6 +731,12 @@ public class MainHelper {
             boolean showPad = state != TouchController.STATE_SHOWING_NONE && !isPadOutOfTheWay();
             inputView.setVisibility(showPad ? View.VISIBLE : View.GONE);
 
+			// upright with a panel, the picture is at the top and the panel goes up to it
+			if (!Emulator.isPortraitFull()) {
+				FrameLayout.LayoutParams place = (FrameLayout.LayoutParams) emuView.getLayoutParams();
+				place.gravity = (showPad && prefsHelper.isPanelFilled()) ? (Gravity.TOP | Gravity.CENTER_HORIZONTAL) : Gravity.CENTER;
+			}
+
 			// the list of games takes all of the area, or what the controls drawn over it leave
 			Emulator.setValue(Emulator.PORTRAIT_FILL, Emulator.isPortraitFull() && showPad ? 47 : 100);
 

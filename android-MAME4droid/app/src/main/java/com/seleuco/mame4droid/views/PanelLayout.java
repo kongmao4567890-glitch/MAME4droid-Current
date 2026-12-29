@@ -43,4 +43,12 @@ public class PanelLayout extends FrameLayout {
 		}
 		super.onMeasure(widthMeasureSpec, heightMeasureSpec);
 	}
+
+	@Override
+	protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+		super.onLayout(changed, left, top, right, bottom);
+		// the picture may have another size now, and the panel reaches up to it
+		final InputView pad = (InputView) findViewById(R.id.InputView);
+		if (pad != null) pad.post(pad::updatePanel);
+	}
 }

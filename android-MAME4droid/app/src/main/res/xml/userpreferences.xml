@@ -120,6 +120,9 @@
         <PreferenceScreen android:key="padSkin"
 			android:title="@string/opt_pad_skin" android:summary="@string/pref_pad_skin_summary" />
 
+        <CheckBoxPreference android:key="PREF_PANEL_FILLED"
+			android:title="@string/pref_panel_filled_title" android:summary="@string/pref_panel_filled_summary" android:defaultValue="true" />
+
         <PreferenceScreen android:key="customControlLayout"
 			android:title="@string/pref_custom_layout_title" android:summary="@string/pref_custom_layout_summary" />
 

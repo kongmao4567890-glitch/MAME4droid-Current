@@ -74,6 +74,7 @@ static int myosd_droid_res_height_native = 1;
 //in MAME headers, so it is declared here instead of including it)
 extern float myosd_screen_rect[4];
 extern std::atomic<int> myosd_picture_placed;
+extern std::atomic<int> myosd_picture_bottom;
 
 //last drawable area reported by Java (0 = none yet)
 static int myosd_droid_area_width = 0;
@@ -674,6 +675,8 @@ int myosd_droid_getMyValue(int key, int i) {
             return wanted_revision;
         case com_seleuco_mame4droid_Emulator_PICTURE_PLACED:
             return myosd_picture_placed;
+        case com_seleuco_mame4droid_Emulator_PICTURE_BOTTOM:
+            return myosd_picture_bottom;
         case com_seleuco_mame4droid_Emulator_COVER_TILT_WANTED:
             return (steady_ms() - cover_tilt_used) < 500 ? 1 : 0;
         case com_seleuco_mame4droid_Emulator_PREVIEW_WANTED:

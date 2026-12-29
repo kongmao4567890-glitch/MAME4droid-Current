@@ -76,6 +76,9 @@ public class InputValue {
     private int scale = 100;
     private InputValue pivot = null;
 
+    // how far it goes up with the panel
+    private int lift = 0;
+
     private Rect rect = null;
 
     private Rect origRect = null;
@@ -132,6 +135,11 @@ public class InputValue {
         rect = null;
     }
 
+    public void setLift(int lift) {
+        this.lift = lift;
+        rect = null;
+    }
+
     public int getScale() {
         return scale;
     }
@@ -152,7 +160,7 @@ public class InputValue {
             float x = (middle.left + middle.right) / 2f, y = (middle.top + middle.bottom) / 2f, by = scale / 100f;
             r.set(Math.round(x + (r.left - x) * by), Math.round(y + (r.top - y) * by), Math.round(x + (r.right - x) * by), Math.round(y + (r.bottom - y) * by));
         }
-        r.offset(xoff, yoff);
+        r.offset(xoff, yoff - lift);
         return r;
     }
 

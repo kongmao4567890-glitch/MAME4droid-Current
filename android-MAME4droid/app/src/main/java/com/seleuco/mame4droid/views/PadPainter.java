@@ -846,7 +846,8 @@ public final class PadPainter {
 
 	//---------------------------------------------------------------- what all of it lies on
 
-	public void drawPanel(Canvas c, float w, float h) {
+	/** As high as there is room, the upper part of it for what lies on it. */
+	public void drawPanel(Canvas c, float w, float h, float usual) {
 		Random random = new Random(7);
 		c.drawRect(0, 0, w, h, down(0, h, skin.top, skin.bottom));
 		boolean bright = brightness(skin.top) > .5f;
@@ -891,7 +892,7 @@ public final class PadPainter {
 				c.drawRect(0, 0, w, h, around(.5f * w, .5f * h, .75f * w, 0x006e4b1e, 0x006e4b1e, 0x336e4b1e));
 				break;
 			case STRIPES: {
-				float y = .245f * h;
+				float y = 88 * unit;
 				c.drawRect(0, y, w, y + 5 * unit, fill(skin.accent));
 				c.drawRect(0, y + 7 * unit, w, y + 9 * unit, fill(0xffd8b55b));
 				c.drawRect(0, h - 7 * unit, w, h, fill(skin.accent));
@@ -905,7 +906,7 @@ public final class PadPainter {
 				round(c, edge, edge + unit, w - edge, h - edge, 12 * unit, down(edge, h - edge, light(skin.top, .16f), skin.top, skin.bottom));
 				for (float y = edge + 4 * unit; y < h - edge - 4 * unit; y += Math.max(1, .8f * unit))
 					c.drawRect(edge + 3 * unit, y, w - edge - 3 * unit, y + 1, fill(fade(random.nextBoolean() ? 0xffffffff : 0xff000000, .045f * random.nextFloat())));
-				c.drawRect(edge, .247f * h, w - edge, .247f * h + 2 * unit, fill(fade(skin.accent, .85f)));
+				c.drawRect(edge, 89 * unit, w - edge, 91 * unit, fill(fade(skin.accent, .85f)));
 				break;
 			}
 			case HALVES:
@@ -937,6 +938,20 @@ public final class PadPainter {
 				break;
 			}
 		}
+		// slots of a loudspeaker, where there is nothing else
+		float foot = .6f * (h - usual);
+		if (foot > 44 * unit) {
+			float high = Math.min(.3f * foot, 30 * unit), y = h - .46f * foot - high / 2, step = 15 * unit;
+			for (int i = -3; i <= 3; i++) {
+				float x = w / 2 + i * step;
+				c.save();
+				c.rotate(24, x, y + high / 2);
+				round(c, x - 2.8f * unit, y + unit, x + 2.8f * unit, y + high + unit, 2.8f * unit, fill(bright ? 0xa6ffffff : brightness(skin.bottom) < .13f ? 0x1affffff : 0x3dffffff));
+				round(c, x - 2.8f * unit, y, x + 2.8f * unit, y + high, 2.8f * unit, fill(bright ? 0x73000000 : brightness(skin.bottom) < .13f ? 0xff2c2c33 : 0xcc000000));
+				c.restore();
+			}
+		}
+
 		// its upper edge
 		c.drawRect(0, 0, w, Math.max(1, 1.2f * unit), fill(bright ? 0x8cffffff : fade(light(skin.line, .1f), .65f)));
 	}

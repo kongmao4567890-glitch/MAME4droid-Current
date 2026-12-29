@@ -111,7 +111,7 @@ public final class PadSkinDialog {
 		Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
 		Canvas canvas = new Canvas(bitmap);
 		PadPainter painter = new PadPainter(skin, numbers, chinese);
-		painter.drawPanel(canvas, width, height);
+		painter.drawPanel(canvas, width, height, height);
 		for (int i = 0; i < 4; i++) painter.drawPill(canvas, place(PILLS[i], 20, 117, 58, scale), labels[i], false);
 		painter.drawGate(canvas, place(25, 115, 200, 200, scale));
 		painter.drawBall(canvas, place(63, 153, 124, 124, scale));

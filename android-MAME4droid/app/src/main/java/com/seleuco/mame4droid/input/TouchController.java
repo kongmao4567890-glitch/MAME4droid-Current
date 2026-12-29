@@ -582,8 +582,22 @@ public class TouchController implements IController {
 		}
 	}
 
+	private int liftSmall = 0, lift = 0;
+
+	/** Moves all of the pad up as the panel grows: start, coin and the like more than the rest. */
+	public void setLift(int small, int rest) {
+		liftSmall = small;
+		lift = rest;
+		for (InputValue iv : values) {
+			boolean button = iv.getType() == TYPE_BUTTON_RECT || iv.getType() == TYPE_BUTTON_IMG;
+			iv.setLift(button && (iv.getValue() == BTN_START || iv.getValue() == BTN_COIN || iv.getValue() == BTN_EXIT || iv.getValue() == BTN_OPTION) ? small : rest);
+			if (iv.getType() == TYPE_ANALOG_RECT) mm.getInputHandler().getTouchStick().setStickArea(iv.getRect());
+		}
+	}
+
 	public void readControllerValues(int v) {
 		readInputValues(v, values);
+		setLift(liftSmall, lift);
 		fixControllerCoords(values);
 		setButtonsSizes(values);
 		if (mm.getInputHandler().getControlCustomizer() != null)

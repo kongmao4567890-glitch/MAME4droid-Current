@@ -54,6 +54,8 @@ import android.graphics.Paint;
 import android.graphics.Paint.Style;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.animation.ValueAnimator;
+import android.view.View;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
@@ -225,12 +227,62 @@ public class InputView extends ImageView {
 	@Override
 	protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
 		super.onLayout(changed, left, top, right, bottom);
-		if (mm != null) keepGesturesAway();
+		if (mm == null) return;
+		keepGesturesAway();
+		post(this::updatePanel); // (the picture has its place then)
+	}
+
+	//------------------------------------------------------------ the panel reaches up to the picture
+
+	private int gap = 0, gapTo = 0, room = 0;
+	private ValueAnimator slide = null;
+
+	// how much there is between the picture and where the panel usually begins
+	private int getGap() {
+		if (!isPanel() || getVisibility() != VISIBLE || padHeight <= 0 || !mm.getPrefsHelper().isPanelFilled() || !Emulator.isPlaying()) return 0;
+		View picture = mm.getEmuView(), page = (View) getParent();
+		if (picture == null || page == null || page.getHeight() <= 0 || picture.getHeight() <= 0) return 0;
+		int bottom = picture.getBottom();
+		if (Emulator.getValue(Emulator.PICTURE_PLACED) == 1) {
+			// (menus are drawn in all of that view, also below the picture)
+			if (Emulator.isInMenu() && !ControlCustomizer.isEnabled()) return 0;
+			bottom = picture.getTop() + (int) ((long) picture.getHeight() * Emulator.getValue(Emulator.PICTURE_BOTTOM) / 10000);
+		}
+		int free = page.getHeight() - padHeight - bottom;
+		return (free < 4) ? 0 : Math.min(free, page.getHeight() / 2);
+	}
+
+	/** After the picture changed, or a menu came or went. */
+	public void updatePanel() {
+		if (mm == null) return;
+		final int wanted = getGap();
+		if (wanted == gapTo) return;
+		if (slide != null) slide.cancel();
+		gapTo = wanted;
+		room = Math.max(gap, wanted);
+		requestLayout();
+		slide = ValueAnimator.ofInt(gap, wanted);
+		slide.setDuration(200);
+		slide.addUpdateListener(animation -> {
+			setGap((Integer) animation.getAnimatedValue());
+			if (gap == gapTo && room != gap) {
+				room = gap;
+				requestLayout();
+			}
+		});
+		slide.start();
+	}
+
+	private void setGap(int value) {
+		gap = value;
+		mm.getInputHandler().getTouchController().setLift(gap, Math.round(gap * .6f));
+		keepGesturesAway();
+		invalidate();
 	}
 
 	/** Above where the pad usually is: there it only is where something was moved to. */
 	public boolean isAbovePad(float y) {
-		return mm.getMainHelper().getscrOrientation() == Configuration.ORIENTATION_PORTRAIT && y < getHeight() - padHeight;
+		return mm.getMainHelper().getscrOrientation() == Configuration.ORIENTATION_PORTRAIT && y < getHeight() - padHeight - gap;
 	}
 
 	/** Standard View constructor */
@@ -314,11 +366,11 @@ public class InputView extends ImageView {
 			padHeight = (int) (widthSize / desiredAspect);
 
 			// All of the display while things are moved about, or up to the highest of them.
-			int room = Math.max(padHeight, MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.UNSPECIFIED ? padHeight : MeasureSpec.getSize(heightMeasureSpec));
+			int most = Math.max(padHeight, MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.UNSPECIFIED ? padHeight : MeasureSpec.getSize(heightMeasureSpec));
 			int top = 0;
 			ArrayList<InputValue> data = mm.getInputHandler().getTouchController().getAllInputData();
 			if (ControlCustomizer.isEnabled()) {
-				top = padHeight - room;
+				top = padHeight - most;
 			} else if (data != null) {
 				float scale = (float) widthSize / (float) w;
 				for (InputValue v : data) {
@@ -327,7 +379,7 @@ public class InputView extends ImageView {
 					if (r.width() > 0) top = Math.min(top, r.top);
 				}
 			}
-			heightSize = Math.min(room, padHeight - top);
+			heightSize = Math.min(most, padHeight + Math.max(-top, room));
 		}
 
 		// Set the final calculated dimensions for this view.
@@ -397,11 +449,12 @@ public class InputView extends ImageView {
 		if (mm == null) return;
 
 		if (isPanel()) {
-			final int height = Math.min(padHeight, getHeight());
+			// (it slides: its lower end is outside until it's all the way up)
+			final int height = Math.min(padHeight + Math.max(gap, gapTo), getHeight());
 			if (getWidth() > 0 && height > 0) {
-				if (!fits(panel, getWidth(), height))
-					panel = paint(getWidth(), height, (c, r) -> painter.drawPanel(c, r.width(), r.height()));
-				canvas.drawBitmap(panel, 0, getHeight() - height, null);
+				if (panel == null || panel.getWidth() != getWidth() || panel.getHeight() < height)
+					panel = paint(getWidth(), height, (c, r) -> painter.drawPanel(c, r.width(), r.height(), padHeight));
+				canvas.drawBitmap(panel, 0, getHeight() - padHeight - gap, null);
 			}
 		}
 
