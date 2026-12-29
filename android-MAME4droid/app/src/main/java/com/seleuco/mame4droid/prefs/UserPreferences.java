@@ -501,6 +501,9 @@ public class UserPreferences extends PreferenceActivity implements OnSharedPrefe
 				ControlCustomizer.setEnabled(true);
 				finish();
 			}
+			else if (pref.getKey().equals("padSkin")) {
+				com.seleuco.mame4droid.helpers.PadSkinDialog.show(this, null, null);
+			}
 			else if (pref.getKey().equals("defaultControlLayout")) {
 
 				 AlertDialog.Builder builder = new AlertDialog.Builder(this);
@@ -511,6 +514,7 @@ public class UserPreferences extends PreferenceActivity implements OnSharedPrefe
 		    					SharedPreferences.Editor editor =  settings.edit();
 		    					editor.putString(PrefsHelper.PREF_DEFINED_CONTROL_LAYOUT, null);
 		    					editor.putString(PrefsHelper.PREF_DEFINED_CONTROL_LAYOUT_P, null);
+		    					editor.putString(PrefsHelper.PREF_DEFINED_CONTROL_LAYOUT_PANEL, null);
 		    					editor.commit();
 		    	           }
 		    	       })

@@ -160,6 +160,13 @@ public class InputHandler implements OnTouchListener, OnKeyListener {
 			return true;
 		}
 
+		if (ControlCustomizer.isEnabled()) {
+			if (keyCode == KeyEvent.KEYCODE_BACK) {
+				if (event.getAction() == KeyEvent.ACTION_UP) controlCustomizer.finish(true);
+				return true;
+			}
+		}
+
 		// 1. Give priority to gamepads and arcade sticks
 		if(gameController.handleGameController(keyCode,event,digital_data))
 			return true;
@@ -207,6 +214,11 @@ public class InputHandler implements OnTouchListener, OnKeyListener {
 				controlCustomizer.handleMotion(event);
 				return true;
 			}
+
+			// buttons that were moved up lie over the picture: what is between them belongs to that
+			if (event.getActionMasked() == MotionEvent.ACTION_DOWN && mm.getInputView().isAbovePad(event.getY()) &&
+				!touchController.isOnControl((int) event.getX(), (int) event.getY()))
+				return false;
 
 			if (touchController.isHandledStick() &&
 				mm.getPrefsHelper().getControllerType() != PrefsHelper.PREF_DIGITAL_DPAD &&

@@ -44,16 +44,13 @@
 
 package com.seleuco.mame4droid.input;
 
-import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.Point;
 import android.graphics.Rect;
-import android.graphics.drawable.BitmapDrawable;
 import android.view.MotionEvent;
 
 import com.seleuco.mame4droid.Emulator;
 import com.seleuco.mame4droid.MAME4droid;
-import com.seleuco.mame4droid.R;
 import com.seleuco.mame4droid.helpers.PrefsHelper;
 
 public class TouchStick implements IController {
@@ -62,6 +59,7 @@ public class TouchStick implements IController {
 
 	Rect rStickArea = new Rect();
 	Rect stickPos = new Rect();
+	private final Rect digitalPos = new Rect();
 
 	Point ptCur = new Point();
 	Point ptCenter = new Point();
@@ -80,10 +78,6 @@ public class TouchStick implements IController {
 	int motion_pid = -1;
 	int haptic_sector = STICK_NONE;
 
-	static BitmapDrawable inner_img = null;
-	static BitmapDrawable outer_img = null;
-	static BitmapDrawable stick_images[] = null;
-
 	protected MAME4droid mm = null;
 
 	final public float rad2degree(float r) {
@@ -92,24 +86,6 @@ public class TouchStick implements IController {
 
 	public void setMAME4droid(MAME4droid value) {
 		mm = value;
-		if (mm == null) return;
-
-		// Cache drawable resources globally to prevent allocations during render loops
-		if (inner_img == null) inner_img = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.stick_inner);
-		if (outer_img == null) outer_img = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.stick_outer);
-
-		if (stick_images == null) {
-			stick_images = new BitmapDrawable[9];
-			stick_images[IController.STICK_DOWN] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.stick_down);
-			stick_images[IController.STICK_DOWN_LEFT] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.stick_down_left);
-			stick_images[IController.STICK_DOWN_RIGHT] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.stick_down_right);
-			stick_images[IController.STICK_LEFT] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.stick_left);
-			stick_images[IController.STICK_NONE] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.stick_none);
-			stick_images[IController.STICK_RIGHT] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.stick_right);
-			stick_images[IController.STICK_UP] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.stick_up);
-			stick_images[IController.STICK_UP_LEFT] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.stick_up_left);
-			stick_images[IController.STICK_UP_RIGHT] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.stick_up_right);
-		}
 	}
 
 	public int getMotionPid() {
@@ -405,28 +381,23 @@ public class TouchStick implements IController {
 
 	public void draw(Canvas canvas) {
 		TiltSensor tiltSensor = mm.getInputHandler().getTiltSensor();
-		int orientation = mm.getMainHelper().getscrOrientation();
 
 		if (mm.getPrefsHelper().getControllerType() == PrefsHelper.PREF_ANALOG_STICK && !tiltSensor.isEnabled()) {
 
-			if (orientation == Configuration.ORIENTATION_LANDSCAPE ||
-				(orientation == Configuration.ORIENTATION_PORTRAIT && Emulator.isPortraitFull())) {
-				outer_img.setBounds(rStickArea);
-				outer_img.setAlpha(mm.getMainHelper().getControllerAlpha());
-				outer_img.draw(canvas);
-			}
-
-			inner_img.setBounds(stickPos);
-			inner_img.setAlpha(mm.getMainHelper().getControllerAlpha());
-			inner_img.draw(canvas);
+			mm.getInputView().drawStick(canvas, rStickArea, stickPos);
 
 		} else if (mm.getPrefsHelper().getControllerType() == PrefsHelper.PREF_DIGITAL_STICK ||
 			(mm.getPrefsHelper().getControllerType() == PrefsHelper.PREF_ANALOG_STICK && tiltSensor.isEnabled())) {
 
-			int currentState = mm.getInputHandler().getTouchController().getStick_state();
-			stick_images[currentState].setBounds(rStickArea);
-			stick_images[currentState].setAlpha(mm.getMainHelper().getControllerAlpha());
-			stick_images[currentState].draw(canvas);
+			// as far to a side as the other one goes
+			int state = mm.getInputHandler().getTouchController().getStick_state();
+			boolean slant = state == STICK_UP_LEFT || state == STICK_UP_RIGHT || state == STICK_DOWN_LEFT || state == STICK_DOWN_RIGHT;
+			float far = (slant ? .135f : .19f) * rStickArea.width();
+			int dx = (state == STICK_LEFT || state == STICK_UP_LEFT || state == STICK_DOWN_LEFT) ? -1 : (state == STICK_RIGHT || state == STICK_UP_RIGHT || state == STICK_DOWN_RIGHT) ? 1 : 0;
+			int dy = (state == STICK_UP || state == STICK_UP_LEFT || state == STICK_UP_RIGHT) ? -1 : (state == STICK_DOWN || state == STICK_DOWN_LEFT || state == STICK_DOWN_RIGHT) ? 1 : 0;
+			int left = ptCenter.x - stickWidth / 2 + Math.round(dx * far), top = ptCenter.y - stickHeight / 2 + Math.round(dy * far);
+			digitalPos.set(left, top, left + stickWidth, top + stickHeight);
+			mm.getInputView().drawStick(canvas, rStickArea, digitalPos);
 		}
 
 		if (Emulator.isDebug()) {

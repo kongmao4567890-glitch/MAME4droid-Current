@@ -127,6 +127,9 @@ public class PrefsHelper implements OnSharedPreferenceChangeListener {
 
 	final static public String PREF_DEFINED_CONTROL_LAYOUT = "PREF_DEFINED_CONTROL_LAYOUT";
 	final static public String PREF_DEFINED_CONTROL_LAYOUT_P = "PREF_DEFINED_CONTROL_LAYOUT_P";
+	final static public String PREF_DEFINED_CONTROL_LAYOUT_PANEL = "PREF_DEFINED_CONTROL_LAYOUT_PANEL";
+	final static public String PREF_PAD_SKIN = "PREF_PAD_SKIN";
+	final static public String PREF_PAD_NUMBERS = "PREF_PAD_NUMBERS";
 
 	final static public String PREF_DISABLE_RIGHT_STICK = "PREF_DISABLE_RIGHT_STICK";
 	final static public String PREF_CONTROLLER_DISABLE_BUTTONS_IN_FRONTEND = "PREF_CONTROLLER_DISABLE_BUTTONS_IN_FRONTEND";
@@ -701,6 +704,24 @@ public class PrefsHelper implements OnSharedPreferenceChangeListener {
 		SharedPreferences.Editor editor = getSharedPreferences().edit();
 		editor.putString(PREF_DEFINED_CONTROL_LAYOUT_P, value);
 		editor.commit();
+	}
+
+	public String getDefinedControlLayoutPanel() {
+		return getSharedPreferences().getString(PREF_DEFINED_CONTROL_LAYOUT_PANEL, null);
+	}
+
+	public void setDefinedControlLayoutPanel(String value) {
+		SharedPreferences.Editor editor = getSharedPreferences().edit();
+		editor.putString(PREF_DEFINED_CONTROL_LAYOUT_PANEL, value);
+		editor.commit();
+	}
+
+	public int getPadSkin() {
+		return getSharedPreferences().getInt(PREF_PAD_SKIN, 0);
+	}
+
+	public boolean isPadNumbers() {
+		return getSharedPreferences().getBoolean(PREF_PAD_NUMBERS, false);
 	}
 
 	public boolean isTiltSensorEnabled() {

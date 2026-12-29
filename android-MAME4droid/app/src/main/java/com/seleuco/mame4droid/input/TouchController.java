@@ -204,6 +204,16 @@ public class TouchController implements IController {
 		return null;
 	}
 
+	/** Something that can be pressed is there. */
+	public boolean isOnControl(int x, int y) {
+		for (InputValue iv : values) {
+			int type = iv.getType();
+			if ((type == TYPE_BUTTON_RECT || type == TYPE_STICK_RECT || type == TYPE_ANALOG_RECT) && iv.getRect().contains(x, y) && isHandledTouchItem(iv))
+				return true;
+		}
+		return false;
+	}
+
 	public boolean handleTouchController(MotionEvent event, int[] digital_data) {
 		boolean handled = false;
 

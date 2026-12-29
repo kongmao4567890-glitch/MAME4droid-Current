@@ -64,9 +64,6 @@ public class InputValue {
     private int ax = 0;
     private int ay = 0;
 
-    private int xoff_tmp = 0;
-    private int yoff_tmp = 0;
-
     private int xoff = 0;
     private int yoff = 0;
 
@@ -74,6 +71,10 @@ public class InputValue {
     private int sz_y1;
     private int sz_x2;
     private int sz_y2;
+
+    // its size in percent, about the middle of another one if it belongs to that
+    private int scale = 100;
+    private InputValue pivot = null;
 
     private Rect rect = null;
 
@@ -122,33 +123,42 @@ public class InputValue {
     public void setOffset(int xoff, int yoff) {
         this.xoff = xoff;
         this.yoff = yoff;
-        xoff_tmp = 0;
-        yoff_tmp = 0;
         rect = null;
     }
 
-    public void setOffsetTMP(int xoff_tmp, int yoff_tmp) {
-        this.xoff_tmp = xoff_tmp;
-        this.yoff_tmp = yoff_tmp;
+    public void setScale(int scale, InputValue pivot) {
+        this.scale = Math.max(40, Math.min(250, scale));
+        this.pivot = (pivot == this) ? null : pivot;
         rect = null;
     }
 
-    public void commitChanges() {
-        xoff += xoff_tmp;
-        yoff += yoff_tmp;
-        xoff_tmp = 0;
-        yoff_tmp = 0;
+    public int getScale() {
+        return scale;
+    }
+
+    // where it is before it was moved and sized
+    private Rect place(float dx, float dy, int ax, int ay) {
+        return new Rect((int) (o_x1 * dx) + ax + (int) (sz_x1 * dx),
+                (int) (o_y1 * dy) + ay + (int) (sz_y1 * dy),
+                (int) (o_x2 * dx) + ax + (int) (sz_x2 * dx),
+                (int) (o_y2 * dy) + ay + (int) (sz_y2 * dy));
+    }
+
+    /** Where it would be in a view of another size. */
+    public Rect getRect(float dx, float dy, int ax, int ay) {
+        Rect r = place(dx, dy, ax, ay);
+        if (scale != 100) {
+            Rect middle = (pivot != null) ? pivot.place(dx, dy, ax, ay) : r;
+            float x = (middle.left + middle.right) / 2f, y = (middle.top + middle.bottom) / 2f, by = scale / 100f;
+            r.set(Math.round(x + (r.left - x) * by), Math.round(y + (r.top - y) * by), Math.round(x + (r.right - x) * by), Math.round(y + (r.bottom - y) * by));
+        }
+        r.offset(xoff, yoff);
+        return r;
     }
 
     public Rect getRect() {
-        if (rect == null) {
-            rect =
-                    new Rect((int) (o_x1 * dx) + (int) (ax * 1) + xoff + xoff_tmp + (int) (sz_x1 * dx),
-                            (int) (o_y1 * dy) + (int) (ay * 1) + yoff + yoff_tmp + (int) (sz_y1 * dy),
-                            (int) (o_x2 * dx) + (int) (ax * 1) + xoff + xoff_tmp + (int) (sz_x2 * dx),
-                            (int) (o_y2 * dy) + (int) (ay * 1) + yoff + yoff_tmp + (int) (sz_y2 * dy)
-                    );
-        }
+        if (rect == null)
+            rect = getRect(dx, dy, ax, ay);
         return rect;
     }
 
@@ -166,14 +176,6 @@ public class InputValue {
 
     public int getValue() {
         return value;
-    }
-
-    public int getXoff_tmp() {
-        return xoff_tmp;
-    }
-
-    public int getYoff_tmp() {
-        return yoff_tmp;
     }
 
     public int getXoff() {

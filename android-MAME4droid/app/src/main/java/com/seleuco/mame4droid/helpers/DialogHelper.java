@@ -60,7 +60,7 @@ import android.view.View;
 import com.seleuco.mame4droid.Emulator;
 import com.seleuco.mame4droid.MAME4droid;
 import com.seleuco.mame4droid.R;
-import com.seleuco.mame4droid.input.ControlCustomizer;
+import com.seleuco.mame4droid.input.TouchController;
 import com.seleuco.mame4droid.input.GameController;
 import com.seleuco.mame4droid.views.IEmuView;
 
@@ -76,7 +76,6 @@ public class DialogHelper {
 	public final static int DIALOG_INFO = 3;
 	public final static int DIALOG_OPTIONS = 5;
 	public final static int DIALOG_FULLSCREEN = 7;
-	public final static int DIALOG_FINISH_CUSTOM_LAYOUT = 10;
 	public final static int DIALOG_EMU_RESTART = 11;
 	public final static int DIALOG_NO_PERMISSIONS = 12;
 	public final static int DIALOG_ROMs = 13;
@@ -103,37 +102,6 @@ public class DialogHelper {
 		Dialog dialog;
 		AlertDialog.Builder builder = new AlertDialog.Builder(mm);
 		switch (id) {
-			case DIALOG_FINISH_CUSTOM_LAYOUT:
-
-				builder.setMessage(mm.getString(R.string.dlg_save_changes))
-					.setCancelable(false)
-					.setPositiveButton(mm.getString(R.string.yes), new DialogInterface.OnClickListener() {
-						public void onClick(DialogInterface dialog, int id) {
-							DialogHelper.savedDialog = DIALOG_NONE;
-							mm.removeDialog(DIALOG_FINISH_CUSTOM_LAYOUT);
-							ControlCustomizer.setEnabled(false);
-							mm.getInputHandler().getControlCustomizer().saveDefinedControlLayout();
-							mm.getEmuView().setVisibility(View.VISIBLE);
-							mm.getEmuView().requestFocus();
-							Emulator.resume();
-							mm.getInputView().invalidate();
-						}
-					})
-					.setNegativeButton(mm.getString(R.string.no), new DialogInterface.OnClickListener() {
-						public void onClick(DialogInterface dialog, int id) {
-							DialogHelper.savedDialog = DIALOG_NONE;
-							mm.removeDialog(DIALOG_FINISH_CUSTOM_LAYOUT);
-							ControlCustomizer.setEnabled(false);
-							mm.getInputHandler().getControlCustomizer().discardDefinedControlLayout();
-							mm.getEmuView().setVisibility(View.VISIBLE);
-							mm.getEmuView().requestFocus();
-							Emulator.resume();
-							mm.getInputView().invalidate();
-						}
-					});
-				dialog = builder.create();
-				break;
-
 			case DIALOG_ROMs:
 
 				builder.setMessage(mm.getString(R.string.dlg_roms_message))
@@ -245,6 +213,8 @@ public class DialogHelper {
 				final String sNetplay = mm.getString(R.string.netplay);
 				final String sSettings = mm.getString(R.string.opt_settings);
 				final String sKeyboard = mm.getString(R.string.opt_keyboard);
+				final String sPadLayout = mm.getString(R.string.opt_pad_layout);
+				final String sPadSkin = mm.getString(R.string.opt_pad_skin);
 				final String sSearch = mm.getString(R.string.opt_search);
 
 				final boolean saveload = Emulator.isInGameButNotInMenu() && Emulator.getValue(Emulator.PAUSE)!=1;
@@ -273,6 +243,10 @@ public class DialogHelper {
 				items.add(sNetplay);
 				items.add(sSettings);
 				if (!notKeyboard) items.add(sKeyboard);
+				if (mm.getInputHandler().getTouchController().getState() == TouchController.STATE_SHOWING_CONTROLLER) {
+					items.add(sPadLayout);
+					items.add(sPadSkin);
+				}
 
 				builder.setCancelable(true);
 				final int[] icons = new int[items.size()];
@@ -285,6 +259,8 @@ public class DialogHelper {
 						: item.equals(sSave) ? R.drawable.ic_save
 						: item.equals(sNetplay) ? R.drawable.ic_netplay
 						: item.equals(sKeyboard) ? R.drawable.ic_keyboard
+						: item.equals(sPadLayout) ? R.drawable.ic_move
+						: item.equals(sPadSkin) ? R.drawable.ic_palette
 						: R.drawable.ic_settings;
 				}
 				builder.setAdapter(new ArrayAdapter<String>(mm, R.layout.option_item, items) {
@@ -322,6 +298,10 @@ public class DialogHelper {
 						} else if (item.equals(sKeyboard)) {
 							((IEmuView) mm.getEmuView()).showSoftKeyboard();
 							Emulator.resume();
+						} else if (item.equals(sPadLayout)) {
+							mm.getInputHandler().getControlCustomizer().start();
+						} else if (item.equals(sPadSkin)) {
+							PadSkinDialog.show(mm, () -> mm.getInputView().updateSkin(), () -> Emulator.resume());
 						}
 						Emulator.setInOptions(false);
 
@@ -411,8 +391,6 @@ public class DialogHelper {
 			DialogHelper.savedDialog = DIALOG_FULLSCREEN;
 		} else if (id == DIALOG_ROMs) {
 			DialogHelper.savedDialog = DIALOG_ROMs;
-		} else if (id == DIALOG_FINISH_CUSTOM_LAYOUT) {
-			DialogHelper.savedDialog = DIALOG_FINISH_CUSTOM_LAYOUT;
 		} else if (id == DIALOG_EMU_RESTART) {
 			Emulator.pause();
 		} else if (id == DIALOG_NO_PERMISSIONS) {
@@ -422,10 +400,6 @@ public class DialogHelper {
 	}
 
 	public void removeDialogs() {
-		if (savedDialog == DIALOG_FINISH_CUSTOM_LAYOUT) {
-			mm.removeDialog(DIALOG_FINISH_CUSTOM_LAYOUT);
-			DialogHelper.savedDialog = DIALOG_NONE;
-		}
 	}
 
 	public void showMessage(String message, DialogInterface.OnClickListener okListener) {

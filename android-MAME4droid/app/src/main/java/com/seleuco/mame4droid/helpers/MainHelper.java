@@ -687,6 +687,8 @@ public class MainHelper {
 
         updateEmuValues();
 
+        inputView.updateSkin();
+
         if (prefsHelper.isTiltSensorEnabled())
             inputHandler.getTiltSensor().enable();
         else
@@ -738,19 +740,12 @@ public class MainHelper {
                     inputHandler.getTouchController()
                             .readControllerValues(R.raw.controller_portrait_full);
                 } else {
-                    inputView.setImageDrawable(mm.getResources().getDrawable(
-                            R.drawable.back_portrait));
+                    inputView.setImageDrawable(null);
                     inputHandler.getTouchController()
                             .readControllerValues(R.raw.controller_portrait);
                 }
             }
 
-            if (ControlCustomizer.isEnabled() && !Emulator.isPortraitFull()) {
-                ControlCustomizer.setEnabled(false);
-                mm.getDialogHelper()
-                        .setInfoMsg(mm.getString(R.string.layout_custom_fullscreen_only));
-                mm.showDialog(DialogHelper.DIALOG_INFO);
-            }
         } else {
             ((IEmuView) emuView).setScaleType(mm.getPrefsHelper()
                     .getLandscapeScaleMode());

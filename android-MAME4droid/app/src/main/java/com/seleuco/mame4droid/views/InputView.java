@@ -53,6 +53,7 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Paint.Style;
 import android.graphics.Rect;
+import android.graphics.RectF;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
@@ -93,11 +94,16 @@ public class InputView extends ImageView {
 	protected float dx = 1;
 	protected float dy = 1;
 
-	// Static arrays to hold drawable resources for the stick and buttons.
-	// 'static' is used as an optimization so these images are loaded only ONCE for the
-	// entire application lifecycle, not every time a new game is started.
-	static BitmapDrawable stick_images[] = null;
-	static BitmapDrawable btns_images[][] = null;
+	// What the pad looks like, and what was drawn of it so far: each part is painted once for its size.
+	private PadPainter painter = null;
+	private int skin = -1;
+	private final Bitmap[][] buttons = new Bitmap[IController.NUM_BUTTONS][2];
+	private final Bitmap[] crosses = new Bitmap[9];
+	private Bitmap panel = null, gate = null, ball = null;
+	private final Paint image = new Paint(Paint.FILTER_BITMAP_FLAG);
+
+	// Upright, the pad is as high as its layout, and higher if something was moved up from there.
+	private int padHeight = 0;
 
 	/**
 	 * Sets the main application context and initializes the view's resources.
@@ -106,54 +112,103 @@ public class InputView extends ImageView {
 	 */
 	public void setMAME4droid(MAME4droid mm) {
 		this.mm = mm;
-		if (mm == null) return;
+		if (mm != null) updateSkin();
+	}
 
-		// Lazily initialize the stick images. This block runs only once.
-		if (stick_images == null) {
-			stick_images = new BitmapDrawable[9]; // 8 directions + neutral
-			stick_images[IController.STICK_DOWN] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.dpad_down);
-			stick_images[IController.STICK_DOWN_LEFT] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.dpad_down_left);
-			stick_images[IController.STICK_DOWN_RIGHT] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.dpad_down_right);
-			stick_images[IController.STICK_LEFT] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.dpad_left);
-			stick_images[IController.STICK_NONE] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.dpad_none);
-			stick_images[IController.STICK_RIGHT] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.dpad_right);
-			stick_images[IController.STICK_UP] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.dpad_up);
-			stick_images[IController.STICK_UP_LEFT] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.dpad_up_left);
-			stick_images[IController.STICK_UP_RIGHT] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.dpad_up_right);
+	/** Takes the skin from the settings. */
+	public void updateSkin() {
+		int wanted = 2 * mm.getPrefsHelper().getPadSkin() + (mm.getPrefsHelper().isPadNumbers() ? 1 : 0);
+		if (painter != null && skin == wanted) return;
+		skin = wanted;
+		painter = new PadPainter(skin / 2, (skin & 1) != 0, mm.getResources().getBoolean(R.bool.chinese));
+		for (Bitmap[] states : buttons) states[0] = states[1] = null;
+		java.util.Arrays.fill(crosses, null);
+		panel = gate = ball = null;
+		invalidate();
+	}
+
+	private static boolean fits(Bitmap bitmap, int width, int height) {
+		return bitmap != null && bitmap.getWidth() == width && bitmap.getHeight() == height;
+	}
+
+	private interface Drawing {
+		void draw(Canvas canvas, RectF place);
+	}
+
+	private static Bitmap paint(int width, int height, Drawing drawing) {
+		Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+		drawing.draw(new Canvas(bitmap), new RectF(0, 0, width, height));
+		return bitmap;
+	}
+
+	private void put(Canvas canvas, Bitmap bitmap, Rect r) {
+		image.setAlpha(mm.getMainHelper().getControllerAlpha());
+		canvas.drawBitmap(bitmap, r.left, r.top, image);
+	}
+
+	private static final int[] NUMBERS = { 4, 3, 1, 2, 5, 6, 0, 0, 0, 0, 7, 8 }; // of IController.BTN_*
+
+	private String label(int button) {
+		return mm.getString(button == IController.BTN_EXIT ? R.string.pad_exit : button == IController.BTN_OPTION ? R.string.pad_option
+			: button == IController.BTN_COIN ? R.string.pad_coin : R.string.pad_start);
+	}
+
+	public String getButtonName(int button) {
+		if (NUMBERS[button] == 0) return label(button);
+		String name = mm.getString(R.string.pad_button, NUMBERS[button]), sign = painter.getLabel(NUMBERS[button]);
+		return sign.equals(String.valueOf(NUMBERS[button])) ? name : name + "  " + sign;
+	}
+
+	private void drawButton(Canvas canvas, final int button, final int state, Rect r) {
+		int width = r.width(), height = r.height();
+		if (width <= 0 || height <= 0) return;
+		if (!fits(buttons[button][state], width, height)) {
+			final boolean pressed = state == IController.BTN_PRESS_STATE;
+			buttons[button][state] = paint(width, height, (c, place) -> {
+				if (NUMBERS[button] != 0) painter.drawButton(c, place, NUMBERS[button], pressed);
+				else painter.drawPill(c, place, label(button), pressed);
+			});
 		}
+		put(canvas, buttons[button][state], r);
+	}
 
-		// Lazily initialize the button images. This block also runs only once.
-		if (btns_images == null) {
-			btns_images = new BitmapDrawable[IController.NUM_BUTTONS][2]; // For each button, 2 states: pressed and not pressed.
+	// up, right, down, left as bits, for IController.STICK_*
+	private static final int[] DIRECTIONS = { 0, 1 | 8, 1, 1 | 2, 8, 2, 4 | 8, 4, 4 | 2 };
 
-			// Load drawables for button A (normal and pressed states)
-			btns_images[IController.BTN_1][IController.BTN_NO_PRESS_STATE] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.button_1);
-			btns_images[IController.BTN_1][IController.BTN_PRESS_STATE] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.button_1_press);
+	private void drawCross(Canvas canvas, final int state, Rect r) {
+		int width = r.width(), height = r.height();
+		if (width <= 0 || height <= 0) return;
+		if (!fits(crosses[state], width, height))
+			crosses[state] = paint(width, height, (c, place) -> painter.drawCross(c, place, DIRECTIONS[state]));
+		put(canvas, crosses[state], r);
+	}
 
-			// ... and so on for all other buttons (B, C, D, E, F, G, H, Exit, Option, Start, Coin) ...
-			btns_images[IController.BTN_2][IController.BTN_NO_PRESS_STATE] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.button_2);
-			btns_images[IController.BTN_2][IController.BTN_PRESS_STATE] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.button_2_press);
-			btns_images[IController.BTN_3][IController.BTN_NO_PRESS_STATE] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.button_3);
-			btns_images[IController.BTN_3][IController.BTN_PRESS_STATE] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.button_3_press);
-			btns_images[IController.BTN_4][IController.BTN_NO_PRESS_STATE] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.button_4);
-			btns_images[IController.BTN_4][IController.BTN_PRESS_STATE] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.button_4_press);
-			btns_images[IController.BTN_5][IController.BTN_NO_PRESS_STATE] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.button_5);
-			btns_images[IController.BTN_5][IController.BTN_PRESS_STATE] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.button_5_press);
-			btns_images[IController.BTN_6][IController.BTN_NO_PRESS_STATE] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.button_6);
-			btns_images[IController.BTN_6][IController.BTN_PRESS_STATE] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.button_6_press);
-			btns_images[IController.BTN_7][IController.BTN_NO_PRESS_STATE] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.button_7);
-			btns_images[IController.BTN_7][IController.BTN_PRESS_STATE] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.button_7_press);
-			btns_images[IController.BTN_8][IController.BTN_NO_PRESS_STATE] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.button_8);
-			btns_images[IController.BTN_8][IController.BTN_PRESS_STATE] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.button_8_press);
-			btns_images[IController.BTN_EXIT][IController.BTN_NO_PRESS_STATE] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.button_exit);
-			btns_images[IController.BTN_EXIT][IController.BTN_PRESS_STATE] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.button_exit_press);
-			btns_images[IController.BTN_OPTION][IController.BTN_NO_PRESS_STATE] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.button_option);
-			btns_images[IController.BTN_OPTION][IController.BTN_PRESS_STATE] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.button_option_press);
-			btns_images[IController.BTN_START][IController.BTN_NO_PRESS_STATE] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.button_start);
-			btns_images[IController.BTN_START][IController.BTN_PRESS_STATE] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.button_start_press);
-			btns_images[IController.BTN_COIN][IController.BTN_NO_PRESS_STATE] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.button_coin);
-			btns_images[IController.BTN_COIN][IController.BTN_PRESS_STATE] = (BitmapDrawable) mm.getResources().getDrawable(R.drawable.button_coin_press);
-		}
+	/** The stick with what it moves in. */
+	public void drawStick(Canvas canvas, Rect area, Rect place) {
+		if (area.width() <= 0 || area.height() <= 0 || place.width() <= 0 || place.height() <= 0) return;
+		if (!fits(gate, area.width(), area.height()))
+			gate = paint(area.width(), area.height(), (c, r) -> painter.drawGate(c, r));
+		if (!fits(ball, place.width(), place.height()))
+			ball = paint(place.width(), place.height(), (c, r) -> painter.drawBall(c, r));
+		put(canvas, gate, area);
+		put(canvas, ball, place);
+	}
+
+	/** Upright with a panel below the picture, and not over it. */
+	public boolean isPanel() {
+		return mm.getMainHelper().getscrOrientation() == Configuration.ORIENTATION_PORTRAIT && !Emulator.isPortraitFull();
+	}
+
+	/** The height of the panel for a display that wide, which the picture leaves free. */
+	public int getPanelHeight(int width) {
+		if (mm == null || !isPanel()) return 0;
+		Rect main = mm.getInputHandler().getTouchController().getMainRect();
+		return (main == null || main.width() <= 0) ? 0 : (int) (width / ((float) main.width() / (float) main.height()));
+	}
+
+	/** Above where the pad usually is: there it only is where something was moved to. */
+	public boolean isAbovePad(float y) {
+		return mm.getMainHelper().getscrOrientation() == Configuration.ORIENTATION_PORTRAIT && y < getHeight() - padHeight;
 	}
 
 	/** Standard View constructor */
@@ -234,40 +289,27 @@ public class InputView extends ImageView {
 			// Calculate height based on width to maintain the aspect ratio.
 			float desiredAspect = (float) w / (float) h;
 			widthSize = mm.getWindowManager().getDefaultDisplay().getWidth();
-			heightSize = (int) (widthSize / desiredAspect);
+			padHeight = (int) (widthSize / desiredAspect);
+
+			// All of the display while things are moved about, or up to the highest of them.
+			int room = Math.max(padHeight, MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.UNSPECIFIED ? padHeight : MeasureSpec.getSize(heightMeasureSpec));
+			int top = 0;
+			ArrayList<InputValue> data = mm.getInputHandler().getTouchController().getAllInputData();
+			if (ControlCustomizer.isEnabled()) {
+				top = padHeight - room;
+			} else if (data != null) {
+				float scale = (float) widthSize / (float) w;
+				for (InputValue v : data) {
+					if (v.getType() != TouchController.TYPE_BUTTON_IMG && v.getType() != TouchController.TYPE_ANALOG_RECT && v.getType() != TouchController.TYPE_STICK_IMG) continue;
+					Rect r = v.getRect(scale, (float) padHeight / (float) h, 0, 0);
+					if (r.width() > 0) top = Math.min(top, r.top);
+				}
+			}
+			heightSize = Math.min(room, padHeight - top);
 		}
 
 		// Set the final calculated dimensions for this view.
 		setMeasuredDimension(widthSize, heightSize);
-	}
-
-	/**
-	 * Prepares all the drawable images by setting their size, position (bounds), and
-	 * transparency (alpha) based on the current layout configuration.
-	 */
-	public void updateImages() {
-		if (mm == null) return;
-		ArrayList<InputValue> data = mm.getInputHandler().getTouchController().getAllInputData();
-		if (data == null) return;
-
-		int controllerAlpha = mm.getMainHelper().getControllerAlpha();
-
-		// Loop through every defined input element (stick, buttons).
-		for (InputValue v : data) {
-			if (v.getType() == TouchController.TYPE_STICK_IMG) {
-				// Set the bounds and alpha for all 9 stick direction images.
-				for (BitmapDrawable stick_image : stick_images) {
-					stick_image.setBounds(v.getRect());
-					stick_image.setAlpha(controllerAlpha);
-				}
-			} else if (v.getType() == TouchController.TYPE_BUTTON_IMG) {
-				// Set the bounds and alpha for both the pressed and unpressed states of this button.
-				btns_images[v.getValue()][IController.BTN_PRESS_STATE].setBounds(v.getRect());
-				btns_images[v.getValue()][IController.BTN_PRESS_STATE].setAlpha(controllerAlpha);
-				btns_images[v.getValue()][IController.BTN_NO_PRESS_STATE].setBounds(v.getRect());
-				btns_images[v.getValue()][IController.BTN_NO_PRESS_STATE].setAlpha(controllerAlpha);
-			}
-		}
 	}
 
 	/**
@@ -296,7 +338,7 @@ public class InputView extends ImageView {
 		int tmp = (int) ((float) w / desiredAspect);
 		if (tmp <= h) { // Letterbox (space on top/bottom)
 			ax = 0;
-			ay = (h - tmp) / 2;
+			ay = (mm != null && mm.getMainHelper().getscrOrientation() == Configuration.ORIENTATION_PORTRAIT) ? (h - tmp) : ((h - tmp) / 2); // (upright it stands on the lower edge)
 			h = tmp;
 		} else { // Pillarbox (space on left/right)
 			tmp = (int) ((float) h * desiredAspect);
@@ -315,8 +357,8 @@ public class InputView extends ImageView {
 		// map screen touch coordinates to virtual controller coordinates.
 		mm.getInputHandler().getTouchController().setFixFactor(ax, ay, dx, dy);
 
-		// Now that sizes and positions are known, update the drawables.
-		updateImages();
+		mm.getInputHandler().getControlCustomizer().sizeChanged();
+		invalidate();
 	}
 
 	/**
@@ -332,12 +374,20 @@ public class InputView extends ImageView {
 
 		if (mm == null) return;
 
+		if (isPanel()) {
+			final int height = Math.min(padHeight, getHeight());
+			if (getWidth() > 0 && height > 0) {
+				if (!fits(panel, getWidth(), height))
+					panel = paint(getWidth(), height, (c, r) -> painter.drawPanel(c, r.width(), r.height()));
+				canvas.drawBitmap(panel, 0, getHeight() - height, null);
+			}
+		}
+
 		ArrayList<InputValue> data = mm.getInputHandler().getTouchController().getAllInputData();
 		if (data == null) return;
 
 		// Iterate through all configured input elements.
 		for (InputValue v : data) {
-			BitmapDrawable d = null;
 			canvas.getClipBounds(rclip); // Get the visible area of the canvas.
 
 			// Check if this specific control is configured to be visible.
@@ -349,20 +399,16 @@ public class InputView extends ImageView {
 			if (v.getRect() != null && rclip.intersect(v.getRect())) {
 				if (v.getType() == TouchController.TYPE_STICK_IMG) {
 					// Select the correct stick image based on the current input state.
-					d = stick_images[mm.getInputHandler().getTouchController().getStick_state()];
+					drawCross(canvas, mm.getInputHandler().getTouchController().getStick_state(), v.getRect());
 				} else if (v.getType() == TouchController.TYPE_ANALOG_RECT) {
 					// If it's an analog stick, delegate drawing to its own class.
 					mm.getInputHandler().getTouchStick().draw(canvas);
 				} else if (v.getType() == TouchController.TYPE_BUTTON_IMG) {
 					// Select the correct button image (pressed or unpressed).
-					d = btns_images[v.getValue()][mm.getInputHandler().getTouchController().getBtnStates()[v.getValue()]];
+					drawButton(canvas, v.getValue(), mm.getInputHandler().getTouchController().getBtnStates()[v.getValue()], v.getRect());
 				}
 			}
 
-			// If a drawable was selected, draw it.
-			if (d != null) {
-				d.draw(canvas);
-			}
 		}
 
 		// If the control customizer is active, draw its overlay on top.
