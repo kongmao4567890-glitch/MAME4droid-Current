@@ -189,7 +189,6 @@ Support for software %s (in list %s) is only partial\n => 软件 %s（列表 %s�
 Support for software %s (in list %s) is only preliminary\n => 软件 %s（列表 %s）仅得到初步支持\n
 translator-credits => 汉化：九尾猫
 %1$s(%2$s) %5$s Systems: %3$d/%4$d => %1$s(%2$s) %5$s  系统：%3$d/%4$d
-by David Valdeita (Seleuco) => 作者：David Valdeita (Seleuco)
 %1$s: %2$s => %1$s：%2$s
 Tap to search: any part of a name => 点此搜索：汉字、拼音、首字母
 doesn't work yet => 无法运行

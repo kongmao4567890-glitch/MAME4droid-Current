@@ -98,7 +98,7 @@
  
  		bitmap_vector           m_toolbar_bitmaps;
  		texture_ptr_vector      m_toolbar_textures;
-@@ -291,10 +342,213 @@
+@@ -291,10 +342,215 @@
  	float right_arrows_bottom() const noexcept { return m_right_heading_top + (0.9F * line_height()); }
  	float left_divider_left() const noexcept { return lr_border() + m_left_panel_width; }
  	float left_divider_right() const noexcept { return lr_border() + m_left_panel_width + m_divider_width; }
@@ -138,7 +138,7 @@
 +	enum tall_style : int { TALL_FLAT, TALL_BOX, TALL_CARTRIDGE, TALL_FRAME, TALL_BORDER, TALL_STYLES };
 +	static float tall_turned(int style) { return (TALL_BOX == style) ? 0.42F : (TALL_CARTRIDGE == style) ? 0.30F : 0.0F; }
 +	static float tall_depth(int style) { return (TALL_BOX == style) ? 0.19F : (TALL_CARTRIDGE == style) ? 0.15F : (TALL_FRAME == style) ? 0.06F : (TALL_BORDER == style) ? 0.03F : 0.0F; }
-+	static float tall_roundness(int style) { return (TALL_FLAT == style) ? 0.045F : (TALL_CARTRIDGE == style) ? 0.05F : (TALL_BORDER == style) ? 0.035F : 0.0F; }
++	static float tall_roundness(int style) { return (TALL_CARTRIDGE == style) ? 0.05F : (TALL_BORDER == style) ? 0.035F : 0.0F; }
 +	// what a cover is drawn from, on any thread
 +	struct tall_writer;
 +	struct tall_glyph { std::shared_ptr<bitmap_argb32 const> shape; int width, height, x, y; rgb_t color; };
@@ -148,6 +148,7 @@
 +		float           aspect = 0.75F;     // of the picture when it's shown
 +		u32             hash = 0;
 +		int             style = TALL_BOX;
++		float           corner = 0.06F;     // radius of plain ones, as a part of the width
 +		std::shared_ptr<std::vector<tall_glyph> const> texts;
 +	};
 +	struct cover_pixels
@@ -204,6 +205,7 @@
 +	static void tall_render_band(bitmap_argb32 &dest, bitmap_argb32 &source, const rectangle &sbounds, void *param);
 +	void draw_tall_box(tall_box &box, game_driver const *driver, float x0, float y0, float x1, float y1, float yaw, float pitch, float alpha, float sheen);
 +	static float tall_time();
++	void tall_soft(float x0, float y0, float x1, float y1, float radius, float size, rgb_t color);
 +	void tall_glow(float x, float y, float rx, float ry, rgb_t color, float until = 2.0F);
 +	template <typename T> void tall_lights(T &&callback);
 +	void draw_tall_lights(float until);
@@ -241,7 +243,7 @@
 +		bool note_beside = false;
 +		bool card = false;
 +		int closed_for = -1;
-+		float card_left = 0.0F, card_right = 1.0F, card_top = 0.0F, picture_bottom = 0.0F, card_bottom = 0.0F, content_top = 0.0F;
++		float card_left = 0.0F, card_right = 1.0F, card_top = 0.0F, picture_bottom = 0.0F, card_bottom = 0.0F, content_top = 0.0F, content_cut = 0.0F;
 +		float left = 0.0F, right = 1.0F, letters_left = 1.0F, letters_top = 0.0F, letter_height = 1.0F;
 +		int columns = 1;
 +		float gap = 0.0F, cell_width = 1.0F, cell_height = 1.0F, cover_height = 1.0F;
@@ -314,7 +316,7 @@
  
  	void draw_divider(u32 flags, float x1, bool right);
  
-@@ -312,6 +566,12 @@
+@@ -312,6 +568,12 @@
  	virtual void show_config_menu(int index) = 0;
  
  	virtual bool accept_search() const { return true; }
@@ -327,7 +329,7 @@
  	void select_prev()
  	{
  		if (!m_prev_selected)
-@@ -340,6 +600,7 @@
+@@ -340,6 +602,7 @@
  	std::pair<bool, bool> next_info_view();
  	std::pair<bool, bool> previous_info_view();
  
@@ -335,7 +337,7 @@
  	void draw_toolbar(u32 flags, float x1, float y1, float x2, float y2);
  	void draw_star(float x0, float y0);
  	void draw_icon(int linenum, void *selectedref, float x1, float y1);
-@@ -367,6 +628,22 @@
+@@ -367,6 +630,22 @@
  	std::tuple<int, bool, bool> update_right_switch(bool changed, ui_event const &uievt);
  	std::tuple<int, bool, bool> update_right_drag(bool changed, ui_event const &uievt);
  	std::tuple<int, bool, bool> update_toolbar_track(bool changed, ui_event const &uievt);
@@ -358,7 +360,7 @@
  	std::tuple<int, bool, bool> update_divider_track(bool changed, ui_event const &uievt);
  
  	bool main_force_visible_selection();
-@@ -412,6 +689,42 @@
+@@ -412,6 +691,42 @@
  		return false;
  	}
  

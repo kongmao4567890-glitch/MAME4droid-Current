@@ -32,6 +32,9 @@ constexpr int TALL_PICTURE_SIZE = 420;
 constexpr auto TALL_HOLD = std::chrono::milliseconds(450);
 constexpr rgb_t TALL_STRIPE[] = { rgb_t(0xff, 0xff, 0xd4, 0x00), rgb_t(0xff, 0xff, 0x2f, 0xa8), rgb_t(0xff, 0x28, 0xe0, 0xff) }; // as the lights of an arcade
 
+// round corners of plain covers, in lines of text
+constexpr float TALL_CORNER = 0.54F;
+
 constexpr rgb_t tall_fade(rgb_t color, float alpha)
 {
 	return rgb_t(u8(float(color.a()) * alpha), color.r(), color.g(), color.b());
@@ -402,12 +405,13 @@ void menu_select_launch::tall_render_front(bitmap_argb32 &dest, cover_design con
 	if (TALL_BOX != box.style)
 	{
 		// what holds it, and the cover in that
-		float const w(width), h(height), radius(tall_roundness(box.style) * w);
+		float const w(width), h(height), radius(((TALL_FLAT == box.style) ? box.corner : tall_roundness(box.style)) * w);
 		float const inner((TALL_FLAT == box.style) ? radius : (TALL_CARTRIDGE == box.style) ? (0.03F * w) : (TALL_BORDER == box.style) ? (0.02F * w) : 0.0F);
 		auto const [across, down] = tall_content_size(box.style, dest.width(), dest.height());
 		int const left((width - across) / 2);
 		bitmap_argb32 cover(across, down);
-		tall_draw_front(cover, box, TALL_FLAT == box.style);
+		tall_draw_front(cover, box, false);
+		int const stripe((std::max)(int((w * 3.4F / 103.0F) + 0.5F), 2));
 		rgb_t const shell(tall_shell(box.hash)), paper(0xff, 0xef, 0xea, 0xe0), pink(0xff, 0xff, 0x2f, 0xa8), cyan(0xff, 0x28, 0xe0, 0xff);
 		auto const over = [] (rgb_t under, rgb_t color, float coverage) { return tall_mix(under, color, std::clamp(coverage, 0.0F, 1.0F)); };
 		for (int y = 0; dest.height() > y; ++y)
@@ -481,7 +485,9 @@ void menu_select_launch::tall_render_front(bitmap_argb32 &dest, cover_design con
 						color = over(color, rgb_t::white(), 0.16F * (1.0F - (v / 0.14F)));
 					else if (0.82F < v)
 						color = over(color, rgb_t::black(), 0.24F * between(v, 0.82F, 1.0F));
-					color = over(color, rgb_t::black(), 0.45F * (1.6F - inside));
+					if (py > (h - float(stripe))) // in full colour, nothing lies over it
+						color = TALL_STRIPE[std::clamp(int(u * 3.0F), 0, 2)];
+					color = over(color, rgb_t::white(), 0.10F * (1.5F - inside));
 				}
 				else if (TALL_BORDER != box.style)
 					color = over(color, rgb_t::black(), 0.35F * (1.4F - inside));
@@ -758,7 +764,10 @@ void menu_select_launch::draw_tall_box(tall_box &box, game_driver const *driver,
 	if (1.0F > shown)
 	{
 		rgb_t const color(tall_mix(plain.from, plain.to, 0.45F));
-		shape({ { -half, -tall, deep }, { half, -tall, deep }, { half, tall, deep }, { -half, tall, deep } }, ALL, rgb_t(solid, color.r(), color.g(), color.b()), nullptr, 0.0F, 0.0F);
+		if (TALL_FLAT == style)
+			tall_soft(x0, y0, x1, y1, TALL_CORNER, 0.0F, rgb_t(solid, color.r(), color.g(), color.b()));
+		else
+			shape({ { -half, -tall, deep }, { half, -tall, deep }, { half, tall, deep }, { -half, tall, deep } }, ALL, rgb_t(solid, color.r(), color.g(), color.b()), nullptr, 0.0F, 0.0F);
 	}
 	for (int row = 0; front && (0 < over) && (ROWS > row); ++row)
 	{
@@ -795,13 +804,23 @@ void menu_select_launch::draw_tall_box(tall_box &box, game_driver const *driver,
 	// a band of light on its way across
 	if ((0.0F < sheen) && (1.0F > sheen))
 	{
-		constexpr int SLICES(6);
+		// (it stays within round corners)
+		float const corner((TALL_FLAT == style) ? (TALL_CORNER * line_height()) : (tall_roundness(style) * width)), bend((std::min)(corner / height, 0.2F));
+		float const at[] = { 0.0F, 0.12F * bend, 0.4F * bend, bend, 0.26F, 0.42F, 0.58F, 0.74F, 1.0F - bend, 1.0F - (0.4F * bend), 1.0F - (0.12F * bend), 1.0F };
+		auto const within =
+				[corner, width, height] (float v)
+				{
+					float const over((std::max)(corner - ((std::min)(v, 1.0F - v) * height), 0.0F));
+					return (corner - std::sqrt((std::max)((corner * corner) - (over * over), 0.0F))) / width;
+				};
 		float const reach(0.28F), slant(0.42F), mid(-reach - slant + ((1.0F + (2.0F * (reach + slant))) * sheen));
-		for (int i = 0; SLICES > i; ++i)
+		for (std::size_t i = 0; (std::size(at) - 1) > i; ++i)
 		{
-			float const v0(float(i) / float(SLICES)), v1(float(i + 1) / float(SLICES));
+			float const v0(at[i]), v1(at[i + 1]), in0(within(v0)), in1(within(v1));
+			if (v0 >= v1)
+				continue;
 			float const c0(mid + (slant * (1.0F - (2.0F * v0)))), c1(mid + (slant * (1.0F - (2.0F * v1))));
-			float const a0(std::clamp(c0 - reach, 0.0F, 1.0F)), b0(std::clamp(c0 + reach, 0.0F, 1.0F)), a1(std::clamp(c1 - reach, 0.0F, 1.0F)), b1(std::clamp(c1 + reach, 0.0F, 1.0F));
+			float const a0(std::clamp(c0 - reach, in0, 1.0F - in0)), b0(std::clamp(c0 + reach, in0, 1.0F - in0)), a1(std::clamp(c1 - reach, in1, 1.0F - in1)), b1(std::clamp(c1 + reach, in1, 1.0F - in1));
 			if ((a0 >= b0) && (a1 >= b1))
 				continue;
 			auto const tu = [reach] (float at, float c) { return std::clamp((at - c + reach) / (2.0F * reach), 0.01F, 0.99F); };
@@ -833,6 +852,54 @@ static float tall_random(u32 n)
 	n *= 0x27d4eb2d;
 	n ^= n >> 15;
 	return float(n & 0xffff) / 65535.0F;
+}
+
+// a rectangle with round corners whose edge fades out: fast at first, long at the end (sizes in lines of text)
+void menu_select_launch::tall_soft(float x0, float y0, float x1, float y1, float radius, float size, rgb_t color)
+{
+	static constexpr int STEPS(6), RINGS(3), POINTS(4 * (STEPS + 1));
+	static constexpr float AT[RINGS + 1] = { 0.0F, 0.28F, 0.6F, 1.0F }, LEFT[RINGS + 1] = { 1.0F, 0.56F, 0.17F, 0.0F };
+	if (!color.a() || (x1 <= x0) || (y1 <= y0))
+		return;
+	float const line(line_height()), aspect(x_aspect());
+	float const r((std::min)({ radius * line, 0.5F * (y1 - y0), 0.5F * (x1 - x0) / aspect })), soft(size * line);
+	std::array<std::array<std::pair<float, float>, POINTS>, RINGS + 1> outline;
+	for (int corner = 0, n = 0; 4 > corner; ++corner) // from the upper end of the left edge
+	{
+		float const cx(((1 == corner) || (2 == corner)) ? (x1 - (r * aspect)) : (x0 + (r * aspect))), cy((2 <= corner) ? (y1 - r) : (y0 + r));
+		for (int i = 0; STEPS >= i; ++i, ++n)
+		{
+			float const angle(float(M_PI) * (1.0F + (0.5F * (float(corner) + (float(i) / float(STEPS))))));
+			for (int ring = 0; RINGS >= ring; ++ring)
+			{
+				float const far(r + (soft * AT[ring]));
+				outline[ring][n] = std::make_pair(cx + (std::cos(angle) * far * aspect), cy + (std::sin(angle) * far));
+			}
+		}
+	}
+	auto const mesh(std::make_shared<render_mesh>());
+	mesh->reserve((POINTS / 2) + (RINGS * POINTS));
+	auto const add =
+			[&mesh] (std::pair<float, float> const &a, std::pair<float, float> const &b, std::pair<float, float> const &c, std::pair<float, float> const &d, rgb_t near, rgb_t far)
+			{
+				mesh->emplace_back(render_mesh_quad{ { a.first, a.second, b.first, b.second, c.first, c.second, d.first, d.second }, { 0.5F, 0.5F, 0.5F, 0.5F, 0.5F, 0.5F, 0.5F, 0.5F }, { near, near, far, far } });
+			};
+
+	// inside: strips from the left half to the right one
+	for (int i = 0; ((POINTS / 2) - 1) > i; ++i)
+	{
+		int const from(((POINTS / 4) + i) % POINTS), to(((POINTS / 4) - 1 - i + POINTS) % POINTS);
+		add(outline[0][to], outline[0][from], outline[0][(from + 1) % POINTS], outline[0][(to - 1 + POINTS) % POINTS], color, color);
+	}
+	for (int ring = 0; RINGS > ring; ++ring)
+	{
+		for (int i = 0; POINTS > i; ++i)
+		{
+			int const next((i + 1) % POINTS);
+			add(outline[ring][i], outline[ring][next], outline[ring + 1][next], outline[ring + 1][i], tall_fade(color, LEFT[ring]), tall_fade(color, LEFT[ring + 1]));
+		}
+	}
+	container().add_mesh(mesh, m_t.glow.get(), PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA), 0.1F * aspect, 0.1F);
 }
 
 // (only above a line, if there is one)
@@ -1358,6 +1425,7 @@ render_texture *menu_select_launch::tall_front(tall_box &box, game_driver const 
 			job.side_width = side_width;
 			job.design.hash = box.hash;
 			job.design.style = style;
+			job.design.corner = TALL_CORNER * line_height() * float(target_size().second) / float((std::max)(width - (2 * TALL_RIM), 1));
 			if (look)
 				job.folders = m_t.folders;
 			else
@@ -1736,6 +1804,7 @@ void menu_select_launch::place_tall()
 		top = m_t.card_bottom + (0.35F * line);
 	}
 	m_t.content_top = std::ceil(top * 256.0F) / 256.0F; // see draw_background_top
+	m_t.content_cut = std::ceil((top - (0.33F * line)) * 256.0F) / 256.0F; // the light around the first ones goes up to there
 
 	// letters beside the systems, where there is room for them
 	float const height(1.0F - m_t.content_top);
@@ -1866,9 +1935,9 @@ void menu_select_launch::draw_tall(u32 flags)
 		draw_tall_items(flags);
 	else
 		tall_text(_("Nothing here"), 0.0F, (0.5F * (m_t.content_top + 1.0F)) - line, 1.0F, text_layout::text_justify::CENTER, palette().on_page_dim, line);
-	draw_background_top(m_t.content_top); // over what is partly scrolled out
-	draw_tall_lights(m_t.content_top);
-	draw_tall_dust(m_t.content_top);
+	draw_background_top(m_t.content_cut); // over what is partly scrolled out
+	draw_tall_lights(m_t.content_cut);
+	draw_tall_dust(m_t.content_cut);
 	draw_tall_bar(flags);
 	m_preview_live = m_preview_live && m_t.card;
 	if (m_t.card)
@@ -2277,30 +2346,25 @@ void menu_select_launch::draw_tall_items(u32 flags)
 			if (current)
 			{
 				// light around it
-				for (int more = 5; 0 < more; --more)
-				{
-					float const by(0.13F * line * float(more));
-					ui().draw_round_box(container(), x0 - (by * x_aspect()), y0 - by, x1 + (by * x_aspect()), y1 + by, tall_fade(UI_PRIMARY_COLOR, in * (0.09F + (0.13F * breath))), 0.35F + (0.13F * float(more)));
-				}
+				tall_soft(x0, y0, x1, y1, (TALL_FLAT == m_t.style) ? TALL_CORNER : 0.1F, 1.05F, tall_fade(UI_PRIMARY_COLOR, in * (0.34F + (0.45F * breath))));
 			}
 			else if (TALL_BORDER == m_t.style)
 			{
 				// it shines
-				for (int more = 4; 0 < more; --more)
-				{
-					float const by(0.1F * line * float(more));
-					ui().draw_round_box(container(), x0 - (by * x_aspect()), y0 - by, x1 + (by * x_aspect()), y1 + by, rgb_t(u8(in * (12.0F + (10.0F * breath))), 0xff, 0x2f, 0xa8), 0.3F + (0.1F * float(more)));
-				}
+				tall_soft(x0, y0, x1, y1, 0.2F, 0.5F, rgb_t(u8(in * (110.0F + (50.0F * breath))), 0xff, 0x2f, 0xa8));
+			}
+			else if (TALL_FLAT == m_t.style)
+			{
+				// it floats a little above the page
+				float const size(pressed ? 0.26F : 0.52F), down(size * line / 3.0F);
+				tall_soft(x0, y0 + down, x1, y1 + down, TALL_CORNER, size, rgb_t(u8(in * (dark ? 0x8c : 0x33)), 0x00, 0x00, 0x00));
 			}
 			else
 			{
 				// it stands on something
-				for (int more = 4; 0 < more; --more)
-				{
-					float const by(0.09F * float(more));
-					ui().draw_round_box(container(), x0 + ((0.35F - by) * lx), y1 - (0.6F * line), x1 + ((by - 0.1F) * lx), y1 + (by * line), rgb_t(u8(in * (dark ? 0x38 : 0x18)), 0x00, 0x00, 0x00), by + 0.1F);
-				}
-				tall_glow(0.5F * (x0 + x1), y1, 0.55F * (x1 - x0), 0.45F * line, rgb_t(u8(in * (dark ? 0xc0 : 0x6a)), 0x00, 0x00, 0x00));
+				float const d((x1 - x0) / 14.0F), size(pressed ? 0.32F : 0.65F), down(size * line / 3.0F);
+				tall_soft(x0 + d, y0 + (2.0F * d / x_aspect()) + down, x1 - (0.5F * d), y1 + down, 0.4F, size, rgb_t(u8(in * (dark ? 0x8c : 0x33)), 0x00, 0x00, 0x00));
+				tall_glow(0.5F * (x0 + x1), y1, 0.55F * (x1 - x0), 0.4F * line, rgb_t(u8(in * (dark ? 0xc0 : 0x6a)), 0x00, 0x00, 0x00));
 			}
 
 			// turned a little with the phone, the finger and where it is on the page, the selected one to the front
@@ -2334,7 +2398,7 @@ void menu_select_launch::draw_tall_items(u32 flags)
 			{
 				float const pixel(1.0F / float(target_size().second));
 				for (float by = 0.19F * line; by > (0.06F * line); by -= pixel)
-					ui().draw_round_frame(container(), x0 - (by * x_aspect()), y0 - by, x1 + (by * x_aspect()), y1 + by, tall_fade(UI_PRIMARY_COLOR, in), 0.45F);
+					ui().draw_round_frame(container(), x0 - (by * x_aspect()), y0 - by, x1 + (by * x_aspect()), y1 + by, tall_fade(UI_PRIMARY_COLOR, in), (TALL_FLAT == m_t.style) ? (TALL_CORNER + (by / line)) : 0.45F);
 				float const badge(1.85F * line);
 				ui().draw_round_box(container(), x1 - inset - (badge * x_aspect()), y0 + inset_y, x1 - inset, y0 + inset_y + badge, UI_PRIMARY_COLOR, 10.0F);
 				tall_icon(TOOLBAR_BITMAP_PLAY, x1 - inset - (0.48F * badge * x_aspect()), y0 + inset_y + (0.5F * badge), 0.55F * badge, colors.on_primary);
@@ -2351,7 +2415,8 @@ void menu_select_launch::draw_tall_items(u32 flags)
 			{
 				float const size(0.72F * line);
 				float const width((std::min)(ui().get_string_width(target(), entry.subtext(), size) + (0.7F * lx), x1 - x0 - (1.1F * lx)));
-				float const base(y1 - (0.55F * line)), from(x0 + (0.75F * lx));
+				bool const plain(TALL_FLAT == m_t.style);
+				float const base(y1 - ((plain ? 0.42F : 0.55F) * line)), from(x0 + ((plain ? 0.4F : 0.75F) * lx));
 				ui().draw_round_box(container(), from, base - (1.05F * line), from + width, base, rgb_t(0xa8, 0x00, 0x00, 0x00), 0.3F);
 				tall_text(entry.subtext(), from + (0.35F * lx), base - (0.525F * line) - (0.5F * size), width - (0.6F * lx), text_layout::text_justify::LEFT, rgb_t::white(), size);
 			}
