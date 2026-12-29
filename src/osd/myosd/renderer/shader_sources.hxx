@@ -24,6 +24,10 @@ static const char* quad_vertex_shader_src =
     "in vec4 i_uv0uv1;\n"
     "in vec4 i_uv2uv3;\n"
     "in vec4 i_color;\n"
+    "in vec4 i_color0;\n"
+    "in vec4 i_color1;\n"
+    "in vec4 i_color2;\n"
+    "in vec4 i_color3;\n"
     "out vec2 v_texuv;\n"
     "out vec4 v_color;\n"
     "uniform mat4 u_ortho;\n"
@@ -39,7 +43,7 @@ static const char* quad_vertex_shader_src =
     "    int idx = int(a_corner);\n"
     "    gl_Position = u_ortho * vec4(pos_arr[idx], 0.0, 1.0);\n"
     "    v_texuv = uv_arr[idx];\n"
-    "    v_color = i_color;\n"
+    "    v_color = i_color * (idx == 0 ? i_color0 : idx == 1 ? i_color1 : idx == 2 ? i_color2 : i_color3);\n"
     "}\n";
 
 
