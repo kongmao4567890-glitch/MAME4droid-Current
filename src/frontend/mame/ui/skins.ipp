@@ -303,7 +303,7 @@ void set_palette(int skin, bool dark)
 
 int palette_revision() { return s_revision; }
 int skin_count() { return int(std::size(SKINS)); }
-char const *skin_name(int skin) { return _("ui-skin", SKINS[skin].name); }
+char const *skin_name(int skin) { return _("ui-skin", SKINS[std::clamp(skin, 0, skin_count() - 1)].name); }
 rgb_t skin_color(int skin) { return opaque(SKINS[skin].accent ? SKINS[skin].accent : 0x101010); }
 
 

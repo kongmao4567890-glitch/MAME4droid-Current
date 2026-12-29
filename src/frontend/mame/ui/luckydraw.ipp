@@ -30,7 +30,11 @@ public:
 		m_count = take(3, std::size(COUNTS));
 		make_machine();
 		fill();
+		m_list.m_t.covered = true;
+		preview::stop();
 	}
+
+	virtual ~lucky_draw() { m_list.m_t.covered = false; }
 
 private:
 	struct style { char const *name, *title, *about, *hint; };

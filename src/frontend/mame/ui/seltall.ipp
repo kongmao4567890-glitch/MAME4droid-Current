@@ -1200,6 +1200,10 @@ int menu_select_launch::tall_item_at(float x, float y) const
 
 void menu_select_launch::draw_tall(u32 flags)
 {
+	// something else has the whole display
+	if (m_t.covered)
+		return;
+
 	float const line(line_height());
 	++m_t.frame;
 	m_t.old_textures.clear();
@@ -1268,7 +1272,8 @@ void menu_select_launch::draw_tall_bar(u32 flags)
 	if (!colors.flat)
 	{
 		float const more(0.2F * line);
-		ui().draw_shadow(container(), 0.6F * m_t.pad, top - more, 1.0F - (0.6F * m_t.pad), bottom + more, 10.0F);
+		if (colors.dark)
+			ui().draw_shadow(container(), 0.6F * m_t.pad, top - more, 1.0F - (0.6F * m_t.pad), bottom + more, 10.0F);
 		ui().draw_round_box(container(), 0.6F * m_t.pad, top - more, 1.0F - (0.6F * m_t.pad), bottom + more, colors.card, 10.0F);
 		ui().draw_round_frame(container(), 0.6F * m_t.pad, top - more, 1.0F - (0.6F * m_t.pad), bottom + more, colors.line, 10.0F);
 	}

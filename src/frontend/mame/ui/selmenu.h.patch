@@ -95,7 +95,7 @@
  
  		bitmap_vector           m_toolbar_bitmaps;
  		texture_ptr_vector      m_toolbar_textures;
-@@ -291,10 +339,148 @@
+@@ -291,10 +339,149 @@
  	float right_arrows_bottom() const noexcept { return m_right_heading_top + (0.9F * line_height()); }
  	float left_divider_left() const noexcept { return lr_border() + m_left_panel_width; }
  	float left_divider_right() const noexcept { return lr_border() + m_left_panel_width + m_divider_width; }
@@ -190,6 +190,7 @@
 +		int shown_items = -1, shown_shape = 0, shown_selection = -1;
 +		float base_size = 0.0F;
 +		int base_width = 0;
++		bool covered = false;
 +		int base_topline = 0;
 +		bool resizing = false;
 +		int pending_key = 0;
@@ -246,7 +247,7 @@
  
  	void draw_divider(u32 flags, float x1, bool right);
  
-@@ -312,6 +498,12 @@
+@@ -312,6 +499,12 @@
  	virtual void show_config_menu(int index) = 0;
  
  	virtual bool accept_search() const { return true; }
@@ -259,7 +260,7 @@
  	void select_prev()
  	{
  		if (!m_prev_selected)
-@@ -340,6 +532,7 @@
+@@ -340,6 +533,7 @@
  	std::pair<bool, bool> next_info_view();
  	std::pair<bool, bool> previous_info_view();
  
@@ -267,7 +268,7 @@
  	void draw_toolbar(u32 flags, float x1, float y1, float x2, float y2);
  	void draw_star(float x0, float y0);
  	void draw_icon(int linenum, void *selectedref, float x1, float y1);
-@@ -367,6 +560,22 @@
+@@ -367,6 +561,22 @@
  	std::tuple<int, bool, bool> update_right_switch(bool changed, ui_event const &uievt);
  	std::tuple<int, bool, bool> update_right_drag(bool changed, ui_event const &uievt);
  	std::tuple<int, bool, bool> update_toolbar_track(bool changed, ui_event const &uievt);
@@ -290,7 +291,7 @@
  	std::tuple<int, bool, bool> update_divider_track(bool changed, ui_event const &uievt);
  
  	bool main_force_visible_selection();
-@@ -412,6 +621,42 @@
+@@ -412,6 +622,42 @@
  		return false;
  	}
  

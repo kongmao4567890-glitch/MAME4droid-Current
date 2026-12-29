@@ -35,7 +35,7 @@ namespace preview {
 
 namespace {
 
-constexpr u32 VERSION = 0x50563033;
+constexpr u32 VERSION = 0x50563034;
 constexpr int PICTURES = 3;
 constexpr std::size_t LONGEST_NAME = 64;
 
@@ -49,6 +49,7 @@ constexpr u32 LONGEST_SHOW = 90000;     // a phone runs on a battery (ms)
 struct picture
 {
 	std::atomic<u32>    request;
+	u32                 time;           // of the system (ms)
 	u32                 width;
 	u32                 height;
 	u32                 pixels[LARGEST_PICTURE * LARGEST_PICTURE];
@@ -87,6 +88,7 @@ u32 f_requested = 0;
 u32 f_shown = 0;
 bool f_started = false;
 u32 f_fetched = 0;
+u32 f_picture_time = 0;
 
 // the other process
 u32 f_request = 0;
@@ -176,6 +178,7 @@ void take_picture(running_machine &machine)
 		f_visible = true;
 	}
 
+	destination.time = u32(machine.time().as_double() * 1000.0);
 	destination.width = width;
 	destination.height = height;
 	destination.request = f_request;
@@ -251,6 +254,7 @@ bool fetch(bitmap_rgb32 &bitmap, int &width, int &height)
 	if (source.request != f_shared->request)
 		return false;
 	f_fetched = count;
+	f_picture_time = source.time;
 	width = std::clamp<int>(source.width, 1, LARGEST_PICTURE);
 	height = std::clamp<int>(source.height, 1, LARGEST_PICTURE);
 	if ((bitmap.width() < LARGEST_PICTURE) || (bitmap.height() < LARGEST_PICTURE))
@@ -258,6 +262,12 @@ bool fetch(bitmap_rgb32 &bitmap, int &width, int &height)
 	for (int y = 0; height > y; ++y)
 		std::copy_n(&source.pixels[y * width], width, &bitmap.pix(y));
 	return true;
+}
+
+
+double picture_time()
+{
+	return double(f_picture_time) / 1000.0;
 }
 
 
@@ -385,9 +395,16 @@ void frame(running_machine &machine)
 		}
 	}
 
-	u32 const speed(std::clamp<u32>(f_shared->speed, 1, 10));
-	if (f_show_begin && (speed != f_speed))
+	u32 const speed(std::clamp<u32>(f_shared->speed, 1, 11));
+	if (f_show_begin && (speed != f_speed) && (10 < speed))
 	{
+		f_speed = speed;
+		video.set_throttled(false);
+		video.set_frameskip(10);
+	}
+	else if (f_show_begin && (speed != f_speed))
+	{
+		video.set_throttled(true);
 		// draw no more than what is shown
 		f_speed = speed;
 		video.set_speed_factor(speed * 1000);

@@ -60,7 +60,7 @@
 +	// DAV HACK
 +	int const rows(ui().options().list_rows(target().width() < target().height()));
 +	bool const group(ui().options().list_group_versions());
-+	item_append(_("selmenu-tall", "Skins and Effects"), 0, (void *)(uintptr_t)LOOKS);
++	item_append(_("selmenu-tall", "Skins and Effects"), ui::skin_name(ui().options().ui_skin()), 0, (void *)(uintptr_t)LOOKS);
 +	int const covers(std::clamp(ui().options().cover_size(), 0, 2));
 +	if (ui().options().list_wall())
 +		item_append(_("selmenu-tall", "Size of the Covers"), !covers ? _("selmenu-tall", "Small") : (1 == covers) ? _("selmenu-tall", "Medium") : _("selmenu-tall", "Large"), get_arrow_flags(0, 2, covers), (void *)(uintptr_t)COVER_SIZE);

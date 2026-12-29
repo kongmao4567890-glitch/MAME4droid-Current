@@ -791,7 +791,7 @@
  	// determine the scale factor
  	float scale_factor = target_font_height() * scale / one_to_one_line_height;
  
-@@ -1110,14 +1719,206 @@
+@@ -1110,14 +1719,209 @@
  
  void mame_ui_manager::draw_outlined_box(render_container &container, float x0, float y0, float x1, float y1, rgb_t fgcolor, rgb_t bgcolor)
  {
@@ -917,18 +917,21 @@
 +		container.add_rect(x0, y0, x1, y1, left, flags);
 +		return;
 +	}
++	// (the halves of a round one meet without a gap)
++	float from(x0 + rx), to(x1 - rx);
++	if ((from + (1.5F * px)) > to)
++		from = to = std::round(0.5F * (x0 + x1) / px) * px;
 +	for (unsigned i = 0; 4 > i; ++i)
 +	{
-+		float const x(BIT(i, 0) ? (x1 - rx) : x0), y(BIT(i, 1) ? (y1 - ry) : y0);
-+		container.add_quad(x, y, x + rx, y + ry, BIT(i, 0) ? right : left, m_corner_texture, flags | PRIMFLAG_TEXORIENT((BIT(i, 0) ? ORIENTATION_FLIP_X : 0) | (BIT(i, 1) ? ORIENTATION_FLIP_Y : 0)));
++		float const x(BIT(i, 0) ? to : x0), y(BIT(i, 1) ? (y1 - ry) : y0);
++		container.add_quad(x, y, BIT(i, 0) ? x1 : from, y + ry, BIT(i, 0) ? right : left, m_corner_texture, flags | PRIMFLAG_TEXORIENT((BIT(i, 0) ? ORIENTATION_FLIP_X : 0) | (BIT(i, 1) ? ORIENTATION_FLIP_Y : 0)));
 +	}
 +	if ((y0 + ry) < (y1 - ry))
 +	{
-+		container.add_rect(x0, y0 + ry, x0 + rx, y1 - ry, left, flags);
-+		container.add_rect(x1 - rx, y0 + ry, x1, y1 - ry, right, flags);
++		container.add_rect(x0, y0 + ry, from, y1 - ry, left, flags);
++		container.add_rect(to, y0 + ry, x1, y1 - ry, right, flags);
 +	}
 +	constexpr int STEPS(12);
-+	float const from(x0 + rx), to(x1 - rx);
 +	for (int i = 0; (STEPS > i) && ((from + px) < to); ++i)
 +	{
 +		auto const mix = [i] (u8 a, u8 b) { return u8(float(a) + ((float(b) - float(a)) * float(i) / float(STEPS - 1)) + 0.5F); };
@@ -1003,7 +1006,7 @@
  //-------------------------------------------------
  //  draw_text - simple text renderer
  //-------------------------------------------------
-@@ -1726,6 +2527,24 @@
+@@ -1726,6 +2530,24 @@
  		return 0;
  	}
  
@@ -1028,7 +1031,7 @@
  	// turn on menus if requested
  	if (inp.pressed(IPT_UI_MENU))
  	{
-@@ -1885,8 +2704,14 @@
+@@ -1885,8 +2707,14 @@
  		machine().video().set_fastforward(true);
  		show_fps_temp(0.5);
  	}
@@ -1045,7 +1048,7 @@
  
  	// update mute when unthrottled
  	if (m_unthrottle_mute)
-@@ -2293,7 +3118,12 @@
+@@ -2293,7 +3121,12 @@
  int32_t mame_ui_manager::slider_overclock(device_t &device, std::string *str, int32_t newval)
  {
  	if (newval != SLIDER_NOCHANGE)
@@ -1059,7 +1062,7 @@
  
  	int32_t curval = floor(device.clock_scale() * 1000.0 + 0.5);
  	if (str)
-@@ -2690,6 +3520,7 @@
+@@ -2690,6 +3523,7 @@
  {
  	// extract the text
  	messagebox_poptext = message;
@@ -1067,7 +1070,7 @@
  
  	// set a timer
  	m_popup_text_end = osd_ticks() + osd_ticks_per_second() * seconds;
-@@ -2720,6 +3551,59 @@
+@@ -2720,6 +3554,59 @@
  			osd_printf_error("**Error loading ui.ini**\n");
  		}
  	}
@@ -1127,7 +1130,7 @@
  }
  
  //-------------------------------------------------
-@@ -2859,10 +3743,12 @@
+@@ -2859,10 +3746,12 @@
  }
  
  
@@ -1142,7 +1145,7 @@
  	m_gfxviewer_bg_color = options.gfxviewer_bg_color();
  	m_unavailable_color = options.unavailable_color();
  	m_text_color = options.text_color();
-@@ -2877,4 +3763,62 @@
+@@ -2877,4 +3766,62 @@
  	m_mousedown_bg_color = options.mousedown_bg_color();
  	m_dipsw_color = options.dipsw_color();
  	m_slider_color = options.slider_color();

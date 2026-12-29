@@ -22,6 +22,7 @@ public:
 	{
 		set_process_flags(PROCESS_CUSTOM_NAV);
 		m_total = int(m_games.size());
+		m_list.m_t.covered = true;
 
 		// (what was taken while playing may show anything, those are looked for again)
 		std::unordered_set<std::string> have;
@@ -50,6 +51,7 @@ public:
 
 	virtual ~cover_fill()
 	{
+		m_list.m_t.covered = false;
 		preview::stop();
 		m_list.m_cache.preview_driver = nullptr; // (its picture is of another one now)
 		m_list.m_t.pictured = nullptr;

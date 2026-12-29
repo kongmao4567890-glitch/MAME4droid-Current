@@ -32,7 +32,7 @@ constexpr int LARGEST_PICTURE = 384;
 // is there a file to share?
 bool available();
 
-// call this for every frame while a system should be shown
+// call this for every frame while a system should be shown; more than ten times the speed is as fast as it can
 void show(char const *name, int speed, bool sound);
 
 // at once, not only when nobody has called for a while
@@ -40,6 +40,9 @@ void stop();
 
 // the picture if there is a new one; returns its size, or 0 for no change
 bool fetch(bitmap_rgb32 &bitmap, int &width, int &height);
+
+// how long the system had been running then, in its own seconds
+double picture_time();
 
 // true if the system can't be shown, or has been for long enough
 bool failed();
