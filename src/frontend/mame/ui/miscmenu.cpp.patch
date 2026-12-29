@@ -35,7 +35,7 @@
  namespace ui {
  
  /***************************************************************************
-@@ -48,6 +58,1353 @@
+@@ -48,6 +58,1358 @@
  ***************************************************************************/
  
  /*-------------------------------------------------
@@ -859,7 +859,7 @@
 +		for (effect_name const &effect : EFFECTS)
 +		{
 +			void *const ref(reinterpret_cast<void *>(uintptr_t(effect.number + 1)));
-+			item_append(_("effect", effect.name), 0, ref);
++			item(item_append(_("effect", effect.name), 0, ref)).set_picked(effect.number == now);
 +			if ((effect.number == now) && !m_shown)
 +				set_selected_index(item_count() - 1);
 +		}
@@ -887,6 +887,11 @@
 +		if (ui().effect_value(mame_ui_manager::EFFECT_FILTER) == number)
 +			return false;
 +		ui().set_effect_value(mame_ui_manager::EFFECT_FILTER, number);
++		for (int i = 0; item_count() > i; ++i)
++		{
++			if (menu_item::choice::NONE != item(i).picked())
++				item(i).set_picked(int(uintptr_t(item(i).ref())) == (number + 1));
++		}
 +		return true;
 +	}
 +
@@ -1389,7 +1394,7 @@
      menu_bios_selection - populates the main
      bios selection menu
  -------------------------------------------------*/
-@@ -836,6 +2193,9 @@
+@@ -836,6 +2198,9 @@
  				if (ev->iptkey == IPT_UI_SELECT)
  					menu::stack_push<submenu>(ui(), target(), submenu::control_options(), m_sys.driver, &m_opts);
  				break;
@@ -1399,7 +1404,7 @@
  			case ADVANCED:
  				if (ev->iptkey == IPT_UI_SELECT)
  					menu::stack_push<submenu>(ui(), target(), submenu::advanced_options(), m_sys.driver, &m_opts);
-@@ -876,6 +2236,7 @@
+@@ -876,6 +2241,7 @@
  	item_append(_(submenu::advanced_options()[0].description), 0, (void *)(uintptr_t)ADVANCED);
  	item_append(_(submenu::video_options()[0].description), 0, (void *)(uintptr_t)VIDEO);
  	item_append(_(submenu::control_options()[0].description), 0, (void *)(uintptr_t)CONTROLLER);
@@ -1407,7 +1412,7 @@
  	item_append(menu_item_type::SEPARATOR);
  
  	if (!m_want_favorite)
-@@ -990,7 +2351,7 @@
+@@ -990,7 +2356,7 @@
  		{
  			first = false;
  			bool const enabled = p.m_start;

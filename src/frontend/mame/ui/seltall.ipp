@@ -731,6 +731,7 @@ public:
 		std::string text, note, value;
 		std::function<void ()> chosen;
 		bool stays = false;     // a switch
+		int picked = -1;        // or one of several, 1 for the one in use
 	};
 	using source = std::function<std::vector<action> ()>;
 
@@ -749,8 +750,14 @@ private:
 		for (std::size_t i = 0; m_actions.size() > i; ++i)
 		{
 			action const &a(m_actions[i]);
-			item(item_append(a.text, a.value, 0, reinterpret_cast<void *>(uintptr_t(i + 1)))).set_icon(a.icon).set_note(a.note);
+			menu_item &added(item(item_append(a.text, a.value, 0, reinterpret_cast<void *>(uintptr_t(i + 1)))));
+			added.set_icon(a.icon).set_note(a.note);
+			if (0 <= a.picked)
+				added.set_picked(a.picked);
+			if ((0 < a.picked) && !m_shown)
+				set_selected_index(i);
 		}
+		m_shown = true;
 		item_append(menu_item_type::SEPARATOR);
 	}
 
@@ -783,7 +790,7 @@ private:
 
 	source const m_source;
 	std::vector<action> m_actions;
-	bool m_waiting = false;
+	bool m_waiting = false, m_shown = false;
 	std::chrono::steady_clock::time_point m_since;
 };
 
@@ -1374,6 +1381,9 @@ bool menu_select_launch::tall_look_for_cover(game_driver const &driver, tall_box
 
 void menu_select_launch::place_tall()
 {
+	if (m_have_tabs && show_left_panel())
+		toggle_left_panel(); // (there is a sheet with those)
+
 	float const line(line_height()), lx(line * x_aspect());
 	bool const wall(ui().options().list_wall());
 	bool const wide(target_size().first > target_size().second);
@@ -2574,6 +2584,19 @@ void menu_select_launch::tall_cover_styles()
 				animate_tall_wall();
 			},
 			m_t.choosing_looks);
+}
+
+void menu_select_launch::tall_filters(std::vector<tall_filter> &&filters, int current, std::function<void (int)> &&choose)
+{
+	menu::stack_push<tall_actions>(
+			ui(), target(), _("sheet", "Which Games Are Listed"), tall_count(),
+			[filters = std::move(filters), current, choose = std::move(choose)] ()
+			{
+				std::vector<tall_actions::action> actions;
+				for (int i = 0; int(filters.size()) > i; ++i)
+					actions.emplace_back(tall_actions::action{ filters[i].icon, filters[i].name, "", filters[i].value, [choose, i] () { choose(i); }, false, (current == i) ? 1 : 0 });
+				return actions;
+			});
 }
 
 void menu_select_launch::tall_more()

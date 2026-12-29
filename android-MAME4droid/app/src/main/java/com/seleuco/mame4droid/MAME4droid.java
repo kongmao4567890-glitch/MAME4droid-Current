@@ -359,6 +359,8 @@ public class MAME4droid extends Activity {
 		if(scraperHelper!=null){
 			scraperHelper.resume();
 		}
+		if (coverHelper != null)
+			coverHelper.resume();
 
 		if (NetPlayHelper != null)
 			NetPlayHelper.resume();

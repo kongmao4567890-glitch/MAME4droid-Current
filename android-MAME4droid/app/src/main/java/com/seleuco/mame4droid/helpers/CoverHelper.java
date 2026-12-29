@@ -127,6 +127,16 @@ public class CoverHelper {
 		}
 	}
 
+	/** Back from the options of the app, where it can be switched, too. */
+	public synchronized void resume() {
+		if (!Emulator.isEmulating())
+			return;
+		if (mm.getPrefsHelper().isDownloadingCovers())
+			start();
+		else if (!threads.isEmpty())
+			stop();
+	}
+
 	public synchronized void stop() {
 		run++;
 		for (Thread thread : threads)

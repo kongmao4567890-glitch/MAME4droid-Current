@@ -513,7 +513,7 @@
  
  	// now check and include NONE_NEEDED
  	if (!ui().options().hide_romless())
-@@ -555,22 +855,73 @@
+@@ -555,22 +855,77 @@
  	if (uintptr_t(system) == CONF_OPTS)
  	{
  		// special case for configure options
@@ -571,7 +571,11 @@
 +			ui(),
 +			target(),
 +			m_persistent_data.filter_data(),
-+			[this] () { reset(reset_options::SELECT_FIRST); },
++			[this, before = m_persistent_data.filter_data().get_current_filter_type()] ()
++			{
++				bool const other(before != m_persistent_data.filter_data().get_current_filter_type());
++				reset(other ? reset_options::SELECT_FIRST : reset_options::REMEMBER_REF);
++			},
 +			system ? std::string(system->description) : std::string(),
 +			std::move(system_settings));
 +}
@@ -596,7 +600,7 @@
  		// anything else is a driver
  		driver_enumerator enumerator(machine().options(), *system->driver);
  		enumerator.next();
-@@ -593,7 +944,11 @@
+@@ -593,7 +948,11 @@
  		if (audit_passed(summary))
  		{
  			if (!select_bios(*system->driver, false))
@@ -608,7 +612,7 @@
  			return false;
  		}
  		else
-@@ -616,32 +971,15 @@
+@@ -616,32 +975,15 @@
  	if ((uintptr_t)ui_swinfo == CONF_OPTS)
  	{
  		// special case for configure options
@@ -645,7 +649,7 @@
  	else if (ui_swinfo->startempty)
  	{
  		driver_enumerator enumerator(machine().options(), *ui_swinfo->driver);
-@@ -730,16 +1068,39 @@
+@@ -730,16 +1072,39 @@
  //  populate search list
  //-------------------------------------------------
  
@@ -691,7 +695,7 @@
  
  	// keep track of what we matched against
  	const std::u32string ucs_search(ustr_from_utf8(normalize_unicode(m_search, unicode_normalization_form::D, true)));
-@@ -799,6 +1160,11 @@
+@@ -799,6 +1164,11 @@
  			m_searchlist.begin(),
  			m_searchlist.end(),
  			[] (auto const &lhs, auto const &rhs) { return lhs.first < rhs.first; });
@@ -703,7 +707,7 @@
  }
  
  
-@@ -1015,29 +1381,165 @@
+@@ -1015,29 +1385,187 @@
  
  void menu_select_game::make_topbox_text(std::string &line0, std::string &line1, std::string &line2) const
  {
@@ -778,12 +782,13 @@
 -			line1 = string_format(_("Search: %1$s_"), m_search);
 +		char const *const text(it ? it->filter_text() : nullptr);
 +		result.emplace_back((text && *text) ? std::string(text) : std::string(machine_filter::display_name(type)));
-+	}
+ 	}
 +	if (stack_has_special_main_menu())
 +		result.emplace_back(_("Settings"));
 +	return result;
 +}
-+
+ 
+-	line2.clear();
 +game_driver const *menu_select_game::item_driver(int index) const
 +{
 +	void const *const ref(item(index).ref());
@@ -808,7 +813,7 @@
 +			result.emplace_back(info.driver, info.description);
 +			last = name;
 +		}
- 	}
++	}
 +	return result;
 +}
 +
@@ -816,8 +821,7 @@
 +{
 +	m_chosen = &m_persistent_data.systems()[driver_list::find(driver.name)];
 +}
- 
--	line2.clear();
++
 +void menu_select_game::tab_selected(int index)
 +{
 +	if (std::size(TAB_FILTERS) > index)
@@ -827,7 +831,29 @@
 +	}
 +	else if (std::size(TAB_FILTERS) == index)
 +	{
-+		toggle_left_panel();
++		if (!is_tall())
++		{
++			toggle_left_panel();
++			return;
++		}
++		static constexpr int ICONS[machine_filter::COUNT] = {
++				ICON_GRID, ICON_CHECK, ICON_CLOSE, ICON_PLAY, ICON_CLOSE, ICON_GEAR, ICON_GAMEPAD, ICON_LIST, ICON_HEART, ICON_CLOCK, ICON_CHIP, ICON_GAMEPAD,
++				ICON_BOX, ICON_LAYERS, ICON_PEN, ICON_CLOCK, ICON_FOLDER, ICON_SAVE, ICON_CLOSE, ICON_LAYERS, ICON_CLOSE, ICON_ROWS, ICON_MONITOR, ICON_SLIDERS };
++		machine_filter::type const current(m_persistent_data.filter_data().get_current_filter_type());
++		std::vector<tall_filter> filters;
++		for (int i = machine_filter::FIRST; machine_filter::LAST >= i; ++i)
++		{
++			machine_filter::type const type = machine_filter::type(i);
++			std::string value;
++			if (current == type)
++			{
++				machine_filter &filter(m_persistent_data.filter_data().get_filter(type));
++				if (filter.wants_adjuster())
++					value = filter.adjust_text();
++			}
++			filters.emplace_back(tall_filter{ ICONS[i], machine_filter::display_name(type), std::move(value) });
++		}
++		tall_filters(std::move(filters), current, [this] (int chosen) { m_search.clear(); filter_selected(chosen); });
 +	}
 +	else
 +	{

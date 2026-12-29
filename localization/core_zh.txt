@@ -1625,6 +1625,7 @@ Width to height of the picture => 画面的宽度与高度之比，左右键每�
 Whether this is for every game, or kept for this one => 选择“仅本游戏”后，这里的改动只对当前游戏有效
 
 [sheet]
+Which Games Are Listed => 显示哪些游戏
 BIOS, version and controls of the chosen game only => 只对选中的游戏：BIOS、版本、按键
 Shape, size and place of the picture of games => 宽高比、大小，画面放在哪里
 Smoother pixels, or the look of an old picture tube => 让像素更平滑，或模仿老式显像管
