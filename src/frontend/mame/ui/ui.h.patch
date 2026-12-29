@@ -120,7 +120,7 @@
  	ui::machine_info &machine_info() const { assert(m_machine_info); return *m_machine_info; }
  
  	// setters
-@@ -178,6 +251,17 @@
+@@ -178,6 +251,45 @@
  	// drawing boxes and text
  	void draw_outlined_box(render_container &container, float x0, float y0, float x1, float y1, rgb_t backcolor);
  	void draw_outlined_box(render_container &container, float x0, float y0, float x1, float y1, rgb_t fgcolor, rgb_t bgcolor);
@@ -129,7 +129,35 @@
 +	void draw_round_box(render_container &container, float x0, float y0, float x1, float y1, rgb_t color, float radius = 0.38F, unsigned corners = ROUND_ALL);
 +	/// Paper or dark, as set or as the system has it; games always have the dark one below their menus.
 +	void choose_palette();
-+	void choose_effect(); // the display filter in the options
++	void choose_effect(); // the display filter, that of all games or the one of this game
++
++	enum : unsigned { EFFECT_FILTER, EFFECT_OVERLAY, EFFECT_LEVEL, EFFECT_GLOW, EFFECT_PATTERN, EFFECT_CURVE, EFFECT_VALUES };
++	int effect_value(unsigned which) const;
++	void set_effect_value(unsigned which, int value);
++	bool effect_own() const { return m_effect_own; }
++	void set_effect_own(bool own);
++
++	// how large the picture of the game is, and where; for upright and wide displays, and for all
++	// games or this one only
++	struct picture_setting
++	{
++		int shape = 0;                  // number in PICTURE_SHAPES
++		int ratio = 1333;               // width to height, thousandths, for a shape of one's own
++		int size = 100;                 // percent
++		int x = -1, y = -1;             // the middle in thousandths of the display, -1 for the usual place
++		bool usual() const { return !shape && (100 == size) && (0 > x) && (0 > y); }
++		bool operator==(picture_setting const &) const = default;
++	};
++	struct picture_shape { int number; char const *name; int shape; float ratio; };
++	static constexpr int OWN_SHAPE = 19;
++	static std::vector<picture_shape> const &picture_shapes();
++	bool picture_upright();
++	picture_setting picture();
++	void set_picture(picture_setting const &setting);
++	render_picture_place picture_place(picture_setting const &setting);
++	bool picture_own() const { return m_picture_own; }
++	void set_picture_own(bool own);
++	void set_picture_adjusting(bool adjusting) { m_picture_adjusting = adjusting; }
 +	void draw_gradient_box(render_container &container, float x0, float y0, float x1, float y1, rgb_t left, rgb_t right, float radius = 10.0F);
 +	void draw_round_frame(render_container &container, float x0, float y0, float x1, float y1, rgb_t color, float radius = 0.38F, float width = 1.0F);
 +	void draw_shadow(render_container &container, float x0, float y0, float x1, float y1, float radius = 0.38F);
@@ -138,7 +166,7 @@
  	void draw_textured_box(render_container &container, float x0, float y0, float x1, float y1, rgb_t backcolor, rgb_t linecolor, render_texture *texture = nullptr, uint32_t flags = PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
  	void draw_text(render_target &target, std::string_view buf, float x, float y);
  	void draw_text_full(render_target &target, std::string_view origs, float x, float y, float origwrapwidth, ui::text_layout::text_justify justify, ui::text_layout::word_wrapping wrap, draw_mode draw, rgb_t fgcolor, rgb_t bgcolor, float *totalwidth = nullptr, float *totalheight = nullptr);
-@@ -305,6 +389,7 @@
+@@ -305,6 +417,7 @@
  	osd_ticks_t             m_showfps_end;
  	bool                    m_show_profiler;
  	osd_ticks_t             m_popup_text_end;
@@ -146,11 +174,15 @@
  	osd_ticks_t             m_last_frame_update;
  	std::unique_ptr<uint8_t []> m_non_char_keys_down;
  
-@@ -312,7 +397,11 @@
+@@ -312,7 +425,15 @@
  	active_pointer_vector   m_active_pointers;
  	display_pointer_vector  m_display_pointers;
  	bitmap_argb32           m_mouse_bitmap;
 +	int                     m_cpu_overclock;
++	std::string             m_picture_places[2];    // for this game only, upright and wide
++	bool                    m_picture_own = false, m_picture_adjusting = false;
++	int                     m_effect_values[EFFECT_VALUES]{ };
++	bool                    m_effect_own = false;
  	render_texture *        m_mouse_arrow_texture;
 +	render_texture *        m_corner_texture = nullptr;     // DAV HACK
 +	render_texture *        m_frame_texture = nullptr;      // DAV HACK
@@ -158,13 +190,17 @@
  	bool                    m_pointers_changed;
  
  	ui_options              m_ui_options;
-@@ -348,6 +437,11 @@
+@@ -348,6 +469,15 @@
  	void decrease_frameskip();
  	void config_load_warnings(config_type cfg_type, config_level cfg_level, util::xml::data_node const *parentnode);
  	void config_save_warnings(config_type cfg_type, util::xml::data_node *parentnode);
 +	void config_load_overclock(config_type cfg_type, config_level cfg_level, util::xml::data_node const *parentnode);
 +	void config_save_overclock(config_type cfg_type, util::xml::data_node *parentnode);
 +	void config_load_rapid_fire(config_type cfg_type, config_level cfg_level, util::xml::data_node const *parentnode);
++	void config_load_effect(config_type cfg_type, config_level cfg_level, util::xml::data_node const *parentnode);
++	void config_save_effect(config_type cfg_type, util::xml::data_node *parentnode);
++	void config_load_picture(config_type cfg_type, config_level cfg_level, util::xml::data_node const *parentnode);
++	void config_save_picture(config_type cfg_type, util::xml::data_node *parentnode);
 +	void config_save_rapid_fire(config_type cfg_type, util::xml::data_node *parentnode);
 +	void apply_cpu_overclock();
  	void config_load_pointers(config_type cfg_type, config_level cfg_level, util::xml::data_node const *parentnode);

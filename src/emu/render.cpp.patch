@@ -57,7 +57,93 @@
  
  	// add the item to the container
  	return m_itemlist.append(*newitem);
-@@ -2611,6 +2647,58 @@
+@@ -1650,6 +1686,68 @@
+ }
+ 
+ 
++// DAV HACK
++//-------------------------------------------------
++//  picture_fit, picture_bounds - where the user
++//  wants the picture of the system
++//-------------------------------------------------
++
++std::pair<float, float> render_target::picture_fit(render_picture_place const &place)
++{
++	float const width(m_width), height(float(m_height) * place.home);
++	s32 source_width, source_height;
++	compute_minimum_size(source_width, source_height);
++	source_width = std::max(source_width, 1);
++	source_height = std::max(source_height, 1);
++
++	float aspect(current_view().effective_aspect());
++	if (m_orientation & ORIENTATION_SWAP_XY)
++		aspect = 1.0F / aspect;
++	if (0.0F < m_pixel_aspect)
++		aspect /= m_pixel_aspect;
++	float const square(float(source_width) / float(source_height));
++	switch (place.shape)
++	{
++	case render_picture_place::SQUARE_PIXELS:
++		aspect = square;
++		break;
++	case render_picture_place::RATIO:
++		aspect = place.ratio;
++		break;
++	case render_picture_place::STRETCH:
++		return std::make_pair(width, height);
++	case render_picture_place::CROP:
++		{
++			float const large(std::max(width, height * aspect));
++			return std::make_pair(large, large / aspect);
++		}
++	case render_picture_place::INTEGER_SQUARE:
++		aspect = square;
++		[[fallthrough]];
++	case render_picture_place::INTEGER:
++		{
++			float const times(std::floor(std::min(height, width / aspect) / float(source_height)));
++			if (1.0F <= times)
++				return std::make_pair(float(source_height) * times * aspect, float(source_height) * times);
++		}
++		break;
++	}
++	aspect = std::clamp(aspect, 0.1F, 10.0F);
++	float const fits(std::min(width, height * aspect));
++	return std::make_pair(fits, fits / aspect);
++}
++
++render_bounds render_target::picture_bounds()
++{
++	std::pair<float, float> const fit(picture_fit(m_picture_place));
++	float const width(std::max(std::round(fit.first * m_picture_place.size), 1.0F)), height(std::max(std::round(fit.second * m_picture_place.size), 1.0F));
++	float const x(float(m_width) * ((0.0F > m_picture_place.x) ? 0.5F : m_picture_place.x)), y(float(m_height) * ((0.0F > m_picture_place.y) ? (0.5F * m_picture_place.home) : m_picture_place.y));
++	float const left(std::round(x - (0.5F * width))), top(std::round(y - (0.5F * height)));
++	return render_bounds{ left, top, left + width, top + height };
++}
++// END DAV HACK
++
++
+ //-------------------------------------------------
+ //  get_primitives - return a list of primitives
+ //  for a given render target
+@@ -1675,6 +1773,16 @@
+ 	root_xform.yoffs = (float)(m_height - visheight) / 2;
+ 	root_xform.xscale = (float)viswidth;
+ 	root_xform.yscale = (float)visheight;
++	// DAV HACK
++	if (m_picture_place.active && (m_manager.machine().phase() >= machine_phase::RESET))
++	{
++		render_bounds const place(picture_bounds());
++		root_xform.xoffs = place.x0;
++		root_xform.yoffs = place.y0;
++		root_xform.xscale = place.x1 - place.x0;
++		root_xform.yscale = place.y1 - place.y0;
++	}
++	// END DAV HACK
+ 	root_xform.color.r = root_xform.color.g = root_xform.color.b = root_xform.color.a = 1.0f;
+ 	root_xform.orientation = m_orientation;
+ 	root_xform.no_center = false;
+@@ -2611,6 +2719,58 @@
  				// normalize the bounds
  				normalize_bounds(prim->bounds);
  
@@ -116,3 +202,18 @@
  				// get the scaled bitmap and set the resulting palette
  				if (curitem.texture() != nullptr)
  				{
+@@ -2846,6 +3006,14 @@
+ 
+ std::pair<float, float> render_target::map_point_internal(s32 target_x, s32 target_y)
+ {
++	// DAV HACK
++	if (m_picture_place.active && !m_manager.machine().ui().is_menu_active())
++	{
++		render_bounds const place(picture_bounds());
++		return std::make_pair((float(target_x) - place.x0) / (place.x1 - place.x0), (float(target_y) - place.y0) / (place.y1 - place.y0));
++	}
++	// END DAV HACK
++
+ 	// compute the visible width/height
+ 	s32 viswidth, visheight;
+ 	compute_visible_area(m_width, m_height, m_pixel_aspect, m_orientation, viswidth, visheight);

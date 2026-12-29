@@ -1,6 +1,6 @@
 --- a/moptions.h
 +++ b/moptions.h
-@@ -42,10 +42,35 @@
+@@ -42,10 +42,37 @@
  #define OPTION_SKIP_WARNINGS          "skip_warnings"
  #define OPTION_UNTHROTTLE_MUTE        "unthrottle_mute"
  #define OPTION_MENU_PAUSE             "menu_pause"
@@ -26,6 +26,8 @@
 +#define OPTION_UI_MOTION              "ui_motion"
 +#define OPTION_COVER_TILT             "cover_tilt"
 +#define OPTION_LUCKY_DRAW             "lucky_draw"
++#define OPTION_PLACE_UPRIGHT          "place_upright"
++#define OPTION_PLACE_WIDE             "place_wide"
 +#define OPTION_EFFECT                 "effect"
 +#define OPTION_EFFECT_OVERLAY         "effect_overlay"
 +#define OPTION_EFFECT_LEVEL           "effect_level"
@@ -36,7 +38,7 @@
  #define OPTION_FONT_ROWS              "font_rows"
  #define OPTION_UI_BORDER_COLOR        "ui_border_color"
  #define OPTION_UI_BACKGROUND_COLOR    "ui_bg_color"
-@@ -85,6 +110,9 @@
+@@ -85,6 +112,9 @@
  class ui_options : public core_options
  {
  public:
@@ -46,7 +48,7 @@
  	// construction/destruction
  	ui_options();
  
-@@ -117,6 +145,25 @@
+@@ -117,6 +147,25 @@
  	bool forced_4x3_snapshot() const { return bool_value(OPTION_FORCED4X3); }
  	bool unthrottle_mute() const { return bool_value(OPTION_UNTHROTTLE_MUTE); }
  	bool menu_pause() const { return bool_value(OPTION_MENU_PAUSE); }

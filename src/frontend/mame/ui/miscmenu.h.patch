@@ -9,7 +9,7 @@
  
  namespace ui {
  
-@@ -37,6 +39,148 @@
+@@ -37,6 +39,173 @@
  	virtual bool handle(event const *ev) override;
  };
  
@@ -58,6 +58,31 @@
 +};
 +
 +//-------------------------------------------------
++//  shape, size and place of the picture of a game
++//-------------------------------------------------
++
++class menu_picture : public menu
++{
++public:
++	menu_picture(mame_ui_manager &mui, render_target &target);
++	virtual ~menu_picture();
++
++protected:
++	virtual void recompute_metrics(uint32_t width, uint32_t height, float aspect) override;
++	virtual void custom_render(uint32_t flags, void *selectedref, float top, float bottom, float x1, float y1, float x2, float y2) override;
++	virtual void menu_activated() override;
++	virtual void menu_dismissed() override;
++	virtual bool click_activates() const override { return true; }
++
++private:
++	enum : unsigned { ADJUST = 1, SHAPE, RATIO, SIZE, ACROSS, DOWN, ALIGN, OWN, USUAL };
++	class adjust;
++
++	virtual void populate() override;
++	virtual bool handle(event const *ev) override;
++};
++
++//-------------------------------------------------
 +//  display filters, those of the EX emulators
 +//-------------------------------------------------
 +
@@ -75,7 +100,7 @@
 +	virtual bool click_activates() const override { return true; }
 +
 +private:
-+	enum : unsigned { EFFECT = 1, ALL, OVERLAY, LEVEL, GLOW, PATTERN, CURVE, NOTHING };
++	enum : unsigned { EFFECT = 1, ALL, OVERLAY, LEVEL, GLOW, PATTERN, CURVE, OWN, NOTHING };
 +	class all_effects;
 +
 +	virtual void populate() override;
@@ -158,7 +183,7 @@
  class menu_bookkeeping : public menu_textbox
  {
  public:
-@@ -145,7 +289,8 @@
+@@ -145,7 +314,8 @@
  		CONTROLLER,
  		BIOS,
  		ADVANCED,

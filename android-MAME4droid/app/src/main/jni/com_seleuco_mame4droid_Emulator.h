@@ -174,6 +174,8 @@ extern "C" {
 #define com_seleuco_mame4droid_Emulator_COVERS_PROGRESS 95L
 #undef com_seleuco_mame4droid_Emulator_COVER_TILT_WANTED
 #define com_seleuco_mame4droid_Emulator_COVER_TILT_WANTED 96L
+#undef com_seleuco_mame4droid_Emulator_PICTURE_PLACED
+#define com_seleuco_mame4droid_Emulator_PICTURE_PLACED 97L
 #undef com_seleuco_mame4droid_Emulator_SCREEN_RECT
 #define com_seleuco_mame4droid_Emulator_SCREEN_RECT 78L
 #undef com_seleuco_mame4droid_Emulator_NETPLAY_RTT

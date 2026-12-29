@@ -1,6 +1,6 @@
 --- a/render.h
 +++ b/render.h
-@@ -202,6 +202,22 @@
+@@ -202,6 +202,35 @@
  };
  
  
@@ -17,13 +17,26 @@
 +};
 +
 +using render_mesh = std::vector<render_mesh_quad>;
++
++/// \brief Where the picture of a system goes on a target, if that was chosen
++struct render_picture_place
++{
++	enum : int { ORIGINAL, SQUARE_PIXELS, RATIO, INTEGER, INTEGER_SQUARE, STRETCH, CROP };
++
++	bool    active = false;         // the usual place otherwise
++	int     shape = ORIGINAL;
++	float   ratio = 0.0F;           // width to height, for RATIO
++	float   size = 1.0F;            // of what fits
++	float   x = -1.0F, y = -1.0F;   // its middle, as a part of the target; negative for the usual place
++	float   home = 1.0F;            // the upper part of the target that isn't covered by controls
++};
 +// END DAV HACK
 +
 +
  // ======================> render_primitive
  
  // render_primitive - a single low-level primitive for the rendering engine
-@@ -240,6 +256,9 @@
+@@ -240,6 +269,9 @@
  	float               width = 0.0F;       // width (for line primitives)
  	render_texinfo      texture;            // texture info (for quad primitives)
  	render_quad_texuv   texcoords;          // texture coordinates (for quad primitives)
@@ -33,7 +46,7 @@
  	render_container *  container = nullptr;// the render container we belong to
  
  private:
-@@ -373,6 +392,7 @@
+@@ -373,6 +405,7 @@
  // a render_container holds a list of items and an orientation for the entire collection
  class render_container
  {
@@ -41,7 +54,7 @@
  	friend class render_manager;
  	friend class render_target;
  
-@@ -415,11 +435,16 @@
+@@ -415,11 +448,16 @@
  	void set_user_settings(const user_settings &settings);
  
  	// empty the item list
@@ -59,7 +72,7 @@
  	void add_char(float x0, float y0, float height, float aspect, rgb_t argb, render_font &font, u16 ch);
  	void add_point(float x0, float y0, float diameter, rgb_t argb, u32 flags) { add_line(x0, y0, x0, y0, diameter, argb, flags); }
  	void add_rect(float x0, float y0, float x1, float y1, rgb_t argb, u32 flags) { add_quad(x0, y0, x1, y1, argb, nullptr, flags); }
-@@ -435,10 +460,11 @@
+@@ -435,10 +473,11 @@
  	class item
  	{
  		friend class render_container;
@@ -72,7 +85,7 @@
  
  		// getters
  		item *next() const { return m_next; }
-@@ -460,7 +486,9 @@
+@@ -460,7 +499,9 @@
  		u32                 m_internal;         // internal flags
  		float               m_width;            // width of the line (lines only)
  		render_texture *    m_texture;          // pointer to the source texture (quads only)
@@ -82,7 +95,7 @@
  
  	// generic screen overlay scaler
  	static void overlay_scale(bitmap_argb32 &dest, bitmap_argb32 &source, const rectangle &sbounds, void *param);
-@@ -473,6 +501,7 @@
+@@ -473,6 +514,7 @@
  
  	// internal state
  	render_manager &        m_manager;              // reference back to the owning manager
@@ -90,3 +103,26 @@
  	simple_list<item>       m_itemlist;             // head of the item list
  	fixed_allocator<item>   m_item_allocator;       // free container items
  	screen_device *         m_screen;               // the screen device
+@@ -526,6 +568,14 @@
+ 	void set_max_texture_size(int maxwidth, int maxheight);
+ 	void set_transform_container(bool transform_container) { m_transform_container = transform_container; }
+ 	void set_keepaspect(bool keepaspect) { m_keepaspect = keepaspect; }
++
++	// DAV HACK
++	render_picture_place const &picture_place() const { return m_picture_place; }
++	void set_picture_place(render_picture_place const &place) { m_picture_place = place; }
++	/// The largest size that fits, and where the picture is on the target in pixels.
++	std::pair<float, float> picture_fit(render_picture_place const &place);
++	render_bounds picture_bounds();
++	// END DAV HACK
+ 	void set_scale_mode(int scale_mode) { m_scale_mode = scale_mode; }
+ 
+ 	// pointer input handling
+@@ -636,6 +686,7 @@
+ 	s32                     m_height;                   // height in pixels
+ 	render_bounds           m_bounds;                   // bounds of the target
+ 	bool                    m_keepaspect;               // constrain aspect ratio
++	render_picture_place    m_picture_place;            // DAV HACK
+ 	bool                    m_int_overscan;             // allow overscan on integer scaled targets
+ 	float                   m_pixel_aspect;             // aspect ratio of individual pixels
+ 	int                     m_scale_mode;               // type of scale to apply

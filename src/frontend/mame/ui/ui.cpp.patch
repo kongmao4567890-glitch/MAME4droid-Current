@@ -22,7 +22,7 @@
  
  // FIXME: allow OSD module headers to be included in a less ugly way
  #include "../osd/modules/lib/osdlib.h"
-@@ -52,6 +56,17 @@
+@@ -52,6 +56,18 @@
  #include <functional>
  #include <type_traits>
  
@@ -35,12 +35,13 @@
 +int myosd_droid_adjust_ui_font_rows(int current);
 +bool myosd_is_upright(void);
 +bool myosd_system_is_dark();
++bool myosd_drawable_area(int &width, int &height, int &home);
 +void myosd_set_effect(int effect, int overlay, int level, int glow, int pattern, int curve);
 +// END DAV HACK
  
  /***************************************************************************
      LOCAL VARIABLES
-@@ -270,6 +285,10 @@
+@@ -270,6 +286,10 @@
  
  
  
@@ -51,7 +52,7 @@
  //-------------------------------------------------
  //  ctor - set up the user interface
  //-------------------------------------------------
-@@ -289,6 +308,7 @@
+@@ -289,6 +309,7 @@
  	, m_popup_text_end(0)
  	, m_last_frame_update(0)
  	, m_mouse_bitmap(32, 32)
@@ -59,7 +60,7 @@
  	, m_mouse_arrow_texture(nullptr)
  	, m_pointers_changed(false)
  	, m_target_font_height(0)
-@@ -312,10 +332,12 @@
+@@ -312,10 +333,12 @@
  	load_ui_options();
  
  	// start loading system names as early as possible
@@ -74,7 +75,7 @@
  
  	// cache some options to avoid repeated parsing
  	update_target_font_height();
-@@ -340,6 +362,16 @@
+@@ -340,6 +363,24 @@
  			"ui_warnings",
  			configuration_manager::load_delegate(&mame_ui_manager::config_load_warnings, this),
  			configuration_manager::save_delegate(&mame_ui_manager::config_save_warnings, this));
@@ -88,10 +89,18 @@
 +			"rapid_fire",
 +			configuration_manager::load_delegate(&mame_ui_manager::config_load_rapid_fire, this),
 +			configuration_manager::save_delegate(&mame_ui_manager::config_save_rapid_fire, this));
++	machine().configuration().config_register(
++			"display_filter",
++			configuration_manager::load_delegate(&mame_ui_manager::config_load_effect, this),
++			configuration_manager::save_delegate(&mame_ui_manager::config_save_effect, this));
++	machine().configuration().config_register(
++			"picture_place",
++			configuration_manager::load_delegate(&mame_ui_manager::config_load_picture, this),
++			configuration_manager::save_delegate(&mame_ui_manager::config_save_picture, this));
  	machine().configuration().config_register(
  			"pointer_input",
  			configuration_manager::load_delegate(&mame_ui_manager::config_load_pointers, this),
-@@ -350,6 +382,10 @@
+@@ -350,6 +391,10 @@
  	memcpy(dst,mouse_bitmap,32*32*sizeof(uint32_t));
  	m_mouse_arrow_texture = machine().render().texture_alloc();
  	m_mouse_arrow_texture->set_bitmap(m_mouse_bitmap, m_mouse_bitmap.cliprect(), TEXFORMAT_ARGB32);
@@ -102,7 +111,7 @@
  }
  
  
-@@ -393,6 +429,10 @@
+@@ -393,6 +438,10 @@
  	// free the mouse texture
  	machine().render().texture_free(m_mouse_arrow_texture);
  	m_mouse_arrow_texture = nullptr;
@@ -113,7 +122,7 @@
  
  	// free the font
  	m_font.reset();
-@@ -482,6 +522,210 @@
+@@ -482,6 +531,331 @@
  
  
  //-------------------------------------------------
@@ -286,6 +295,127 @@
 +	}
 +}
 +
++//-------------------------------------------------
++//  how large the picture of the game is, and where
++//-------------------------------------------------
++
++std::vector<mame_ui_manager::picture_shape> const &mame_ui_manager::picture_shapes()
++{
++	using place = render_picture_place;
++	static std::vector<picture_shape> const result{
++			{ 0,    N_p("picture", "Original (as on the Machine)"),  place::ORIGINAL,        0.0F },
++			{ 2,    "4:3",                                           place::RATIO,           4.0F / 3.0F },
++			{ 3,    "3:4",                                           place::RATIO,           3.0F / 4.0F },
++			{ 4,    "1:1",                                           place::RATIO,           1.0F },
++			{ 5,    "5:4",                                           place::RATIO,           5.0F / 4.0F },
++			{ 6,    "8:7",                                           place::RATIO,           8.0F / 7.0F },
++			{ 7,    "10:7",                                          place::RATIO,           10.0F / 7.0F },
++			{ 8,    "3:2",                                           place::RATIO,           3.0F / 2.0F },
++			{ 9,    "2:3",                                           place::RATIO,           2.0F / 3.0F },
++			{ 10,   "16:10",                                         place::RATIO,           16.0F / 10.0F },
++			{ 11,   "16:9",                                          place::RATIO,           16.0F / 9.0F },
++			{ 12,   "9:16",                                          place::RATIO,           9.0F / 16.0F },
++			{ 13,   "2:1",                                           place::RATIO,           2.0F },
++			{ 14,   "21:9",                                          place::RATIO,           21.0F / 9.0F },
++			{ 1,    N_p("picture", "Square Pixels"),                 place::SQUARE_PIXELS,   0.0F },
++			{ 15,   N_p("picture", "Whole Multiples, Original Shape"), place::INTEGER,       0.0F },
++			{ 16,   N_p("picture", "Whole Multiples, Square Pixels"), place::INTEGER_SQUARE, 0.0F },
++			{ 17,   N_p("picture", "Fill the Display (Stretched)"),  place::STRETCH,         0.0F },
++			{ 18,   N_p("picture", "Fill the Display (Edges Cut Off)"), place::CROP,         0.0F },
++			{ OWN_SHAPE, N_p("picture", "Custom"),                   place::RATIO,           0.0F } };
++	return result;
++}
++
++bool mame_ui_manager::picture_upright()
++{
++	int width, height, home;
++	if (myosd_drawable_area(width, height, home))
++		return width < height;
++	render_target *const target(machine().render().first_target());
++	return target && (target->width() < target->height());
++}
++
++mame_ui_manager::picture_setting mame_ui_manager::picture()
++{
++	bool const upright(picture_upright());
++	std::string const text(m_picture_own ? m_picture_places[upright ? 0 : 1] : std::string(options().value(upright ? OPTION_PLACE_UPRIGHT : OPTION_PLACE_WIDE)));
++	picture_setting result, read;
++	if (5 == std::sscanf(text.c_str(), "%d,%d,%d,%d,%d", &read.shape, &read.ratio, &read.size, &read.x, &read.y))
++	{
++		result.shape = std::clamp(read.shape, 0, OWN_SHAPE);
++		result.ratio = std::clamp(read.ratio, 300, 4000);
++		result.size = std::clamp(read.size, 20, 400);
++		result.x = std::clamp(read.x, -1, 1000);
++		result.y = std::clamp(read.y, -1, 1000);
++	}
++	return result;
++}
++
++void mame_ui_manager::set_picture(picture_setting const &setting)
++{
++	bool const upright(picture_upright());
++	std::string text(setting.usual() ? std::string() : util::string_format("%d,%d,%d,%d,%d", setting.shape, setting.ratio, setting.size, setting.x, setting.y));
++	if (m_picture_own)
++		m_picture_places[upright ? 0 : 1] = std::move(text);
++	else
++		options().set_value(upright ? OPTION_PLACE_UPRIGHT : OPTION_PLACE_WIDE, text, OPTION_PRIORITY_CMDLINE);
++}
++
++void mame_ui_manager::set_picture_own(bool own)
++{
++	if (own && !m_picture_own)
++	{
++		// (begins with what is used now)
++		m_picture_places[0] = options().value(OPTION_PLACE_UPRIGHT);
++		m_picture_places[1] = options().value(OPTION_PLACE_WIDE);
++	}
++	m_picture_own = own;
++}
++
++render_picture_place mame_ui_manager::picture_place(picture_setting const &setting)
++{
++	render_picture_place result;
++	int width, height, home;
++	if (myosd_drawable_area(width, height, home))
++		result.home = 0.01F * float(home);
++	auto const &shapes(picture_shapes());
++	auto const found(std::find_if(shapes.begin(), shapes.end(), [&setting] (picture_shape const &s) { return s.number == setting.shape; }));
++	if (shapes.end() != found)
++	{
++		result.shape = found->shape;
++		result.ratio = found->ratio;
++	}
++	if (OWN_SHAPE == setting.shape)
++		result.ratio = 0.001F * float(setting.ratio);
++	result.size = 0.01F * float(setting.size);
++	result.x = (0 > setting.x) ? -1.0F : (0.001F * float(setting.x));
++	result.y = (0 > setting.y) ? -1.0F : (0.001F * float(setting.y));
++	return result;
++}
++
++void mame_ui_manager::config_load_picture(
++		config_type cfg_type,
++		config_level cfg_level,
++		util::xml::data_node const *parentnode)
++{
++	if ((config_type::SYSTEM != cfg_type) || !parentnode)
++		return;
++	m_picture_own = true;
++	m_picture_places[0] = parentnode->get_attribute_string("upright", "");
++	m_picture_places[1] = parentnode->get_attribute_string("wide", "");
++}
++
++void mame_ui_manager::config_save_picture(
++		config_type cfg_type,
++		util::xml::data_node *parentnode)
++{
++	if ((config_type::SYSTEM != cfg_type) || !m_picture_own)
++		return;
++	parentnode->set_attribute("upright", m_picture_places[0].c_str());
++	parentnode->set_attribute("wide", m_picture_places[1].c_str());
++}
++
++
 +void mame_ui_manager::config_load_rapid_fire(
 +		config_type cfg_type,
 +		config_level cfg_level,
@@ -324,7 +454,7 @@
  //  config_load_pointers - load pointer input
  //  settings
  //-------------------------------------------------
-@@ -657,7 +901,7 @@
+@@ -657,7 +1031,7 @@
  	int const str = machine().options().seconds_to_run();
  	bool show_gameinfo = !machine().options().skip_gameinfo();
  	bool show_warnings = true;
@@ -333,7 +463,7 @@
  
  	// disable everything if we are using -str for 300 or fewer seconds, or if we're the empty driver,
  	// or if we are debugging, or if there's no mame window to send inputs to
-@@ -674,11 +918,20 @@
+@@ -674,11 +1048,20 @@
  	std::string warning_text;
  	rgb_t warning_color;
  	bool config_menu = false;
@@ -356,7 +486,7 @@
  
  			auto &inp(machine().ui_input());
  			if (inp.pressed(IPT_UI_CANCEL))
-@@ -713,7 +966,7 @@
+@@ -713,7 +1096,7 @@
  
  					case ui_event::type::POINTER_UPDATE:
  						// exit on primary button down
@@ -365,7 +495,7 @@
  							return HANDLER_CANCEL;
  						break;
  
-@@ -744,7 +997,6 @@
+@@ -744,7 +1127,6 @@
  				warning_text = machine_info().game_info_string();
  			if (!warning_text.empty())
  			{
@@ -373,7 +503,7 @@
  				set_handler(ui_callback_type::MODAL, handler_callback_func(handler_messagebox_anykey));
  			}
  			break;
-@@ -815,10 +1067,15 @@
+@@ -815,10 +1197,15 @@
  					if (need_warning)
  						m_last_warning_time = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
  				}
@@ -390,7 +520,7 @@
  					set_handler(ui_callback_type::MODAL, handler_callback_func(handler_messagebox_anykey));
  					warning_color = machine_info().warnings_color();
  				}
-@@ -858,6 +1115,7 @@
+@@ -858,6 +1245,7 @@
  		if (m_handler_callback_type == ui_callback_type::MODAL)
  		{
  			config_menu = false;
@@ -398,7 +528,7 @@
  
  			// loop while we have a handler
  			while (m_handler_callback_type == ui_callback_type::MODAL && !machine().scheduled_event_pending() && !ui::menu::stack_has_special_main_menu(*this))
-@@ -879,6 +1137,33 @@
+@@ -879,6 +1267,33 @@
  	if (machine_info().has_warnings() && show_warnings && !machine().scheduled_event_pending())
  		m_last_launch_time = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
  
@@ -432,7 +562,7 @@
  	// if we're the empty driver, force the menus on
  	if (ui::menu::stack_has_special_main_menu(*this))
  	{
-@@ -912,7 +1197,7 @@
+@@ -912,7 +1327,7 @@
  void mame_ui_manager::set_startup_text(const char *text, bool force)
  {
  	// copy in the new text
@@ -441,7 +571,7 @@
  
  	// don't update more than 10 times per second
  	if (force || (osd_ticks() - m_last_frame_update) > (osd_ticks_per_second() / 10))
-@@ -925,8 +1210,320 @@
+@@ -925,8 +1340,330 @@
  //  render it; called by video.c
  //-------------------------------------------------
  
@@ -537,6 +667,16 @@
 +
  bool mame_ui_manager::update_and_render(render_target &target)
  {
++	// DAV HACK
++	if (&machine().system() != &GAME_NAME(___empty))
++	{
++		picture_setting const setting(picture());
++		render_picture_place place(picture_place(setting));
++		place.active = m_picture_adjusting || !setting.usual();
++		target.set_picture_place(place);
++	}
++	// END DAV HACK
++
 +	// DAV HACK
 +	{
 +		const char* netplay_game = myosd_droid_get_netplay_force_game();
@@ -762,7 +902,7 @@
  	// always start clean
  	for (auto &target : machine().render().targets())
  	{
-@@ -965,8 +1562,10 @@
+@@ -965,8 +1702,10 @@
  	uint32_t const handler_result = m_handler_callback();
  
  	// display any popup messages
@@ -774,7 +914,7 @@
  	else
  		m_popup_text_end = 0;
  
-@@ -1034,6 +1633,18 @@
+@@ -1034,6 +1773,18 @@
  	// compute the font pixel height at the nominal size
  	float const one_to_one_line_height = float(raw_font_pixel_height) / target_pixel_height;
  
@@ -793,7 +933,7 @@
  	// determine the scale factor
  	float scale_factor = target_font_height() * scale / one_to_one_line_height;
  
-@@ -1110,15 +1721,213 @@
+@@ -1110,13 +1861,211 @@
  
  void mame_ui_manager::draw_outlined_box(render_container &container, float x0, float y0, float x1, float y1, rgb_t fgcolor, rgb_t bgcolor)
  {
@@ -826,8 +966,8 @@
 +static float frame_width(float radius)
 +{
 +	return (std::max)(std::round(radius * 0.09F), 1.0F);
-+}
-+
+ }
+ 
 +static void render_corner(bitmap_argb32 &dest, bitmap_argb32 &source, const rectangle &sbounds, void *param)
 +{
 +	for (int y = 0; dest.height() > y; ++y)
@@ -848,10 +988,10 @@
 +			dest.pix(y, x) = rgb_t(u8(covered * 255.0F), 0xff, 0xff, 0xff);
 +		}
 +	}
- }
- 
- 
- //-------------------------------------------------
++}
++
++
++//-------------------------------------------------
 +//  box_corner - moves a box to whole pixels, so
 +//  that its parts meet; returns the size of the
 +//  corners and of a pixel
@@ -1007,12 +1147,10 @@
 +}
 +// END DAV HACK
 +
-+
-+//-------------------------------------------------
- //  draw_text - simple text renderer
- //-------------------------------------------------
  
-@@ -1726,6 +2535,24 @@
+ //-------------------------------------------------
+ //  draw_text - simple text renderer
+@@ -1726,6 +2675,24 @@
  		return 0;
  	}
  
@@ -1037,7 +1175,7 @@
  	// turn on menus if requested
  	if (inp.pressed(IPT_UI_MENU))
  	{
-@@ -1885,8 +2712,14 @@
+@@ -1885,8 +2852,14 @@
  		machine().video().set_fastforward(true);
  		show_fps_temp(0.5);
  	}
@@ -1054,7 +1192,7 @@
  
  	// update mute when unthrottled
  	if (m_unthrottle_mute)
-@@ -2293,7 +3126,12 @@
+@@ -2293,7 +3266,12 @@
  int32_t mame_ui_manager::slider_overclock(device_t &device, std::string *str, int32_t newval)
  {
  	if (newval != SLIDER_NOCHANGE)
@@ -1068,7 +1206,7 @@
  
  	int32_t curval = floor(device.clock_scale() * 1000.0 + 0.5);
  	if (str)
-@@ -2690,6 +3528,7 @@
+@@ -2690,6 +3668,7 @@
  {
  	// extract the text
  	messagebox_poptext = message;
@@ -1076,7 +1214,7 @@
  
  	// set a timer
  	m_popup_text_end = osd_ticks() + osd_ticks_per_second() * seconds;
-@@ -2720,6 +3559,59 @@
+@@ -2720,6 +3699,59 @@
  			osd_printf_error("**Error loading ui.ini**\n");
  		}
  	}
@@ -1136,7 +1274,7 @@
  }
  
  //-------------------------------------------------
-@@ -2859,10 +3751,12 @@
+@@ -2859,10 +3891,12 @@
  }
  
  
@@ -1151,7 +1289,7 @@
  	m_gfxviewer_bg_color = options.gfxviewer_bg_color();
  	m_unavailable_color = options.unavailable_color();
  	m_text_color = options.text_color();
-@@ -2877,4 +3771,69 @@
+@@ -2877,4 +3911,126 @@
  	m_mousedown_bg_color = options.mousedown_bg_color();
  	m_dipsw_color = options.dipsw_color();
  	m_slider_color = options.slider_color();
@@ -1197,10 +1335,67 @@
 +#include "skins.ipp"
 +
 +
++namespace {
++
++struct effect_option { char const *option, *attribute; };
++
++constexpr effect_option EFFECT_OPTIONS[mame_ui_manager::EFFECT_VALUES] = {
++		{ OPTION_EFFECT, "filter" }, { OPTION_EFFECT_OVERLAY, "overlay" }, { OPTION_EFFECT_LEVEL, "level" },
++		{ OPTION_EFFECT_GLOW, "glow" }, { OPTION_EFFECT_PATTERN, "pattern" }, { OPTION_EFFECT_CURVE, "curve" } };
++
++} // anonymous namespace
++
++int mame_ui_manager::effect_value(unsigned which) const
++{
++	return m_effect_own ? m_effect_values[which] : m_ui_options.int_value(EFFECT_OPTIONS[which].option);
++}
++
++void mame_ui_manager::set_effect_value(unsigned which, int value)
++{
++	if (m_effect_own)
++		m_effect_values[which] = value;
++	else
++		options().set_value(EFFECT_OPTIONS[which].option, value, OPTION_PRIORITY_CMDLINE);
++	choose_effect();
++}
++
++void mame_ui_manager::set_effect_own(bool own)
++{
++	// (begins with what is used now)
++	for (unsigned i = 0; own && !m_effect_own && (EFFECT_VALUES > i); ++i)
++		m_effect_values[i] = options().int_value(EFFECT_OPTIONS[i].option);
++	m_effect_own = own;
++	choose_effect();
++}
++
 +void mame_ui_manager::choose_effect()
 +{
-+	ui_options const &o(options());
-+	myosd_set_effect(o.int_value(OPTION_EFFECT), o.int_value(OPTION_EFFECT_OVERLAY), o.int_value(OPTION_EFFECT_LEVEL), o.int_value(OPTION_EFFECT_GLOW), o.int_value(OPTION_EFFECT_PATTERN), o.int_value(OPTION_EFFECT_CURVE));
++	myosd_set_effect(
++			effect_value(EFFECT_FILTER), effect_value(EFFECT_OVERLAY), effect_value(EFFECT_LEVEL),
++			effect_value(EFFECT_GLOW), effect_value(EFFECT_PATTERN), effect_value(EFFECT_CURVE));
++}
++
++void mame_ui_manager::config_load_effect(
++		config_type cfg_type,
++		config_level cfg_level,
++		util::xml::data_node const *parentnode)
++{
++	if ((config_type::SYSTEM != cfg_type) || !parentnode)
++		return;
++	for (unsigned i = 0; EFFECT_VALUES > i; ++i)
++		m_effect_values[i] = std::clamp<int>(parentnode->get_attribute_int(EFFECT_OPTIONS[i].attribute, options().int_value(EFFECT_OPTIONS[i].option)), 0, 200);
++	m_effect_own = true;
++	choose_effect();
++}
++
++void mame_ui_manager::config_save_effect(
++		config_type cfg_type,
++		util::xml::data_node *parentnode)
++{
++	if ((config_type::SYSTEM != cfg_type) || !m_effect_own)
++		return;
++	for (unsigned i = 0; EFFECT_VALUES > i; ++i)
++		parentnode->set_attribute_int(EFFECT_OPTIONS[i].attribute, m_effect_values[i]);
 +}
 +
 +

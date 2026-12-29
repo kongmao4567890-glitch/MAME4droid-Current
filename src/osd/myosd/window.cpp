@@ -20,11 +20,17 @@
 #include "modules/monitor/monitor_module.h"
 #include "modules/render/render_module.h"
 
+#include <atomic>
+#include <cmath>
 #include <algorithm>
 
 //============================================================
 //  myosd_window_info
 //============================================================
+
+bool myosd_drawable_area(int &width, int &height, int &home);
+bool myosd_effects_work();
+std::atomic<int> myosd_picture_placed{0}; // the app needn't care for its shape then
 
 myosd_window_info::myosd_window_info(
 		running_machine &machine,
@@ -76,7 +82,20 @@ void myosd_window_info::update()
 
 	bool autores = myosd_display_width == 0 && myosd_display_height == 0;
 
-	if (in_game && (myosd_zoom_to_window || autores)) {
+	// a picture that was given a place of its own is put into all of the area there is
+	int area_width = 0, area_height = 0, area_home = 100;
+	myosd_picture_placed = in_game && target()->picture_place().active && myosd_drawable_area(area_width, area_height, area_home);
+	if (myosd_picture_placed) {
+		if (!myosd_effects_work()) {
+			// drawn by the processor, so no more pixels than usual
+			float const usual = autores ? float(640 * 480) : float(myosd_display_width) * float(myosd_display_height);
+			float const part = std::min(std::sqrt(1.5f * usual / (float(area_width) * float(area_height))), 1.0f);
+			area_width = std::max(int(float(area_width) * part), 1);
+			area_height = std::max(int(float(area_height) * part), 1);
+		}
+		min_width = vis_width = area_width;
+		min_height = vis_height = area_height;
+	} else if (in_game && (myosd_zoom_to_window || autores)) {
 
 		if (!autores) {
 

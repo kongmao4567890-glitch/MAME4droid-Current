@@ -35,7 +35,7 @@
  namespace ui {
  
  /***************************************************************************
-@@ -48,6 +58,858 @@
+@@ -48,6 +58,1317 @@
  ***************************************************************************/
  
  /*-------------------------------------------------
@@ -254,6 +254,465 @@
 +
 +
 +/*-------------------------------------------------
++    menu_picture - shape, size and place of the
++    picture of a game
++-------------------------------------------------*/
++
++// moved and resized with a finger
++class menu_picture::adjust : public menu
++{
++public:
++	adjust(mame_ui_manager &mui, render_target &target) : menu(mui, target)
++	{
++		set_process_flags(PROCESS_CUSTOM_NAV | PROCESS_LR_ALWAYS);
++		m_before = ui().picture();
++	}
++
++private:
++	enum class part { NONE, MOVE, LEFT, RIGHT, TOP, BOTTOM, CORNER, BUTTON };
++	struct button { char const *text; float x0, x1; };
++
++	virtual void populate() override { item_append("", 0, reinterpret_cast<void *>(uintptr_t(1))); }
++
++	// so that a size and a middle say all of it
++	mame_ui_manager::picture_setting now()
++	{
++		mame_ui_manager::picture_setting result(ui().picture());
++		render_bounds const place(target().picture_bounds());
++		if (0 > result.x)
++			result.x = std::clamp(int((0.5F * (place.x0 + place.x1) / float(target().width()) * 1000.0F) + 0.5F), 0, 1000);
++		if (0 > result.y)
++			result.y = std::clamp(int((0.5F * (place.y0 + place.y1) / float(target().height()) * 1000.0F) + 0.5F), 0, 1000);
++		return result;
++	}
++
++	void use(render_bounds const &place, bool own_shape)
++	{
++		float const width(target().width()), height(target().height());
++		mame_ui_manager::picture_setting setting(now());
++		if (own_shape)
++		{
++			setting.shape = mame_ui_manager::OWN_SHAPE;
++			setting.ratio = std::clamp(int((place.width() / place.height() * 1000.0F) + 0.5F), 300, 4000);
++		}
++		std::pair<float, float> const fit(target().picture_fit(ui().picture_place(setting)));
++		setting.size = std::clamp(int((place.width() / fit.first * 100.0F) + 0.5F), 20, 400);
++		setting.x = std::clamp(int((0.5F * (place.x0 + place.x1) / width * 1000.0F) + 0.5F), 0, 1000);
++		setting.y = std::clamp(int((0.5F * (place.y0 + place.y1) / height * 1000.0F) + 0.5F), 0, 1000);
++		ui().set_picture(setting);
++	}
++
++	virtual bool handle(event const *ev) override
++	{
++		if (!ev)
++			return true;
++		mame_ui_manager::picture_setting setting(now());
++		switch (ev->iptkey)
++		{
++		case IPT_UI_LEFT:       setting.x -= 10; break;
++		case IPT_UI_RIGHT:      setting.x += 10; break;
++		case IPT_UI_UP:         setting.y -= 10; break;
++		case IPT_UI_DOWN:       setting.y += 10; break;
++		case IPT_UI_PAGE_UP:
++		case IPT_UI_PREV_GROUP: setting.size -= 2; break;
++		case IPT_UI_PAGE_DOWN:
++		case IPT_UI_NEXT_GROUP: setting.size += 2; break;
++		case IPT_UI_CLEAR:      ui().set_picture(mame_ui_manager::picture_setting()); return true;
++		case IPT_UI_SELECT:     stack_pop(); return true;
++		default:                return true;
++		}
++		setting.x = std::clamp(setting.x, 0, 1000);
++		setting.y = std::clamp(setting.y, 0, 1000);
++		setting.size = std::clamp(setting.size, 20, 400);
++		ui().set_picture(setting);
++		return true;
++	}
++
++	virtual std::tuple<int, bool, bool> custom_pointer_updated(bool changed, ui_event const &uievt) override
++	{
++		if (ui_event::type::POINTER_ABORT == uievt.event_type)
++		{
++			m_part = part::NONE;
++			return std::make_tuple(IPT_INVALID, false, false);
++		}
++		float const width(target().width()), height(target().height());
++		auto const [at_x, at_y] = pointer_location();
++		float const x(at_x * width), y(at_y * height), reach(1.3F * line_height() * height);
++		if (part::NONE == m_part)
++		{
++			if (!(uievt.pointer_pressed & 0x01) || (uievt.pointer_buttons & ~u32(0x01)))
++				return std::make_tuple(IPT_INVALID, false, false);
++			m_down_x = x;
++			m_down_y = y;
++			m_base = target().picture_bounds();
++			m_part = part::MOVE;
++			m_button = button_at(at_x, at_y);
++			// (parts of it may be outside the display, their handles are at its edge then)
++			render_bounds const seen(handles());
++			bool const left(reach > std::abs(x - seen.x0)), right(reach > std::abs(x - seen.x1)), top(reach > std::abs(y - seen.y0)), bottom(reach > std::abs(y - seen.y1));
++			bool const across((x > (seen.x0 - reach)) && (x < (seen.x1 + reach))), down((y > (seen.y0 - reach)) && (y < (seen.y1 + reach)));
++			if (0 <= m_button)
++			{
++				m_part = part::BUTTON;
++			}
++			else if ((left || right) && (top || bottom))
++			{
++				m_part = part::CORNER;
++				m_corner_x = right;
++				m_corner_y = bottom;
++			}
++			else if (left && down)
++				m_part = part::LEFT;
++			else if (right && down)
++				m_part = part::RIGHT;
++			else if (top && across)
++				m_part = part::TOP;
++			else if (bottom && across)
++				m_part = part::BOTTOM;
++			return std::make_tuple(IPT_INVALID, true, true);
++		}
++
++		float const dx(x - m_down_x), dy(y - m_down_y), least(0.12F * (std::min)(width, height));
++		render_bounds place(m_base);
++		switch (m_part)
++		{
++		case part::MOVE:
++			{
++				float left(m_base.x0 + dx), top(m_base.y0 + dy);
++				float const w(m_base.width()), h(m_base.height()), snap(0.45F * line_height() * height);
++				float const home(ui().picture_place(ui().picture()).home * height);
++				auto const near =
++						[snap] (float &value, std::initializer_list<float> places)
++						{
++							for (float const p : places)
++							{
++								if (snap > std::abs(value - p))
++								{
++									value = p;
++									return;
++								}
++							}
++						};
++				near(left, { 0.5F * (width - w), 0.0F, width - w });
++				near(top, { 0.5F * (home - h), 0.0F, home - h, height - h, 0.5F * (height - h) });
++				left = std::clamp(left, -0.5F * w, width - (0.5F * w));
++				top = std::clamp(top, -0.5F * h, height - (0.5F * h));
++				place = render_bounds{ left, top, left + w, top + h };
++				use(place, false);
++			}
++			break;
++		case part::CORNER:
++			{
++				// the opposite corner stays
++				float const anchor_x(m_corner_x ? m_base.x0 : m_base.x1), anchor_y(m_corner_y ? m_base.y0 : m_base.y1);
++				float const w((std::max)(m_base.width() + (m_corner_x ? dx : -dx), least)), h((std::max)(m_base.height() + (m_corner_y ? dy : -dy), least));
++				float const scale(0.5F * ((w / m_base.width()) + (h / m_base.height())));
++				float const nw(m_base.width() * scale), nh(m_base.height() * scale);
++				place.x0 = m_corner_x ? anchor_x : (anchor_x - nw);
++				place.x1 = place.x0 + nw;
++				place.y0 = m_corner_y ? anchor_y : (anchor_y - nh);
++				place.y1 = place.y0 + nh;
++				use(place, false);
++			}
++			break;
++		case part::LEFT:    place.x0 = (std::min)(m_base.x0 + dx, m_base.x1 - least); use(place, true); break;
++		case part::RIGHT:   place.x1 = (std::max)(m_base.x1 + dx, m_base.x0 + least); use(place, true); break;
++		case part::TOP:     place.y0 = (std::min)(m_base.y0 + dy, m_base.y1 - least); use(place, true); break;
++		case part::BOTTOM:  place.y1 = (std::max)(m_base.y1 + dy, m_base.y0 + least); use(place, true); break;
++		default: break;
++		}
++		if (uievt.pointer_buttons & 0x01)
++			return std::make_tuple(IPT_INVALID, true, true);
++
++		int const pressed((part::BUTTON == m_part) && (button_at(at_x, at_y) == m_button) ? m_button : -1);
++		m_part = part::NONE;
++		switch (pressed)
++		{
++		case 0:
++			stack_pop();
++			break;
++		case 1:
++			{
++				// the next shape
++				auto const &shapes(mame_ui_manager::picture_shapes());
++				mame_ui_manager::picture_setting setting(ui().picture());
++				std::size_t i(0);
++				while ((shapes.size() > i) && (shapes[i].number != setting.shape))
++					++i;
++				do
++					i = (i + 1) % shapes.size();
++				while (mame_ui_manager::OWN_SHAPE == shapes[i].number);
++				setting.shape = shapes[i].number;
++				ui().set_picture(setting);
++			}
++			break;
++		case 2:
++			ui().set_picture(mame_ui_manager::picture_setting());
++			break;
++		case 3:
++			ui().set_picture(m_before);
++			break;
++		}
++		return std::make_tuple(IPT_INVALID, false, true);
++	}
++
++	// what is seen of the picture
++	render_bounds handles()
++	{
++		render_bounds result(target().picture_bounds());
++		float const width(target().width()), height(target().height()), edge(0.35F * line_height() * height);
++		result.x0 = (std::max)(result.x0, edge);
++		result.y0 = (std::max)(result.y0, edge);
++		result.x1 = (std::min)(result.x1, width - edge);
++		result.y1 = (std::min)(result.y1, height - edge);
++		return result;
++	}
++
++	void place_buttons()
++	{
++		static constexpr char const *TEXTS[] = { N_p("picture", "Done"), N_p("picture", "Next Shape"), N_p("picture", "Usual"), N_p("picture", "Undo") };
++		m_buttons.clear();
++		float const pad(1.0F * line_height() * x_aspect()), gap(0.4F * line_height() * x_aspect());
++		float total(-gap);
++		for (char const *const text : TEXTS)
++			total += ui().get_string_width(target(), _("picture", text), line_height()) + (2.0F * pad) + gap;
++		float x(0.5F * (1.0F - total));
++		for (char const *const text : TEXTS)
++		{
++			float const width(ui().get_string_width(target(), _("picture", text), line_height()) + (2.0F * pad));
++			m_buttons.emplace_back(button{ text, x, x + width });
++			x += width + gap;
++		}
++		// away from the finger's work: where there is more room
++		render_bounds const place(target().picture_bounds());
++		float const middle(0.5F * (place.y0 + place.y1) / float(target().height()));
++		m_buttons_top = (0.5F > middle) ? (1.0F - (2.6F * line_height())) : (0.8F * line_height());
++	}
++
++	int button_at(float x, float y) const
++	{
++		for (int i = 0; int(m_buttons.size()) > i; ++i)
++		{
++			if ((x >= m_buttons[i].x0) && (x < m_buttons[i].x1) && (y >= (m_buttons_top - (0.2F * line_height()))) && (y < (m_buttons_top + (2.0F * line_height()))))
++				return i;
++		}
++		return -1;
++	}
++
++	virtual void draw(uint32_t flags) override
++	{
++		float const width(target().width()), height(target().height());
++		if (part::BUTTON != m_part)
++			place_buttons();
++		render_bounds const seen(handles());
++		float const x0(seen.x0 / width), y0(seen.y0 / height), x1(seen.x1 / width), y1(seen.y1 / height), px(1.0F / width), py(1.0F / height);
++		rgb_t const color(palette().accent), dark(0xc0, 0x00, 0x00, 0x00);
++		u32 const blend(PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
++		auto const frame =
++				[&] (float by, rgb_t c)
++				{
++					container().add_rect(x0 - (by * px), y0 - (by * py), x1 + (by * px), y0 + (by * py), c, blend);
++					container().add_rect(x0 - (by * px), y1 - (by * py), x1 + (by * px), y1 + (by * py), c, blend);
++					container().add_rect(x0 - (by * px), y0, x0 + (by * px), y1, c, blend);
++					container().add_rect(x1 - (by * px), y0, x1 + (by * px), y1, c, blend);
++				};
++		float const thin((std::max)(1.0F, 0.04F * line_height() * height));
++		frame(2.0F * thin, dark);
++		frame(thin, color);
++		// handles: round ones at the corners, bars at the edges
++		float const r(0.42F * line_height()), rx(r * x_aspect());
++		for (int i = 0; 4 > i; ++i)
++		{
++			float const x((i & 1) ? x1 : x0), y((i & 2) ? y1 : y0);
++			ui().draw_round_box(container(), x - (1.25F * rx), y - (1.25F * r), x + (1.25F * rx), y + (1.25F * r), dark, 10.0F);
++			ui().draw_round_box(container(), x - rx, y - r, x + rx, y + r, color, 10.0F);
++		}
++		float const mx(0.5F * (x0 + x1)), my(0.5F * (y0 + y1));
++		for (float const y : { y0, y1 })
++			ui().draw_round_box(container(), mx - (1.6F * rx), y - (0.4F * r), mx + (1.6F * rx), y + (0.4F * r), color, 10.0F);
++		for (float const x : { x0, x1 })
++			ui().draw_round_box(container(), x - (0.4F * rx), my - (1.6F * r), x + (0.4F * rx), my + (1.6F * r), color, 10.0F);
++
++		// buttons, and what is set above or below them
++		for (int i = 0; int(m_buttons.size()) > i; ++i)
++		{
++			button const &b(m_buttons[i]);
++			bool const main(!i), held((part::BUTTON == m_part) && (m_button == i));
++			float const bottom(m_buttons_top + (1.8F * line_height()));
++			ui().draw_round_box(container(), b.x0, m_buttons_top, b.x1, bottom, main ? palette().primary : palette().raised, 10.0F);
++			if (held)
++				ui().draw_round_box(container(), b.x0, m_buttons_top, b.x1, bottom, rgb_t(0x40, 0xff, 0xff, 0xff), 10.0F);
++			draw_line(_("picture", b.text), b.x0, m_buttons_top + (0.4F * line_height()), b.x1 - b.x0, main ? palette().on_primary : palette().text);
++		}
++		mame_ui_manager::picture_setting const setting(ui().picture());
++		render_bounds const place(target().picture_bounds());
++		std::string shape;
++		for (auto const &s : mame_ui_manager::picture_shapes())
++		{
++			if (s.number == setting.shape)
++				shape = _("picture", s.name);
++		}
++		std::string const text(string_format(_("picture", "%1$s  %2$d%%  (%3$d x %4$d)"), shape, setting.size, int(place.width()), int(place.height())));
++		std::string_view const help(_("picture", "Drag the picture to move it, a corner for its size, an edge for its shape"));
++		bool const above(0.5F > m_buttons_top);
++		float const lines(2.0F * line_height()), top(above ? (m_buttons_top + (2.3F * line_height())) : (m_buttons_top - lines - (0.5F * line_height())));
++		float const wide((std::min)((std::max)(ui().get_string_width(target(), text, line_height()), ui().get_string_width(target(), help, 0.85F * line_height())) + (1.6F * line_height() * x_aspect()), 0.98F));
++		ui().draw_round_box(container(), 0.5F * (1.0F - wide), top - (0.15F * line_height()), 0.5F * (1.0F + wide), top + lines + (0.1F * line_height()), rgb_t(0xc8, 0x08, 0x05, 0x10), 0.6F);
++		draw_line(text, 0.5F * (1.0F - wide), top, wide, palette().accent);
++		draw_line(help, 0.5F * (1.0F - wide), top + (1.05F * line_height()), wide, rgb_t::white(), 0.85F);
++	}
++
++	void draw_line(std::string_view text, float x, float y, float width, rgb_t color, float size = 1.0F)
++	{
++		ui().draw_text_full(
++				target(), text, x, y, width, text_layout::text_justify::CENTER, text_layout::word_wrapping::TRUNCATE,
++				mame_ui_manager::NORMAL, color, rgb_t::transparent(), nullptr, nullptr, size * line_height());
++	}
++
++	mame_ui_manager::picture_setting m_before;
++	std::vector<button> m_buttons;
++	float m_buttons_top = 0.0F;
++	part m_part = part::NONE;
++	int m_button = -1;
++	bool m_corner_x = false, m_corner_y = false;
++	float m_down_x = 0.0F, m_down_y = 0.0F;
++	render_bounds m_base{ 0.0F, 0.0F, 1.0F, 1.0F };
++};
++
++
++menu_picture::menu_picture(mame_ui_manager &mui, render_target &target) : menu(mui, target)
++{
++	set_heading(_("picture", "Picture Size and Place"));
++	ui().set_picture_adjusting(true);
++}
++
++menu_picture::~menu_picture()
++{
++	ui().set_picture_adjusting(false);
++}
++
++void menu_picture::menu_activated()
++{
++	reset(reset_options::REMEMBER_REF);
++}
++
++void menu_picture::menu_dismissed()
++{
++	ui().save_ui_options();
++}
++
++void menu_picture::recompute_metrics(uint32_t width, uint32_t height, float aspect)
++{
++	menu::recompute_metrics(width, height, aspect);
++	set_custom_space(0.0F, (3.0F * line_height()) + (3.0F * tb_border()));
++}
++
++void menu_picture::custom_render(uint32_t flags, void *selectedref, float top, float bottom, float x1, float y1, float x2, float y2)
++{
++	char const *help(_("picture", "Upright and wide displays have settings of their own"));
++	switch (uintptr_t(selectedref))
++	{
++	case ADJUST:    help = _("picture", "Move the picture with a finger, and drag its corners and edges"); break;
++	case RATIO:     help = _("picture", "Width to height of the picture"); break;
++	case OWN:       help = _("picture", "Whether this is for every game, or kept for this one"); break;
++	}
++	draw_help_box(help, (std::min)(x1, 0.1F), (std::max)(x2, 0.9F), y2 + tb_border(), y2 + bottom);
++}
++
++void menu_picture::populate()
++{
++	auto const ref = [] (unsigned item) { return reinterpret_cast<void *>(uintptr_t(item)); };
++	mame_ui_manager::picture_setting const now(ui().picture());
++	auto const &shapes(mame_ui_manager::picture_shapes());
++	std::size_t shape(0);
++	while ((shapes.size() > (shape + 1)) && (shapes[shape].number != now.shape))
++		++shape;
++	auto const place = [] (int value) { return (0 > value) ? std::string(_("picture", "Usual")) : string_format("%.1f%%", 0.1 * double(value)); };
++
++	item_append(_("picture", "Adjust with a Finger"), 0, ref(ADJUST));
++	item_append(menu_item_type::SEPARATOR);
++	item_append(_("picture", "Shape"), _("picture", shapes[shape].name), get_arrow_flags(std::size_t(0), shapes.size() - 1, shape), ref(SHAPE));
++	if (mame_ui_manager::OWN_SHAPE == now.shape)
++		item_append(_("picture", "Width to Height"), string_format("%.2f : 1", 0.001 * double(now.ratio)), get_arrow_flags(300, 4000, now.ratio), ref(RATIO));
++	item_append(_("picture", "Size"), string_format("%d%%", now.size), get_arrow_flags(20, 400, now.size), ref(SIZE));
++	item_append(_("picture", "Place Across"), place(now.x), FLAG_LEFT_ARROW | FLAG_RIGHT_ARROW, ref(ACROSS));
++	item_append(_("picture", "Place Down"), place(now.y), FLAG_LEFT_ARROW | FLAG_RIGHT_ARROW, ref(DOWN));
++	item_append(_("picture", "Put It at the Top, Middle or Bottom"), 0, ref(ALIGN));
++	item_append(menu_item_type::SEPARATOR);
++	item_append(_("picture", "Use This for"), ui().picture_own() ? _("picture", "This Game") : _("picture", "All Games"), ui().picture_own() ? FLAG_LEFT_ARROW : FLAG_RIGHT_ARROW, ref(OWN));
++	item_append(_("picture", "Back to the Usual"), 0, ref(USUAL));
++	item_append(menu_item_type::SEPARATOR);
++}
++
++bool menu_picture::handle(event const *ev)
++{
++	if (!ev || !ev->itemref)
++		return false;
++	int const step((IPT_UI_LEFT == ev->iptkey) ? -1 : (IPT_UI_RIGHT == ev->iptkey) ? 1 : 0);
++	bool const select(IPT_UI_SELECT == ev->iptkey), clear(IPT_UI_CLEAR == ev->iptkey);
++	if (!step && !select && !clear)
++		return false;
++
++	mame_ui_manager::picture_setting setting(ui().picture());
++	render_bounds const place(target().picture_bounds());
++	int const middle_x((0.5F * (place.x0 + place.x1) / float(target().width()) * 1000.0F) + 0.5F), middle_y((0.5F * (place.y0 + place.y1) / float(target().height()) * 1000.0F) + 0.5F);
++	switch (uintptr_t(ev->itemref))
++	{
++	case ADJUST:
++		if (select)
++			menu::stack_push<adjust>(ui(), target());
++		return false;
++	case SHAPE:
++		{
++			auto const &shapes(mame_ui_manager::picture_shapes());
++			int const count(shapes.size());
++			int shape(0);
++			while ((count > (shape + 1)) && (shapes[shape].number != setting.shape))
++				++shape;
++			setting.shape = shapes[clear ? 0 : select ? ((shape + 1) % count) : std::clamp(shape + step, 0, count - 1)].number;
++			// one's own begins with the one before
++			if ((mame_ui_manager::OWN_SHAPE == setting.shape) && (place.height() > 0.0F))
++				setting.ratio = std::clamp(int((place.width() / place.height() * 1000.0F) + 0.5F), 300, 4000);
++		}
++		break;
++	case RATIO:
++		setting.ratio = std::clamp(clear ? 1333 : (setting.ratio + ((select ? 1 : step) * 10)), 300, 4000);
++		break;
++	case SIZE:
++		setting.size = std::clamp(clear ? 100 : (setting.size + ((select ? 1 : step) * (select ? 10 : 1))), 20, 400);
++		break;
++	case ACROSS:
++		setting.x = (clear || select) ? -1 : std::clamp(middle_x + (step * 5), 0, 1000);
++		break;
++	case DOWN:
++		setting.y = (clear || select) ? -1 : std::clamp(middle_y + (step * 5), 0, 1000);
++		break;
++	case ALIGN:
++		{
++			// one after the other, so that it touches the edge
++			float const height(target().height()), half(0.5F * place.height()), home(ui().picture_place(setting).home * height);
++			int const top((half / height * 1000.0F) + 0.5F), centre((0.5F * home / height * 1000.0F) + 0.5F), bottom(((home - half) / height * 1000.0F) + 0.5F);
++			bool const at_top(3 >= std::abs(middle_y - top)), at_centre(3 >= std::abs(middle_y - centre));
++			setting.y = std::clamp((0 > step) ? (at_centre ? top : centre) : at_top ? centre : at_centre ? bottom : top, 0, 1000);
++		}
++		break;
++	case OWN:
++		ui().set_picture_own(!clear && !ui().picture_own());
++		reset(reset_options::REMEMBER_REF);
++		return false;
++	case USUAL:
++		if (!select)
++			return false;
++		setting = mame_ui_manager::picture_setting();
++		break;
++	}
++	ui().set_picture(setting);
++	reset(reset_options::REMEMBER_REF);
++	return false;
++}
++
++
++/*-------------------------------------------------
 +    menu_effects - display filters; what they do
 +    is seen behind the menu
 +-------------------------------------------------*/
@@ -364,7 +823,7 @@
 +private:
 +	virtual void populate() override
 +	{
-+		int const now(ui().options().int_value(OPTION_EFFECT));
++		int const now(ui().effect_value(mame_ui_manager::EFFECT_FILTER));
 +		for (effect_name const &effect : EFFECTS)
 +		{
 +			void *const ref(reinterpret_cast<void *>(uintptr_t(effect.number + 1)));
@@ -393,10 +852,9 @@
 +
 +	bool use(int number)
 +	{
-+		if (ui().options().int_value(OPTION_EFFECT) == number)
++		if (ui().effect_value(mame_ui_manager::EFFECT_FILTER) == number)
 +			return false;
-+		ui().options().set_value(OPTION_EFFECT, number, OPTION_PRIORITY_CMDLINE);
-+		ui().choose_effect();
++		ui().set_effect_value(mame_ui_manager::EFFECT_FILTER, number);
 +		return true;
 +	}
 +
@@ -436,35 +894,35 @@
 +{
 +	draw_help_box(
 +			myosd_effects_work()
-+				? _("effect", "Changes are seen at once, behind this menu, and are the same for all games. Those for a picture tube need a fast phone")
++				? _("effect", "Changes are seen at once, behind this menu. They are for all games, or for this one if you say so below. Those for a picture tube need a fast phone")
 +				: _("effect", "Filters need the native renderer: App Options > Settings > Renderer and Shaders"),
 +			(std::min)(x1, 0.1F), (std::max)(x2, 0.9F), y2 + tb_border(), y2 + bottom);
 +}
 +
 +void menu_effects::populate()
 +{
-+	ui_options const &options(ui().options());
-+	std::size_t const effect(find_effect(EFFECTS, options.int_value(OPTION_EFFECT))), overlay(find_effect(OVERLAYS, options.int_value(OPTION_EFFECT_OVERLAY)));
++	std::size_t const effect(find_effect(EFFECTS, ui().effect_value(mame_ui_manager::EFFECT_FILTER))), overlay(find_effect(OVERLAYS, ui().effect_value(mame_ui_manager::EFFECT_OVERLAY)));
 +	auto const ref = [] (unsigned item) { return reinterpret_cast<void *>(uintptr_t(item)); };
 +	auto const level =
-+			[this, &options, &ref] (char const *name, char const *option, int most, unsigned item)
++			[this, &ref] (char const *name, unsigned which, int most, unsigned item)
 +			{
-+				int const value(options.int_value(option));
++				int const value(ui().effect_value(which));
 +				item_append(_("effect", name), string_format("%d%%", value), get_arrow_flags(0, most, value), ref(item));
 +			};
 +	item_append(_("effect", "Filter"), _("effect", EFFECTS[effect].name), get_arrow_flags(std::size_t(0), std::size(EFFECTS) - 1, effect), ref(EFFECT));
 +	item_append(_("effect", "Choose from All"), string_format("%d", std::size(EFFECTS) - 1), 0, ref(ALL));
 +	if (is_tube(EFFECTS[effect].number))
 +	{
-+		level(N_p("effect", "Glow"), OPTION_EFFECT_GLOW, 200, GLOW);
-+		level(N_p("effect", "Lines and Dots"), OPTION_EFFECT_PATTERN, 100, PATTERN);
++		level(N_p("effect", "Glow"), mame_ui_manager::EFFECT_GLOW, 200, GLOW);
++		level(N_p("effect", "Lines and Dots"), mame_ui_manager::EFFECT_PATTERN, 100, PATTERN);
 +		if (65 == EFFECTS[effect].number)
-+			level(N_p("effect", "Curvature"), OPTION_EFFECT_CURVE, 200, CURVE);
++			level(N_p("effect", "Curvature"), mame_ui_manager::EFFECT_CURVE, 200, CURVE);
 +	}
 +	item_append(_("effect", "Laid Over"), _("effect", OVERLAYS[overlay].name), get_arrow_flags(std::size_t(0), std::size(OVERLAYS) - 1, overlay), ref(OVERLAY));
 +	if (overlay)
-+		level(N_p("effect", "Its Strength"), OPTION_EFFECT_LEVEL, 100, LEVEL);
++		level(N_p("effect", "Its Strength"), mame_ui_manager::EFFECT_LEVEL, 100, LEVEL);
 +	item_append(menu_item_type::SEPARATOR);
++	item_append(_("picture", "Use This for"), ui().effect_own() ? _("picture", "This Game") : _("picture", "All Games"), ui().effect_own() ? FLAG_LEFT_ARROW : FLAG_RIGHT_ARROW, ref(OWN));
 +	item_append(_("effect", "Turn Everything Off"), 0, ref(NOTHING));
 +}
 +
@@ -477,40 +935,41 @@
 +	if (!step && !select && !clear)
 +		return false;
 +
-+	ui_options &options(ui().options());
-+	auto const set = [&options] (char const *option, int value) { options.set_value(option, value, OPTION_PRIORITY_CMDLINE); };
++	auto const set = [this] (unsigned which, int value) { ui().set_effect_value(which, value); };
 +	auto const next =
-+			[&] (auto const &list, char const *option)
++			[&] (auto const &list, unsigned which)
 +			{
-+				int const count(std::size(list)), now(find_effect(list, options.int_value(option)));
-+				set(option, list[clear ? 0 : select ? ((now + 1) % count) : std::clamp(now + step, 0, count - 1)].number);
++				int const count(std::size(list)), now(find_effect(list, ui().effect_value(which)));
++				set(which, list[clear ? 0 : select ? ((now + 1) % count) : std::clamp(now + step, 0, count - 1)].number);
 +			};
 +	auto const level =
-+			[&] (char const *option, int most, int usual)
++			[&] (unsigned which, int most, int usual)
 +			{
-+				int const now(options.int_value(option));
-+				set(option, clear ? usual : (select && (now >= most)) ? 0 : std::clamp(now + ((select ? 1 : step) * (select ? 25 : 5)), 0, most));
++				int const now(ui().effect_value(which));
++				set(which, clear ? usual : (select && (now >= most)) ? 0 : std::clamp(now + ((select ? 1 : step) * (select ? 25 : 5)), 0, most));
 +			};
 +	switch (uintptr_t(ev->itemref))
 +	{
-+	case EFFECT:    next(EFFECTS, OPTION_EFFECT); break;
-+	case OVERLAY:   next(OVERLAYS, OPTION_EFFECT_OVERLAY); break;
-+	case LEVEL:     level(OPTION_EFFECT_LEVEL, 100, 75); break;
-+	case GLOW:      level(OPTION_EFFECT_GLOW, 200, 100); break;
-+	case PATTERN:   level(OPTION_EFFECT_PATTERN, 100, 100); break;
-+	case CURVE:     level(OPTION_EFFECT_CURVE, 200, 100); break;
++	case EFFECT:    next(EFFECTS, mame_ui_manager::EFFECT_FILTER); break;
++	case OVERLAY:   next(OVERLAYS, mame_ui_manager::EFFECT_OVERLAY); break;
++	case LEVEL:     level(mame_ui_manager::EFFECT_LEVEL, 100, 75); break;
++	case GLOW:      level(mame_ui_manager::EFFECT_GLOW, 200, 100); break;
++	case PATTERN:   level(mame_ui_manager::EFFECT_PATTERN, 100, 100); break;
++	case CURVE:     level(mame_ui_manager::EFFECT_CURVE, 200, 100); break;
 +	case ALL:
 +		if (select)
 +			menu::stack_push<all_effects>(ui(), target());
 +		return false;
++	case OWN:
++		ui().set_effect_own(!clear && !ui().effect_own());
++		break;
 +	case NOTHING:
 +		if (!select)
 +			return false;
-+		set(OPTION_EFFECT, 0);
-+		set(OPTION_EFFECT_OVERLAY, 0);
++		set(mame_ui_manager::EFFECT_FILTER, 0);
++		set(mame_ui_manager::EFFECT_OVERLAY, 0);
 +		break;
 +	}
-+	ui().choose_effect();
 +	reset(reset_options::REMEMBER_REF);
 +	return false;
 +}
@@ -894,7 +1353,7 @@
      menu_bios_selection - populates the main
      bios selection menu
  -------------------------------------------------*/
-@@ -836,6 +1698,9 @@
+@@ -836,6 +2157,9 @@
  				if (ev->iptkey == IPT_UI_SELECT)
  					menu::stack_push<submenu>(ui(), target(), submenu::control_options(), m_sys.driver, &m_opts);
  				break;
@@ -904,7 +1363,7 @@
  			case ADVANCED:
  				if (ev->iptkey == IPT_UI_SELECT)
  					menu::stack_push<submenu>(ui(), target(), submenu::advanced_options(), m_sys.driver, &m_opts);
-@@ -876,6 +1741,7 @@
+@@ -876,6 +2200,7 @@
  	item_append(_(submenu::advanced_options()[0].description), 0, (void *)(uintptr_t)ADVANCED);
  	item_append(_(submenu::video_options()[0].description), 0, (void *)(uintptr_t)VIDEO);
  	item_append(_(submenu::control_options()[0].description), 0, (void *)(uintptr_t)CONTROLLER);
@@ -912,7 +1371,7 @@
  	item_append(menu_item_type::SEPARATOR);
  
  	if (!m_want_favorite)
-@@ -990,7 +1856,7 @@
+@@ -990,7 +2315,7 @@
  		{
  			first = false;
  			bool const enabled = p.m_start;

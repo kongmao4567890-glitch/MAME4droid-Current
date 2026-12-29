@@ -72,6 +72,7 @@ static int myosd_droid_res_height_native = 1;
 //screen quad inside the target, normalized. Defined in video.cpp (myosd.h pulls
 //in MAME headers, so it is declared here instead of including it)
 extern float myosd_screen_rect[4];
+extern std::atomic<int> myosd_picture_placed;
 
 //last drawable area reported by Java (0 = none yet)
 static int myosd_droid_area_width = 0;
@@ -294,6 +295,16 @@ void myosd_droid_initMyOSD(const char *path, int nativeWidth, int nativeHeight) 
 
     myosd_droid_res_width_native = nativeWidth;
     myosd_droid_res_height_native = nativeHeight;
+}
+
+//what games can be drawn on, and the part of its height that isn't under the controls
+bool myosd_drawable_area(int &width, int &height, int &home) {
+    width = myosd_droid_area_width;
+    height = myosd_droid_area_height;
+    home = std::max(20, std::min(100, myosd_droid_portrait_fill));
+    if (width >= height)
+        home = 100;
+    return width > 0 && height > 0;
 }
 
 //Only "Device Native" takes the panel aspect, so it's the only one to update on
@@ -639,6 +650,8 @@ int myosd_droid_getMyValue(int key, int i) {
             pthread_mutex_unlock(&search_mutex);
             return requested;
         }
+        case com_seleuco_mame4droid_Emulator_PICTURE_PLACED:
+            return myosd_picture_placed;
         case com_seleuco_mame4droid_Emulator_COVER_TILT_WANTED:
             return (steady_ms() - cover_tilt_used) < 500 ? 1 : 0;
         case com_seleuco_mame4droid_Emulator_PREVIEW_WANTED:

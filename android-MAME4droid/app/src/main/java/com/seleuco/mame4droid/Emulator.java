@@ -201,6 +201,8 @@ public class Emulator {
 	// how many covers were looked for (0), and of how many (1)
 	final static public int COVERS_PROGRESS = 95;
 	final static public int COVER_TILT_WANTED = 96;
+	// the core draws on all of the area and puts the picture where it was wanted
+	final static public int PICTURE_PLACED = 97;
 
 	//set str
 	final static public int SAF_PATH = 1;

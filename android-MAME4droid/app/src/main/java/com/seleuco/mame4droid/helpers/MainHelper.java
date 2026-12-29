@@ -953,6 +953,11 @@ galaxy sde	   --> 2560x1600 16:10
         if (!Emulator.isInGame() && !(scaleType == PrefsHelper.PREF_STRETCH))
             scaleType = PrefsHelper.PREF_SCALE;
 
+        // the place of the picture was chosen in the menu of the game: it gets all there is
+        boolean placed = Emulator.isInGame() && Emulator.getValue(Emulator.PICTURE_PLACED) == 1;
+        if (placed)
+            scaleType = PrefsHelper.PREF_STRETCH;
+
         if (scaleType == PrefsHelper.PREF_STRETCH)// FILL ALL
         {
             widthSize = MeasureSpec.getSize(widthMeasureSpec);
