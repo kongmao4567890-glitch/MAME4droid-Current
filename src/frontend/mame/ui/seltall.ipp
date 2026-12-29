@@ -126,34 +126,45 @@ static std::vector<std::u32string> tall_wrap(render_font &font, std::string_view
 	return lines;
 }
 
-static void tall_write(bitmap_argb32 &dest, render_font &font, std::u32string const &text, float x, float y, float size, rgb_t color)
+// fonts are for the thread with the menus only: what they give is put into a list
+struct menu_select_launch::tall_writer
 {
-	bitmap_argb32 glyph(int(size * 2.0F) + 8, int(size * 1.5F) + 8);
-	for (char32_t const ch : text)
+	render_font &font;
+	std::vector<tall_glyph> &glyphs;
+
+	struct pass { float x, y; rgb_t color; };
+
+	void write(std::u32string const &text, float x, float y, float size, std::initializer_list<pass> passes)
 	{
-		rectangle bounds;
-		font.get_scaled_bitmap_and_bounds(glyph, size, 1.0F, ch, bounds);
-		if ((glyph.width() >= bounds.width()) && (glyph.height() >= bounds.height()))
+		std::size_t const first(glyphs.size());
+		bitmap_argb32 glyph(int(size * 2.0F) + 8, int(size * 1.5F) + 8);
+		std::vector<tall_glyph> line;
+		for (char32_t const ch : text)
 		{
-			int const left(int(x) + bounds.left()), top(int(y) + bounds.top());
-			for (int row = 0; (glyph.height() > row) && (bounds.height() > row); ++row)
+			rectangle bounds;
+			font.get_scaled_bitmap_and_bounds(glyph, size, 1.0F, ch, bounds);
+			if ((0 < bounds.width()) && (0 < bounds.height()) && (glyph.width() >= bounds.width()) && (glyph.height() >= bounds.height()))
 			{
-				if ((0 > (top + row)) || (dest.height() <= (top + row)))
-					continue;
-				for (int column = 0; (glyph.width() > column) && (bounds.width() > column); ++column)
-				{
-					if ((0 > (left + column)) || (dest.width() <= (left + column)))
-						continue;
-					float const alpha(float(rgb_t(glyph.pix(row, column)).a()) * float(color.a()) / 65025.0F);
-					if (0.0F < alpha)
-						dest.pix(top + row, left + column) = tall_mix(rgb_t(dest.pix(top + row, left + column)), color, alpha);
-				}
+				auto const shape(std::make_shared<bitmap_argb32>(bounds.width(), bounds.height()));
+				for (int row = 0; bounds.height() > row; ++row)
+					std::copy_n(&glyph.pix(row), bounds.width(), &shape->pix(row));
+				line.emplace_back(tall_glyph{ shape, bounds.width(), bounds.height(), int(std::floor(x)) + bounds.left(), int(std::floor(y)) + bounds.top(), rgb_t::white() });
+			}
+			x += font.char_width(size, 1.0F, ch);
+		}
+		glyphs.reserve(first + (line.size() * passes.size()));
+		for (pass const &p : passes)
+		{
+			for (tall_glyph g : line)
+			{
+				g.x += int(std::lround(p.x));
+				g.y += int(std::lround(p.y));
+				g.color = p.color;
+				glyphs.emplace_back(std::move(g));
 			}
 		}
-		x += font.char_width(size, 1.0F, ch);
 	}
-}
-
+};
 
 // the colours of a poster, from a name
 struct tall_poster_colors
@@ -177,7 +188,7 @@ struct tall_poster_colors
 //  the bottom
 //-------------------------------------------------
 
-void menu_select_launch::tall_draw_front(bitmap_argb32 &front, tall_box const &box, bool stripes)
+void menu_select_launch::tall_draw_front(bitmap_argb32 &front, cover_design const &box, bool stripes)
 {
 	int const width(front.width()), height(front.height());
 	if (box.picture.valid())
@@ -284,37 +295,18 @@ void menu_select_launch::tall_draw_front(bitmap_argb32 &front, tall_box const &b
 		raised(x, y - square, colors.blocks[2]);
 
 		// a large first letter that is pressed out of it, the name, and the year
-		float const units(tall_units(box.name));
-		float const size(w * ((units <= 4.0F) ? 0.19F : (units <= 7.0F) ? 0.15F : (units <= 12.0F) ? 0.125F : 0.10F));
-		float const step(unit);
+		for (std::size_t i = 0; box.texts && (box.texts->size() > i); ++i)
 		{
-			char32_t first(0);
-			if (0 < uchar_from_utf8(&first, box.name))
+			tall_glyph const &glyph((*box.texts)[i]);
+			for (int row = (std::max)(-glyph.y, 0); (glyph.height > row) && (height > (glyph.y + row)); ++row)
 			{
-				float const large(1.05F * w), left(w * 0.62F), top(h - (0.80F * large));
-				std::u32string const letter(1, first);
-				tall_write(front, *box.font, letter, left + step, top + (2.0F * step), large, rgb_t(0x38, 0x00, 0x00, 0x00));
-				tall_write(front, *box.font, letter, left - step, top - step, large, rgb_t(0x1a, 0xff, 0xff, 0xff));
-				tall_write(front, *box.font, letter, left, top, large, rgb_t(0x14, 0xff, 0xff, 0xff));
+				for (int column = (std::max)(-glyph.x, 0); (glyph.width > column) && (width > (glyph.x + column)); ++column)
+				{
+					u32 const covers(rgb_t(glyph.shape->pix(row, column)).a());
+					if (covers)
+						shade(front.pix(glyph.y + row, glyph.x + column), glyph.color, float(covers) * float(glyph.color.a()) / 65025.0F);
+				}
 			}
-		}
-		std::vector<std::u32string> const lines(tall_wrap(*box.font, box.name, size, 0.84F * w, 5));
-		float at((0.5F * h) + (0.02F * w) - (0.5F * size * float(lines.size())));
-		for (std::u32string const &text : lines)
-		{
-			float const left(0.5F * (w - tall_text_width(*box.font, text, size)));
-			tall_write(front, *box.font, text, left + step, at + (3.0F * step), size, rgb_t(0x48, 0x00, 0x00, 0x00));
-			tall_write(front, *box.font, text, left + (0.5F * step), at + (1.5F * step), size, rgb_t(0x80, 0x00, 0x00, 0x00));
-			tall_write(front, *box.font, text, left, at, size, rgb_t::white());
-			at += size;
-		}
-		if (!box.about.empty())
-		{
-			float const small(0.092F * w);
-			std::u32string const text(ustr_from_utf8(box.about));
-			float const left(0.5F * (w - tall_text_width(*box.font, text, small))), top((0.915F * h) - (0.5F * small));
-			tall_write(front, *box.font, text, left + (0.5F * step), top + step, small, rgb_t(0x70, 0x00, 0x00, 0x00));
-			tall_write(front, *box.font, text, left, top, small, rgb_t(0xb8, 0xff, 0xff, 0xff));
 		}
 	}
 	int const stripe(stripes ? (std::max)(height * 5 / 200, 2) : 0);
@@ -325,13 +317,60 @@ void menu_select_launch::tall_draw_front(bitmap_argb32 &front, tall_box const &b
 	}
 }
 
+// the texts of a poster, for a front of that size
+void menu_select_launch::tall_collect_texts(tall_box &box, int width, int height)
+{
+	auto const glyphs(std::make_shared<std::vector<tall_glyph> >());
+	render_font &font(*ui().get_font());
+	tall_writer writer{ font, *glyphs };
+	float const w(width), h(height), step((std::max)(int((w / 103.0F) + 0.5F), 1));
+	float const units(tall_units(box.name));
+	float const size(w * ((units <= 4.0F) ? 0.19F : (units <= 7.0F) ? 0.15F : (units <= 12.0F) ? 0.125F : 0.10F));
+	char32_t first(0);
+	if (0 < uchar_from_utf8(&first, box.name))
+	{
+		float const large(1.05F * w);
+		writer.write(
+				std::u32string(1, first), w * 0.62F, h - (0.80F * large), large,
+				{ { step, 2.0F * step, rgb_t(0x38, 0x00, 0x00, 0x00) }, { -step, -step, rgb_t(0x1a, 0xff, 0xff, 0xff) }, { 0.0F, 0.0F, rgb_t(0x14, 0xff, 0xff, 0xff) } });
+	}
+	std::vector<std::u32string> const lines(tall_wrap(font, box.name, size, 0.84F * w, 5));
+	float at((0.5F * h) + (0.02F * w) - (0.5F * size * float(lines.size())));
+	for (std::u32string const &text : lines)
+	{
+		writer.write(
+				text, 0.5F * (w - tall_text_width(font, text, size)), at, size,
+				{ { step, 3.0F * step, rgb_t(0x48, 0x00, 0x00, 0x00) }, { 0.5F * step, 1.5F * step, rgb_t(0x80, 0x00, 0x00, 0x00) }, { 0.0F, 0.0F, rgb_t::white() } });
+		at += size;
+	}
+	if (!box.about.empty())
+	{
+		float const small(0.092F * w);
+		std::u32string const text(ustr_from_utf8(box.about));
+		writer.write(
+				text, 0.5F * (w - tall_text_width(font, text, small)), (0.915F * h) - (0.5F * small), small,
+				{ { 0.5F * step, step, rgb_t(0x70, 0x00, 0x00, 0x00) }, { 0.0F, 0.0F, rgb_t(0xb8, 0xff, 0xff, 0xff) } });
+	}
+	box.texts = glyphs;
+	box.texts_width = width;
+}
+
+// how much of a front the cover itself is
+std::pair<int, int> menu_select_launch::tall_content_size(int style, int width, int height)
+{
+	width = (std::max)(width - (2 * TALL_RIM), 4);
+	height = (std::max)(height - (2 * TALL_RIM), 4);
+	int const inset(std::lround(float(width) * ((TALL_CARTRIDGE == style) ? 0.085F : (TALL_FRAME == style) ? 0.092F : (TALL_BORDER == style) ? 0.042F : 0.0F)));
+	return std::make_pair((std::max)(width - (2 * inset), 4), (std::max)(height - (2 * inset), 4));
+}
+
 // the colours cartridges came in
-rgb_t menu_select_launch::tall_shell(tall_box const &box)
+rgb_t menu_select_launch::tall_shell(u32 hash)
 {
 	static constexpr rgb_t SHELLS[] = {
 			rgb_t(0xff, 0x26, 0x26, 0x2a), rgb_t(0xff, 0xc8, 0x10, 0x2e), rgb_t(0xff, 0x2a, 0x5d, 0xb0), rgb_t(0xff, 0xf2, 0xc5, 0x00), rgb_t(0xff, 0x8a, 0x8a, 0x90),
 			rgb_t(0xff, 0x2f, 0x8f, 0x4e), rgb_t(0xff, 0xe8, 0x72, 0x1c), rgb_t(0xff, 0x6b, 0x5f, 0xa8), rgb_t(0xff, 0xe8, 0xe4, 0xda) };
-	return SHELLS[(box.hash >> 5) % std::size(SHELLS)];
+	return SHELLS[(hash >> 5) % std::size(SHELLS)];
 }
 
 // how far inside a rectangle with round corners a place is
@@ -357,20 +396,19 @@ static rgb_t tall_gold(float at)
 }
 
 // with the folds of the cardboard, and edges that are smooth when it is turned
-void menu_select_launch::tall_render_front(bitmap_argb32 &dest, bitmap_argb32 &source, const rectangle &sbounds, void *param)
+void menu_select_launch::tall_render_front(bitmap_argb32 &dest, cover_design const &box)
 {
-	tall_box const &box(*reinterpret_cast<tall_box const *>(param));
 	int const width((std::max)(dest.width() - (2 * TALL_RIM), 4)), height((std::max)(dest.height() - (2 * TALL_RIM), 4));
 	if (TALL_BOX != box.style)
 	{
 		// what holds it, and the cover in that
 		float const w(width), h(height), radius(tall_roundness(box.style) * w);
-		float const inset(w * ((TALL_CARTRIDGE == box.style) ? 0.085F : (TALL_FRAME == box.style) ? 0.092F : (TALL_BORDER == box.style) ? 0.042F : 0.0F));
 		float const inner((TALL_FLAT == box.style) ? radius : (TALL_CARTRIDGE == box.style) ? (0.03F * w) : (TALL_BORDER == box.style) ? (0.02F * w) : 0.0F);
-		int const left(std::lround(inset)), across((std::max)(width - (2 * left), 4)), down((std::max)(height - (2 * left), 4));
+		auto const [across, down] = tall_content_size(box.style, dest.width(), dest.height());
+		int const left((width - across) / 2);
 		bitmap_argb32 cover(across, down);
 		tall_draw_front(cover, box, TALL_FLAT == box.style);
-		rgb_t const shell(tall_shell(box)), paper(0xff, 0xef, 0xea, 0xe0), pink(0xff, 0xff, 0x2f, 0xa8), cyan(0xff, 0x28, 0xe0, 0xff);
+		rgb_t const shell(tall_shell(box.hash)), paper(0xff, 0xef, 0xea, 0xe0), pink(0xff, 0xff, 0x2f, 0xa8), cyan(0xff, 0x28, 0xe0, 0xff);
 		auto const over = [] (rgb_t under, rgb_t color, float coverage) { return tall_mix(under, color, std::clamp(coverage, 0.0F, 1.0F)); };
 		for (int y = 0; dest.height() > y; ++y)
 		{
@@ -482,9 +520,8 @@ void menu_select_launch::tall_render_front(bitmap_argb32 &dest, bitmap_argb32 &s
 }
 
 // the left side of a box: the edge of the picture goes on around the corner, or the poster's colours
-void menu_select_launch::tall_render_side(bitmap_argb32 &dest, bitmap_argb32 &source, const rectangle &sbounds, void *param)
+void menu_select_launch::tall_render_side(bitmap_argb32 &dest, cover_design const &box)
 {
-	tall_box const &box(*reinterpret_cast<tall_box const *>(param));
 	int const width(dest.width()), height(dest.height());
 	tall_poster_colors const colors(box.hash);
 
@@ -577,17 +614,18 @@ void menu_select_launch::tall_render_band(bitmap_argb32 &dest, bitmap_argb32 &so
 //  its size away
 //-------------------------------------------------
 
-void menu_select_launch::draw_tall_box(tall_box &box, float x0, float y0, float x1, float y1, float yaw, float pitch, float alpha, float sheen)
+void menu_select_launch::draw_tall_box(tall_box &box, game_driver const *driver, float x0, float y0, float x1, float y1, float yaw, float pitch, float alpha, float sheen)
 {
+	int const style(m_t.style);
 	float const aspect(x_aspect());
 	float const width((x1 - x0) / aspect), height(y1 - y0);
-	float const half(0.5F * width), tall(0.5F * height), deep(0.5F * tall_depth(box.style) * width), dist(4.0F * (std::max)(width, height));
+	float const half(0.5F * width), tall(0.5F * height), deep(0.5F * tall_depth(style) * width), dist(4.0F * (std::max)(width, height));
 	float const middle_x(0.5F * (x0 + x1)), middle_y(0.5F * (y0 + y1));
 
 	// as large as goes into its place when it isn't touched
 	float scale(1.0F);
 	{
-		float const s(std::sin(tall_turned(box.style))), c(std::cos(tall_turned(box.style)));
+		float const s(std::sin(tall_turned(style))), c(std::cos(tall_turned(style)));
 		auto const across = [s, c, dist] (float x, float z) { return ((x * c) + (z * s)) / (1.0F - (((z * c) - (x * s)) / dist)); };
 		auto const away = [s, c, dist] (float x, float z) { return 1.0F - (((z * c) - (x * s)) / dist); };
 		scale = (std::min)(width / (across(half, deep) - across(-half, -deep)), height / (2.0F * tall / away(-half, deep)));
@@ -612,15 +650,30 @@ void menu_select_launch::draw_tall_box(tall_box &box, float x0, float y0, float 
 				container().add_shape(corners, uv, color, texture, flags, w, h);
 			};
 	static constexpr float ALL[8] = { 0.0F, 0.0F, 1.0F, 0.0F, 1.0F, 1.0F, 0.0F, 1.0F };
+
+	// it's drawn elsewhere: plain colours until it's there, and it doesn't jump in then
+	render_texture *front, *drawn_side;
+	float shown(0.0F);
+	{
+		float const pixels_high(target_size().second), pixels_wide(target_size().first);
+		m_t.cover_width = int(std::lround(width * aspect * pixels_wide)) + (2 * TALL_RIM);
+		m_t.cover_pixels_high = int(std::lround(height * pixels_high)) + (2 * TALL_RIM);
+		m_t.cover_side = int(std::lround(2.0F * deep * aspect * pixels_wide));
+		front = tall_front(box, driver, m_t.cover_width, m_t.cover_pixels_high, m_t.cover_side);
+		drawn_side = box.side.get();
+		if (front)
+			shown = ui().options().ui_motion() ? std::clamp(std::chrono::duration<float>(std::chrono::steady_clock::now() - box.since).count() / 0.18F, 0.0F, 1.0F) : 1.0F;
+	}
+	tall_poster_colors const plain(box.hash);
 	rgb_t const cardboard(
-			(TALL_CARTRIDGE == box.style) ? tall_shell(box) :
-			(TALL_FRAME == box.style) ? rgb_t(0xff, 0x5a, 0x42, 0x18) :
-			(TALL_BORDER == box.style) ? rgb_t(0xff, 0xb2, 0x20, 0x75) :
+			(TALL_CARTRIDGE == style) ? tall_shell(box.hash) :
+			(TALL_FRAME == style) ? rgb_t(0xff, 0x5a, 0x42, 0x18) :
+			(TALL_BORDER == style) ? rgb_t(0xff, 0xb2, 0x20, 0x75) :
 			tall_hsl(float(box.hash % 360), 0.49F, 0.17F));
-	if ((TALL_BOX != box.style) && (0.0F < deep))
+	if ((TALL_BOX != style) && (0.0F < deep))
 	{
 		// what is between the front and the back, along round corners
-		float const radius(tall_roundness(box.style) * width);
+		float const radius(tall_roundness(style) * width);
 		constexpr int STEPS(4);
 		std::array<std::pair<float, float>, 4 * (STEPS + 1)> outline;
 		std::size_t n(0);
@@ -651,11 +704,11 @@ void menu_select_launch::draw_tall_box(tall_box &box, float x0, float y0, float 
 			shape({ { p.first, p.second, deep }, { q.first, q.second, deep }, { q.first, q.second, -deep }, { p.first, p.second, -deep } }, ALL, rgb_t(u8(255.0F * alpha), color.r(), color.g(), color.b()), nullptr, 0.0F, 0.0F);
 		}
 	}
-	u8 const solid(255.0F * alpha);
+	u8 const solid(255.0F * alpha), over(255.0F * alpha * shown);
 
 	// the side that is seen, in the shade; then the edge above or below
 	float const side((0.0F <= yaw) ? -half : half);
-	if (TALL_BOX == box.style)
+	if (TALL_BOX == style)
 	{
 		float nearer[2], farther[2];
 		project(side, 0.0F, deep, nearer);
@@ -666,7 +719,12 @@ void menu_select_launch::draw_tall_box(tall_box &box, float x0, float y0, float 
 			bool const left(0.0F > side);
 			constexpr int ROWS(4), COLUMNS(2);
 			u8 const bright(left ? 0xff : 0xd4);
-			for (int row = 0; ROWS > row; ++row)
+			if (1.0F > shown)
+			{
+				rgb_t const color(tall_mix(tall_mix(plain.from, plain.to, 0.5F), rgb_t::black(), 0.4F));
+				shape({ { side, -tall, -deep }, { side, -tall, deep }, { side, tall, deep }, { side, tall, -deep } }, ALL, rgb_t(solid, color.r(), color.g(), color.b()), nullptr, 0.0F, 0.0F);
+			}
+			for (int row = 0; drawn_side && (0 < over) && (ROWS > row); ++row)
 			{
 				for (int column = 0; COLUMNS > column; ++column)
 				{
@@ -674,14 +732,14 @@ void menu_select_launch::draw_tall_box(tall_box &box, float x0, float y0, float 
 					float const from(-deep + (2.0F * deep * u0)), to(-deep + (2.0F * deep * u1)), ya(-tall + (height * v0)), yb(-tall + (height * v1));
 					shape(
 							{ { side, ya, from }, { side, ya, to }, { side, yb, to }, { side, yb, from } }, { u0, v0, u1, v0, u1, v1, u0, v1 },
-							rgb_t(solid, bright, bright, bright), box.side.get(), 2.0F * deep * aspect, height);
+							rgb_t(over, bright, bright, bright), drawn_side, 2.0F * deep * aspect, height);
 				}
 			}
 		}
 	}
 	for (float const edge : { -tall, tall })
 	{
-		if (TALL_BOX != box.style)
+		if (TALL_BOX != style)
 			break;
 		float nearer[2], farther[2];
 		project(0.0F, edge, deep, nearer);
@@ -697,7 +755,12 @@ void menu_select_launch::draw_tall_box(tall_box &box, float x0, float y0, float 
 	float const pixels(float(target_size().second));
 	float const rim(float(TALL_RIM) / pixels);
 	constexpr int COLUMNS(6), ROWS(2);
-	for (int row = 0; ROWS > row; ++row)
+	if (1.0F > shown)
+	{
+		rgb_t const color(tall_mix(plain.from, plain.to, 0.45F));
+		shape({ { -half, -tall, deep }, { half, -tall, deep }, { half, tall, deep }, { -half, tall, deep } }, ALL, rgb_t(solid, color.r(), color.g(), color.b()), nullptr, 0.0F, 0.0F);
+	}
+	for (int row = 0; front && (0 < over) && (ROWS > row); ++row)
 	{
 		for (int column = 0; COLUMNS > column; ++column)
 		{
@@ -706,7 +769,7 @@ void menu_select_launch::draw_tall_box(tall_box &box, float x0, float y0, float 
 			float const ya(-tall - rim + ((height + (2.0F * rim)) * v0)), yb(-tall - rim + ((height + (2.0F * rim)) * v1));
 			shape(
 					{ { xa, ya, deep }, { xb, ya, deep }, { xb, yb, deep }, { xa, yb, deep } }, { u0, v0, u1, v0, u1, v1, u0, v1 },
-					rgb_t(solid, 0xff, 0xff, 0xff), box.front.get(), (width + (2.0F * rim)) * aspect, height + (2.0F * rim));
+					rgb_t(over, 0xff, 0xff, 0xff), front, (width + (2.0F * rim)) * aspect, height + (2.0F * rim));
 		}
 	}
 
@@ -724,9 +787,9 @@ void menu_select_launch::draw_tall_box(tall_box &box, float x0, float y0, float 
 						{ tu(u0), tv(v0), tu(u1), tv(v0), tu(u1), tv(v1), tu(u0), tv(v1) },
 						color, m_t.glow.get(), 0.1F * aspect, 0.1F);
 			};
-	if (TALL_FLAT != box.style)
+	if (TALL_FLAT != style)
 		lit(
-			std::clamp(0.42F + ((yaw - tall_turned(box.style)) * 2.4F), -0.2F, 1.2F), std::clamp(0.18F + (pitch * 2.4F), -0.2F, 1.2F), 0.85F, 0.5F,
+			std::clamp(0.42F + ((yaw - tall_turned(style)) * 2.4F), -0.2F, 1.2F), std::clamp(0.18F + (pitch * 2.4F), -0.2F, 1.2F), 0.85F, 0.5F,
 			rgb_t(u8(0x3a * alpha), 0xff, 0xff, 0xff));
 
 	// a band of light on its way across
@@ -1090,6 +1153,25 @@ private:
 };
 
 
+// next to nothing on it: a black screen, some text
+static bool tall_nearly_one_color(bitmap_argb32 const &bitmap)
+{
+	std::vector<u32> counts(1 << 12);
+	u32 most(0), all(0);
+	for (int y = 0; bitmap.height() > y; ++y)
+	{
+		for (int x = 0; bitmap.width() > x; ++x, ++all)
+		{
+			u32 const p(bitmap.pix(y, x));
+			most = (std::max)(most, ++counts[((p >> 4) & 0x00f) | ((p >> 8) & 0x0f0) | ((p >> 12) & 0xf00)]);
+		}
+	}
+	return (u64(most) * 100) > (u64(all) * 93);
+}
+
+#include "covers.ipp"
+
+
 //-------------------------------------------------
 //  small things to draw with
 //-------------------------------------------------
@@ -1194,11 +1276,12 @@ auto menu_select_launch::make_tall_texture(texture_scaler_func scaler, void *par
 auto menu_select_launch::tall_cover_of(game_driver const *driver, std::string_view name, std::string_view about) -> tall_box &
 {
 	// not more than there is space for: what isn't on the display goes first
-	if (m_t.covers.size() > 160)
+	std::size_t const bytes((std::max)(std::size_t(m_t.cover_width) * m_t.cover_pixels_high * 5, std::size_t(1)));
+	if (m_t.covers.size() > std::clamp<std::size_t>((96 << 20) / bytes, 40, 200))
 	{
 		for (auto it = m_t.covers.begin(); m_t.covers.end() != it; )
 		{
-			if (((m_t.frame - it->second.used) > 2) && (!it->second.picture.valid() || (m_t.covers.size() > 260)))
+			if ((m_t.frame - it->second.used) > 2)
 				it = m_t.covers.erase(it);
 			else
 				++it;
@@ -1216,58 +1299,140 @@ auto menu_select_launch::tall_cover_of(game_driver const *driver, std::string_vi
 		box.hash = hash;
 		box.name = tall_short_name(name);
 		box.about = about;
-		box.font = ui().get_font();
-	}
-	if (box.style != m_t.style)
-	{
-		// (the one that is on the display is needed until this is)
-		box.style = m_t.style;
-		if (box.front)
-			m_t.old_textures.emplace_back(std::move(box.front));
-		box.front = tall_texture();
-	}
-	if (!box.front)
-	{
-		box.front = make_tall_texture(&menu_select_launch::tall_render_front, &box);
-		if (box.side)
-			m_t.old_textures.emplace_back(std::move(box.side));
-		box.side = make_tall_texture(&menu_select_launch::tall_render_side, &box);
+		box.looked = !driver;
+		if (cover_loader::kept const *const kept = cover_loader::instance().recall(key))
+		{
+			box.pixels = kept->pixels;
+			box.style = kept->style;
+			box.width = kept->width;
+			box.height = kept->height;
+			box.found = box.looked = kept->found; // (there may be a picture by now if there was none)
+		}
 	}
 	box.used = m_t.frame;
 	return box;
 }
 
-void menu_select_launch::tall_set_cover(game_driver const &driver, std::string_view name, bitmap_argb32 const &source, float aspect)
+auto menu_select_launch::make_tall_texture(std::shared_ptr<cover_pixels const> const &pixels, bitmap_argb32 const &bitmap) -> tall_texture
 {
-	// flyers are often much larger than this needs
-	float const scale((std::min)(480.0F / float((std::max)(source.width(), source.height())), 1.0F));
-	tall_box &box(tall_cover_of(&driver, name, driver.year));
-	box.picture.allocate((std::max)(int(float(source.width()) * scale), 1), (std::max)(int(float(source.height()) * scale), 1));
-	render_resample_argb_bitmap_hq(box.picture, const_cast<bitmap_argb32 &>(source), render_color{ 1.0F, 1.0F, 1.0F, 1.0F }, true);
-	box.aspect = aspect;
-	m_t.old_textures.emplace_back(std::move(box.front)); // draw it again
-	box.front = make_tall_texture(&menu_select_launch::tall_render_front, &box);
-	if (box.side)
-		m_t.old_textures.emplace_back(std::move(box.side));
-	box.side = make_tall_texture(&menu_select_launch::tall_render_side, &box);
-	box.looked = true;
+	// (the pixels are needed as long as the texture is)
+	render_manager &render(machine().render());
+	tall_texture result(render.texture_alloc(), [&render, pixels] (render_texture *texture) { render.texture_free(texture); });
+	result->set_bitmap(const_cast<bitmap_argb32 &>(bitmap), bitmap.cliprect(), TEXFORMAT_ARGB32);
+	return result;
 }
 
-// next to nothing on it: a black screen, some text
-static bool tall_nearly_one_color(bitmap_argb32 const &bitmap)
+// what there is of it; and it's asked for if that isn't what is needed
+render_texture *menu_select_launch::tall_front(tall_box &box, game_driver const *driver, int width, int height, int side_width, bool poster)
 {
-	std::vector<u32> counts(1 << 12);
-	u32 most(0), all(0);
-	for (int y = 0; bitmap.height() > y; ++y)
+	int const style(m_t.style);
+	bool const fits(box.pixels && (box.style == style) && ((box.width * 100) >= (width * 92)) && ((box.width * 100) <= ((width * 140) + 1600)));
+	bool const look(driver && (!box.looked || (box.found && !fits)));
+	if (look || (!fits && !box.found && poster))
 	{
-		for (int x = 0; bitmap.width() > x; ++x, ++all)
+		std::pair<int, int> const inside(tall_content_size(style, width, height));
+		bool ready(look);
+		if (!look)
 		{
-			u32 const p(bitmap.pix(y, x));
-			most = (std::max)(most, ++counts[((p >> 4) & 0x00f) | ((p >> 8) & 0x0f0) | ((p >> 12) & 0xf00)]);
+			// a few milliseconds of this in a frame
+			if (!box.texts || (box.texts_width != inside.first))
+			{
+				if (!m_t.texts_made || (std::chrono::milliseconds(4) > (std::chrono::steady_clock::now() - m_t.texts_since)))
+				{
+					if (!m_t.texts_made++)
+						m_t.texts_since = std::chrono::steady_clock::now();
+					tall_collect_texts(box, inside.first, inside.second);
+				}
+			}
+			ready = box.texts && (box.texts_width == inside.first);
+		}
+		if (ready)
+		{
+			cover_job &job(m_t.jobs.emplace_back());
+			job.key = driver ? reinterpret_cast<std::uintptr_t>(driver) : ((std::uintptr_t(box.hash) << 1) | 1U);
+			job.serial = box.serial;
+			job.driver = driver;
+			job.look = look;
+			job.width = width;
+			job.height = height;
+			job.side_width = side_width;
+			job.design.hash = box.hash;
+			job.design.style = style;
+			if (look)
+				job.folders = m_t.folders;
+			else
+				job.design.texts = box.texts;
 		}
 	}
-	return (u64(most) * 100) > (u64(all) * 93);
+	if (!box.pixels || (box.style != style))
+		return nullptr;
+	if (!box.front)
+	{
+		box.front = make_tall_texture(box.pixels, box.pixels->front);
+		if (box.pixels->side.valid())
+			box.side = make_tall_texture(box.pixels, box.pixels->side);
+	}
+	return box.front.get();
 }
+
+// what was drawn since the last frame
+void menu_select_launch::tall_take_covers()
+{
+	m_t.jobs.clear();
+	m_t.texts_made = 0;
+
+	// a picture that was found here is there from now on
+	if (m_t.saving.valid() && (std::future_status::ready == m_t.saving.wait_for(std::chrono::seconds(0))))
+	{
+		m_t.saving.get();
+		cover_loader::instance().forget_folders();
+		if (m_t.saved_for)
+			tall_forget_cover(*std::exchange(m_t.saved_for, nullptr));
+	}
+
+	// (each is sent to the graphics chip: not too many at once)
+	for (cover_done &done : cover_loader::instance().take(6))
+	{
+		auto const found(m_t.covers.find(done.key));
+		if (m_t.covers.end() == found)
+		{
+			if (done.pixels)
+				cover_loader::instance().keep(done.key, cover_loader::kept{ done.pixels, done.found, done.style, done.width, done.height });
+			continue;
+		}
+		tall_box &box(found->second);
+		if (box.serial != done.serial)
+			continue;
+		if (done.looked)
+		{
+			box.looked = true;
+			box.found = done.found;
+		}
+		if (!done.pixels)
+			continue;
+		if (box.front)
+			m_t.old_textures.emplace_back(std::move(box.front));
+		if (box.side)
+			m_t.old_textures.emplace_back(std::move(box.side));
+		box.front = tall_texture();
+		box.side = tall_texture();
+		if (!box.pixels || (box.style != done.style))
+			box.since = std::chrono::steady_clock::now();
+		box.pixels = done.pixels;
+		box.style = done.style;
+		box.width = done.width;
+		box.height = done.height;
+		box.texts.reset();
+		cover_loader::instance().keep(done.key, cover_loader::kept{ done.pixels, done.found, done.style, done.width, done.height });
+	}
+}
+
+void menu_select_launch::tall_send_jobs()
+{
+	cover_loader::instance().submit(std::move(m_t.jobs));
+	m_t.jobs.clear();
+}
+
 
 
 //-------------------------------------------------
@@ -1341,7 +1506,7 @@ void menu_select_launch::tall_keep_title(title_picker &picker, std::string_view 
 	if (!picker.driver || !picker.best.valid())
 		return;
 	if (show)
-		tall_set_cover(*picker.driver, name, picker.best, (picker.best.width() > picker.best.height()) ? (4.0F / 3.0F) : 0.75F);
+		m_t.saved_for = picker.driver;
 	tall_find_folders();
 	for (tall_folder const &folder : m_t.folders)
 	{
@@ -1373,7 +1538,14 @@ void menu_select_launch::tall_watch(game_driver const &driver, std::string_view 
 		m_t.pictured = &driver;
 		m_t.picker = title_picker();
 		m_t.picker_name = name;
-		if (!tall_cover_of(&driver, name, driver.year).picture.valid())
+		m_t.picker_decided = false;
+	}
+	else if (!m_t.picker_decided)
+	{
+		// (whether it has one is known a moment later)
+		tall_box const &box(tall_cover_of(&driver, name, driver.year));
+		m_t.picker_decided = box.looked;
+		if (box.looked && !box.found)
 			m_t.picker.driver = &driver;
 	}
 	else if (m_t.picker.driver && m_cache.preview_width)
@@ -1410,16 +1582,15 @@ void menu_select_launch::tall_find_folders()
 	if (!first.empty())
 		m_t.folders.emplace_back(tall_folder{ util::path_concat(first, "from_games"), true, true });
 	add(machine().options().value(OPTION_SNAPSHOT_DIRECTORY), true);
+	cover_loader::instance().forget_folders(); // (a game may have left something)
+	path_iterator paths(ui().options().ui_path());
+	std::string path;
+	if (paths.next(path))
+		cover_loader::instance().set_small_folder(util::path_concat(path, "small_covers"));
 }
 
 void menu_select_launch::tall_look_for_covers()
 {
-	if (scrolling() || ((std::chrono::steady_clock::now() - m_t.scrolled_at) < std::chrono::milliseconds(200)))
-		return;
-
-	tall_find_folders();
-	if (m_t.folders.empty())
-		return;
 	tall_tell_wanted();
 
 	// look again when more were downloaded
@@ -1427,29 +1598,46 @@ void menu_select_launch::tall_look_for_covers()
 	if (myosd_covers_progress(done, total) && (m_t.downloaded != done))
 	{
 		m_t.downloaded = done;
+		cover_loader::instance().forget_folders();
 		for (auto &cover : m_t.covers)
-			cover.second.looked = cover.second.picture.valid();
+			cover.second.looked = cover.second.looked && cover.second.found;
 	}
 
-	// one of those on the display at a time
-	for (int i = m_t.first; m_t.last > i; ++i)
+	// the rows after and before those on the display are next
+	if (m_t.jobs.empty() && m_t.cover_width)
 	{
-		game_driver const *const driver(item_driver(i));
-		if (driver && tall_look_for_cover(*driver, tall_cover_of(driver, item(i).text(), item(i).subtext().empty() ? driver->year : "")))
-			return;
+		auto const ask =
+				[this] (int i)
+				{
+					game_driver const *const driver(((0 <= i) && (m_available_items > i)) ? item_driver(i) : nullptr);
+					if (driver && ui().options().list_wall())
+						tall_front(tall_cover_of(driver, item(i).text(), item(i).subtext().empty() ? driver->year : ""), driver, m_t.cover_width, m_t.cover_pixels_high, m_t.cover_side);
+				};
+		for (int i = 0; (2 * m_t.columns) > i; ++i)
+			ask(m_t.last + i);
+		for (int i = 1; m_t.columns >= i; ++i)
+			ask(m_t.first - i);
 	}
+	tall_send_jobs();
 }
 
 void menu_select_launch::tall_forget_cover(game_driver const &driver)
 {
+	cover_loader::instance().forget_folders();
+	cover_loader::instance().drop(reinterpret_cast<std::uintptr_t>(&driver));
 	auto const found(m_t.covers.find(reinterpret_cast<std::uintptr_t>(&driver)));
 	if (m_t.covers.end() == found)
 		return;
-	found->second.looked = false;
-	found->second.picture.reset();
-	if (found->second.front)
-		m_t.old_textures.emplace_back(std::move(found->second.front));
-	found->second.front = tall_texture();
+	tall_box &box(found->second);
+	box.looked = box.found = false;
+	++box.serial;
+	if (box.front)
+		m_t.old_textures.emplace_back(std::move(box.front));
+	if (box.side)
+		m_t.old_textures.emplace_back(std::move(box.side));
+	box.front = tall_texture();
+	box.side = tall_texture();
+	box.pixels.reset();
 }
 
 // what is to be downloaded: those on the display first, then all in the order of the list
@@ -1470,7 +1658,10 @@ void menu_select_launch::tall_tell_wanted()
 	for (int i = m_t.first; m_t.last > i; ++i)
 	{
 		game_driver const *const driver(item_driver(i));
-		if (driver && !tall_cover_of(driver, item(i).text(), item(i).subtext().empty() ? driver->year : "").picture.valid())
+		if (!driver)
+			continue;
+		tall_box const &box(tall_cover_of(driver, item(i).text(), item(i).subtext().empty() ? driver->year : ""));
+		if (box.looked && !box.found)
 			wanted.emplace_back(driver);
 	}
 	if (wanted != m_t.wanted)
@@ -1492,30 +1683,6 @@ void menu_select_launch::tall_tell_wanted()
 		}
 		myosd_want_covers(true, std::move(text));
 	}
-}
-
-// true if it wasn't done before
-bool menu_select_launch::tall_look_for_cover(game_driver const &driver, tall_box &box)
-{
-	if (box.looked)
-		return false;
-	box.looked = true;
-	tall_find_folders();
-	bitmap_argb32 bitmap;
-	for (tall_folder const &folder : m_t.folders)
-	{
-		emu_file file(folder.path, OPEN_FLAG_READ);
-		load_driver_image(bitmap, file, driver);
-		if (bitmap.valid() && (folder.chosen || !(folder.screens && tall_nearly_one_color(bitmap))))
-		{
-			// (screens are shown in the shape of a display)
-			float const aspect(!folder.screens ? (float(bitmap.width()) / float(bitmap.height())) : (bitmap.width() > bitmap.height()) ? (4.0F / 3.0F) : 0.75F);
-			tall_set_cover(driver, box.name, bitmap, aspect);
-			break;
-		}
-		bitmap.reset();
-	}
-	return true;
 }
 
 //-------------------------------------------------
@@ -1678,6 +1845,8 @@ void menu_select_launch::draw_tall(u32 flags)
 	}
 	m_t.hits.clear();
 	m_t.style = tall_cover_style();
+	tall_find_folders();
+	tall_take_covers();
 	m_available_items = item_count() - m_skip_main_items;
 	if (selected_index() < m_available_items)
 		m_prev_selected = nullptr;
@@ -2114,7 +2283,7 @@ void menu_select_launch::draw_tall_items(u32 flags)
 					ui().draw_round_box(container(), x0 - (by * x_aspect()), y0 - by, x1 + (by * x_aspect()), y1 + by, tall_fade(UI_PRIMARY_COLOR, in * (0.09F + (0.13F * breath))), 0.35F + (0.13F * float(more)));
 				}
 			}
-			else if (TALL_BORDER == box.style)
+			else if (TALL_BORDER == m_t.style)
 			{
 				// it shines
 				for (int more = 4; 0 < more; --more)
@@ -2137,7 +2306,7 @@ void menu_select_launch::draw_tall_items(u32 flags)
 			// turned a little with the phone, the finger and where it is on the page, the selected one to the front
 			{
 				float const forward((i == m_t.facing) ? turn : (i == m_t.last_facing) ? (1.0F - turn) : 0.0F);
-				float yaw((tall_turned(box.style) * (1.0F - (0.55F * forward))) + (0.8F * tilt_yaw)), pitch(0.8F * tilt_pitch);
+				float yaw((tall_turned(m_t.style) * (1.0F - (0.55F * forward))) + (0.8F * tilt_yaw)), pitch(0.8F * tilt_pitch);
 				pitch -= (0.5F * (y0 + y1) - (0.5F * (m_t.content_top + 1.0F))) * 0.16F / (1.0F - m_t.content_top);
 				if (1 < motion)
 				{
@@ -2150,11 +2319,11 @@ void menu_select_launch::draw_tall_items(u32 flags)
 					pitch += 0.22F * (m_base_pointer.second - (0.5F * (y0 + y1))) / (y1 - y0);
 				}
 				yaw += (1.0F - in) * 1.1F;
-				if (TALL_FLAT == box.style)
+				if (TALL_FLAT == m_t.style)
 					yaw = pitch = 0.0F;
 				int const n(i - m_t.first);
 				float const sheen(((1 < motion) && !coming) ? ((std::fmod(seconds, 6.5F) - (0.13F * float((n % m_t.columns) + (n / m_t.columns)))) / 1.1F) : 0.0F);
-				draw_tall_box(box, x0, y0, x1, y1, yaw, pitch, in, sheen);
+				draw_tall_box(box, driver, x0, y0, x1, y1, yaw, pitch, in, sheen);
 			}
 			if (broken)
 				ui().draw_round_box(container(), x0, y0, x1, y1, tall_fade(ui().colors().panel_color(), 0.55F), 0.1F);
@@ -2211,8 +2380,9 @@ void menu_select_launch::draw_tall_items(u32 flags)
 		{
 			float const high(y1 - y0 - (0.44F * line)), wide(0.75F * high * x_aspect());
 			left -= 0.25F * lx;
-			if (box.picture.valid())
-				container().add_quad(left, middle - (0.5F * high), left + wide, middle + (0.5F * high), rgb_t::white(), box.front.get(), PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
+			render_texture *const front(tall_front(box, driver, (std::max)(int(wide * float(target_size().first)), 8), (std::max)(int(high * float(target_size().second)), 8), 8, false));
+			if (front && box.found)
+				container().add_quad(left, middle - (0.5F * high), left + wide, middle + (0.5F * high), rgb_t::white(), front, PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
 			else
 				tall_thumb(left, middle - (0.5F * high), left + wide, middle + (0.5F * high), box);
 			left += wide + (0.45F * lx);

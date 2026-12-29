@@ -34,7 +34,8 @@ public:
 		m_list.m_cache.preview_driver = nullptr; // (its picture is of another one now)
 		m_list.m_t.pictured = nullptr;
 		for (auto &cover : m_list.m_t.covers)
-			cover.second.looked = cover.second.picture.valid();
+			cover.second.looked = cover.second.found;
+		cover_loader::instance().forget_folders();
 	}
 
 private:

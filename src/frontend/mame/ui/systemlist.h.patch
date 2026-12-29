@@ -59,3 +59,17 @@
  	int bios_count()
  	{
  		wait_available(AVAIL_BIOS_COUNT);
+@@ -98,9 +134,11 @@
+ 	~system_list();
+ 
+ 	void notify_available(available value);
+-	void do_cache_data(std::string const &datpath, std::string const &titles);
++	void do_cache_data(std::string const &datpath, std::string const &titles, std::string const &cachepath);
+ 	void populate_list(bool copydesc);
+-	void load_titles(util::core_file &file);
++	void load_titles(std::string_view text); // DAV HACK
++	bool load_order(std::string const &path, u64 key); // DAV HACK: what takes long is only worked out once
++	void save_order(std::string const &path, u64 key);
+ 	void populate_parents();
+ 
+ 	// synchronisation

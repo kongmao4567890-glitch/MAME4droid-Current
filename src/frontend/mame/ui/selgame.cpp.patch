@@ -1,6 +1,6 @@
 --- a/selgame.cpp
 +++ b/selgame.cpp
-@@ -30,14 +30,23 @@
+@@ -30,14 +30,32 @@
  #include "emuopts.h"
  #include "fileio.h"
  #include "rendutil.h"
@@ -14,17 +14,34 @@
 +#include "unzip.h"
  
 +#include <algorithm>
++#include <atomic> // DAV HACK
 +#include <chrono>
  #include <cstring>
++#include <deque> // DAV HACK
++#include <mutex> // DAV HACK
++#include <thread> // DAV HACK
  #include <iterator>
 +#include <map>
  #include <memory>
 +#include <unordered_set>
 +#include <utility>
++
++#if defined(__linux__) // DAV HACK
++#include <sys/resource.h>
++#include <unistd.h>
++#endif
  
  
  extern const char UI_VERSION_TAG[];
-@@ -74,6 +83,10 @@
+@@ -63,6 +81,7 @@
+ {
+ 	std::string error_string, last_filter, sub_filter;
+ 	ui_options &moptions = mui.options();
++	auto const start(std::chrono::steady_clock::now()); // DAV HACK
+ 
+ 	// load drivers cache
+ 	m_persistent_data.cache_data(mui.options());
+@@ -74,6 +93,10 @@
  	if (!load_available_machines())
  		build_available_list();
  
@@ -35,7 +52,27 @@
  	if (s_first_start)
  	{
  		//s_first_start = false; TODO: why wasn't it ever clearing the first start flag?
-@@ -137,7 +150,7 @@
+@@ -113,14 +136,19 @@
+ 
+ 	ui_globals::curdats_view = 0;
+ 	ui_globals::curdats_total = 1;
++	osd_printf_verbose("Menu of systems: made in %d ms\n", int(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count())); // DAV HACK
+ }
+ 
+ //-------------------------------------------------
+ //  dtor
+ //-------------------------------------------------
+ 
++static void leave_archives(std::string const &path); // DAV HACK
++
+ menu_select_game::~menu_select_game()
+ {
++	leave_archives(ui().options().ui_path()); // DAV HACK
++
+ 	// TODO: reconsider when to do this
+ 	ui().save_ui_options();
+ }
+@@ -137,7 +165,7 @@
  	m_icons.clear();
  
  	// configure the custom rendering
@@ -44,7 +81,7 @@
  }
  
  
-@@ -194,11 +207,25 @@
+@@ -194,11 +222,25 @@
  //  handle
  //-------------------------------------------------
  
@@ -70,7 +107,7 @@
  	// if I have to select software, force software list submenu
  	if (reselect_last::get())
  	{
-@@ -269,7 +296,9 @@
+@@ -269,7 +311,9 @@
  						else
  						{
  							ui_software_info const *const swinfo(reinterpret_cast<ui_software_info const *>(ev->itemref));
@@ -81,7 +118,7 @@
  							mfav.remove_favorite_software(*swinfo);
  							reset(reset_options::SELECT_FIRST);
  						}
-@@ -283,6 +312,16 @@
+@@ -283,6 +327,16 @@
  			}
  		}
  	}
@@ -98,7 +135,15 @@
  
  	return changed;
  }
-@@ -306,46 +345,67 @@
+@@ -293,6 +347,7 @@
+ 
+ void menu_select_game::populate()
+ {
++	auto const start(std::chrono::steady_clock::now()); // DAV HACK
+ 	for (auto &icon : m_icons) // TODO: why is this here?  maybe better on resize or setting change?
+ 		icon.second.texture.reset();
+ 
+@@ -306,46 +361,67 @@
  			m_prev_selected = nullptr;
  		m_populated_favorites = false;
  		m_displaylist.clear();
@@ -156,16 +201,16 @@
  			// if filter is set on category, build category list
  			auto const &sorted(m_persistent_data.sorted_list());
 -			if (!flt)
+-			{
+-				for (ui_system_info const &sysinfo : sorted)
+-					m_displaylist.emplace_back(sysinfo);
+-			}
+-			else
 +			// DAV HACK
 +			bool const group(ui().options().list_group_versions() && (machine_filter::CLONES != filter_type));
 +			std::string_view last;
 +			for (ui_system_info const &sysinfo : sorted)
  			{
--				for (ui_system_info const &sysinfo : sorted)
--					m_displaylist.emplace_back(sysinfo);
--			}
--			else
--			{
 -				for (ui_system_info const &sysinfo : sorted)
 +				if (shown(sysinfo))
  				{
@@ -187,7 +232,7 @@
  		}
  
  		// iterate over entries
-@@ -356,7 +416,17 @@
+@@ -356,7 +432,17 @@
  			if ((old_item_selected == -1) && (elem.driver->name == reselect_last::driver()))
  				old_item_selected = curitem;
  
@@ -206,7 +251,7 @@
  			curitem++;
  		}
  	}
-@@ -385,25 +455,26 @@
+@@ -385,25 +471,27 @@
  						}
  
  						ui_system_info const &sysinfo = m_persistent_data.systems()[driver_list::find(info.driver->name)];
@@ -225,6 +270,7 @@
  	}
  
 +	populate_index(); // DAV HACK
++	osd_printf_verbose("Menu of systems: %d items in %d ms\n", item_count(), int(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count())); // DAV HACK
 +
  	// add special items
  	if (stack_has_special_main_menu())
@@ -238,7 +284,7 @@
  
  		if (m_prev_selected && !have_prev_selected && (item_count() > 0))
  			m_prev_selected = item(0).ref();
-@@ -428,6 +499,151 @@
+@@ -428,6 +516,253 @@
  	}
  }
  
@@ -251,8 +297,8 @@
 +
 +// Merged sets have all the versions of a system in one archive, named after the
 +// main one.  What is in it can only be told by looking inside, which takes a while
-+// for all of them: it's done a little at a time while the list is shown, and only
-+// once for each archive.
++// for all of them: it's done beside the list while that is shown, and only once for
++// each archive.
 +struct archive_check
 +{
 +	std::string         path;
@@ -269,7 +315,158 @@
 +
 +constexpr char ARCHIVES_FILE[] = "merged_sets.txt";
 +
++struct archive_result
++{
++	std::string         key;
++	std::vector<int>    good, doubtful;
++};
++
++class archive_worker
++{
++public:
++	~archive_worker() { stop(); }
++
++	bool running() const { return !m_threads.empty(); }
++
++	void start(std::vector<archive_check> &&checks)
++	{
++		stop();
++		m_checks = std::move(checks);
++		m_next = 0;
++		m_quit = false;
++		m_results.clear();
++		for (int i = 0; 2 > i; ++i)
++			m_threads.emplace_back([this] () { run(); });
++	}
++
++	void stop()
++	{
++		m_quit = true;
++		for (std::thread &thread : m_threads)
++			thread.join();
++		m_threads.clear();
++	}
++
++	bool take(archive_result &result)
++	{
++		std::lock_guard<std::mutex> lock(m_mutex);
++		if (m_results.empty())
++			return false;
++		result = std::move(m_results.front());
++		m_results.pop_front();
++		return true;
++	}
++
++private:
++	void run()
++	{
++#if defined(__linux__)
++		setpriority(PRIO_PROCESS, gettid(), 12);
++#endif
++		for (std::size_t i = m_next++; !m_quit && (m_checks.size() > i); i = m_next++)
++		{
++			archive_result result(look(m_checks[i]));
++			std::lock_guard<std::mutex> lock(m_mutex);
++			m_results.emplace_back(std::move(result));
++		}
++	}
++
++	static archive_result look(archive_check const &check);
++
++	std::vector<archive_check> m_checks;
++	std::atomic<std::size_t> m_next{ 0 };
++	std::atomic<bool> m_quit{ false };
++	std::mutex m_mutex;
++	std::deque<archive_result> m_results;
++	std::vector<std::thread> m_threads;
++};
++
++archive_worker f_archive_worker;
++
++void save_known_archives(std::string const &path)
++{
++	emu_file file(path, OPEN_FLAG_WRITE | OPEN_FLAG_CREATE | OPEN_FLAG_CREATE_PATHS);
++	if (!file.open(ARCHIVES_FILE))
++	{
++		file.printf("%s\n", bare_build_version);
++		for (auto const &[key, names] : f_archives_known)
++		{
++			file.puts(key);
++			for (std::string const &name : names)
++			{
++				file.puts("\t");
++				file.puts(name);
++			}
++			file.puts("\n");
++		}
++	}
++}
++
++archive_result archive_worker::look(archive_check const &check)
++{
++	archive_result result{ check.key, { }, { } };
++	util::archive_file::ptr archive;
++	if (core_filename_ends_with(check.path, ".7z"))
++		util::archive_file::open_7z(check.path, archive);
++	else
++		util::archive_file::open_zip(check.path, archive);
++	if (!archive)
++		return result;
++	std::unordered_set<uint32_t> present;
++	for (int i = archive->first_file(); 0 <= i; i = archive->next_file())
++		present.emplace(archive->current_crc());
++	archive.reset();
++
++	for (int const index : check.candidates)
++	{
++		// what does it have that the main version doesn't?
++		game_driver const &driver(driver_list::driver(index));
++		auto const for_each_rom =
++				[] (game_driver const &d, auto &&callback)
++				{
++					for (tiny_rom_entry const *rom = d.rom; rom && !ROMENTRY_ISEND(rom); ++rom)
++					{
++						uint32_t crc;
++						if (ROMENTRY_ISFILE(rom) && !ROM_ISOPTIONAL(*rom) && rom->hashdata && util::hash_collection(rom->hashdata).crc(crc))
++							callback(crc);
++					}
++				};
++		std::unordered_set<uint32_t> shared;
++		int const parent(driver_list::find(driver.parent));
++		if (0 <= parent)
++			for_each_rom(driver_list::driver(parent), [&shared] (uint32_t crc) { shared.emplace(crc); });
++		unsigned own(0), found(0);
++		for_each_rom(
++				driver,
++				[&shared, &present, &own, &found] (uint32_t crc)
++				{
++					if (shared.end() == shared.find(crc))
++					{
++						++own;
++						if (present.end() != present.find(crc))
++							++found;
++					}
++				});
++		if (own && (own == found))
++			result.good.emplace_back(index);
++		else if (found && ((2 * found) >= own))
++			result.doubtful.emplace_back(index);
++	}
++	return result;
++}
++
 +} // anonymous namespace
++
++
++// it goes on the next time
++static void leave_archives(std::string const &path)
++{
++	if (f_archive_worker.running())
++	{
++		f_archive_worker.stop();
++		save_known_archives(path);
++	}
++}
 +
 +
 +bool menu_select_game::available_drivers_changed(std::vector<bool> const &found)
@@ -293,67 +490,31 @@
 +		return false;
 +
 +	auto const start(std::chrono::steady_clock::now());
-+	while ((f_archives.size() > f_archives_done) && (std::chrono::milliseconds(8) > (std::chrono::steady_clock::now() - start)))
++	if (!f_archive_worker.running())
 +	{
-+		archive_check const &check(f_archives[f_archives_done++]);
-+		std::vector<std::string> &known(f_archives_known[check.key]);
-+
-+		util::archive_file::ptr archive;
-+		if (core_filename_ends_with(check.path, ".7z"))
-+			util::archive_file::open_7z(check.path, archive);
-+		else
-+			util::archive_file::open_zip(check.path, archive);
-+		if (!archive)
-+			continue;
-+		std::unordered_set<uint32_t> present;
-+		for (int i = archive->first_file(); 0 <= i; i = archive->next_file())
-+			present.emplace(archive->current_crc());
-+		archive.reset();
-+
-+		for (int const index : check.candidates)
++		std::vector<archive_check> left;
++		std::copy_if(f_archives.begin(), f_archives.end(), std::back_inserter(left), [] (archive_check const &check) { return f_archives_known.end() == f_archives_known.find(check.key); });
++		f_archives_done = f_archives.size() - left.size();
++		f_archive_worker.start(std::move(left));
++	}
++	archive_result result;
++	while ((std::chrono::milliseconds(4) > (std::chrono::steady_clock::now() - start)) && f_archive_worker.take(result))
++	{
++		++f_archives_done;
++		std::vector<std::string> &known(f_archives_known[result.key]);
++		for (int const index : result.doubtful)
 +		{
-+			// what does it have that the main version doesn't?
-+			game_driver const &driver(driver_list::driver(index));
-+			auto const for_each_rom =
-+					[] (game_driver const &d, auto &&callback)
-+					{
-+						for (tiny_rom_entry const *rom = d.rom; rom && !ROMENTRY_ISEND(rom); ++rom)
-+						{
-+							uint32_t crc;
-+							if (ROMENTRY_ISFILE(rom) && !ROM_ISOPTIONAL(*rom) && rom->hashdata && util::hash_collection(rom->hashdata).crc(crc))
-+								callback(crc);
-+						}
-+					};
-+			std::unordered_set<uint32_t> shared;
-+			int const parent(driver_list::find(driver.parent));
-+			if (0 <= parent)
-+				for_each_rom(driver_list::driver(parent), [&shared] (uint32_t crc) { shared.emplace(crc); });
-+			unsigned own(0), found(0);
-+			for_each_rom(
-+					driver,
-+					[&shared, &present, &own, &found] (uint32_t crc)
-+					{
-+						if (shared.end() == shared.find(crc))
-+						{
-+							++own;
-+							if (present.end() != present.find(crc))
-+								++found;
-+						}
-+					});
-+			bool good(own && (own == found));
-+			if (!good && found && ((2 * found) >= own))
-+			{
-+				// some of it may be an older dump that will do
-+				driver_enumerator enumerator(machine().options(), driver);
-+				enumerator.next();
-+				media_auditor auditor(enumerator);
-+				good = audit_passed(auditor.audit_media(AUDIT_VALIDATE_FAST));
-+			}
-+			if (good)
-+			{
-+				known.emplace_back(driver.name);
-+				f_archives_found[index] = true;
-+			}
++			// some of it may be an older dump that will do
++			driver_enumerator enumerator(machine().options(), driver_list::driver(index));
++			enumerator.next();
++			media_auditor auditor(enumerator);
++			if (audit_passed(auditor.audit_media(AUDIT_VALIDATE_FAST)))
++				result.good.emplace_back(index);
++		}
++		for (int const index : result.good)
++		{
++			known.emplace_back(driver_list::driver(index).name);
++			f_archives_found[index] = true;
 +		}
 +	}
 +
@@ -364,23 +525,10 @@
 +	bool changed(available_drivers_changed(f_archives_found));
 +	if (finished)
 +	{
++		f_archive_worker.stop();
 +		f_archives.clear();
 +		changed = true; // the heading says so
-+		emu_file file(ui().options().ui_path(), OPEN_FLAG_WRITE | OPEN_FLAG_CREATE | OPEN_FLAG_CREATE_PATHS);
-+		if (!file.open(ARCHIVES_FILE))
-+		{
-+			file.printf("%s\n", bare_build_version);
-+			for (auto const &[key, names] : f_archives_known)
-+			{
-+				file.puts(key);
-+				for (std::string const &name : names)
-+				{
-+					file.puts("\t");
-+					file.puts(name);
-+				}
-+				file.puts("\n");
-+			}
-+		}
++		save_known_archives(ui().options().ui_path());
 +	}
 +	return changed;
 +}
@@ -390,7 +538,7 @@
  //-------------------------------------------------
  //  build a list of available drivers
  //-------------------------------------------------
-@@ -437,23 +653,107 @@
+@@ -437,27 +772,130 @@
  	std::size_t const total = driver_list::total();
  	std::vector<bool> included(total, false);
  
@@ -415,6 +563,7 @@
 +			}
 +		}
 +	}
++	f_archive_worker.stop();
 +	f_archives.clear();
 +	f_archives_done = 0;
 +	f_archives_found.assign(total, false);
@@ -513,7 +662,98 @@
  
  	// now check and include NONE_NEEDED
  	if (!ui().options().hide_romless())
-@@ -555,22 +855,77 @@
+ 	{
++		// DAV HACK
++		static std::vector<u8> subsets;
++		bool subsets_changed(false);
++		std::string const subsets_version(string_format("%s %d", bare_build_version, total));
++		if (subsets.empty())
++		{
++			subsets.resize(total, 0);
++			emu_file file(ui().options().ui_path(), OPEN_FLAG_READ);
++			char line[256];
++			if (!file.open("clone_roms.bin") && file.gets(line, std::size(line)) && (strtrimspace(std::string_view(line)) == subsets_version))
++			{
++				auto const [err, actual](util::read(file, subsets.data(), total));
++				if (err || (actual != total) || std::any_of(subsets.begin(), subsets.end(), [] (u8 x) { return 2 < x; }))
++					std::fill(subsets.begin(), subsets.end(), 0);
++			}
++		}
++		// END DAV HACK
++
+ 		// FIXME: can't use the convenience macros with tiny ROM entries
+ 		auto const is_required_rom =
+ 				[] (tiny_rom_entry const &rom) { return ROMENTRY_ISFILE(rom) && !ROM_ISOPTIONAL(rom) && !std::strchr(rom.hashdata, '!'); };
+@@ -492,26 +930,37 @@
+ 						else
+ 						{
+ 							// check if clone < parent
+-							noroms = true;
+-							for ( ; noroms && !ROMENTRY_ISEND(rom); ++rom)
++							// DAV HACK: that takes a while for all of them, and never changes in a version
++							if (subsets[x])
+ 							{
+-								if (is_required_rom(*rom))
++								noroms = 1 == subsets[x];
++							}
++							else
++							{
++								noroms = true;
++								for ( ; noroms && !ROMENTRY_ISEND(rom); ++rom)
+ 								{
+-									util::hash_collection const hashes(rom->hashdata);
+-
+-									bool found(false);
+-									for (tiny_rom_entry const *parentrom = parent.rom; !found && !ROMENTRY_ISEND(parentrom); ++parentrom)
++									if (is_required_rom(*rom))
+ 									{
+-										if (is_required_rom(*parentrom) && (rom->length == parentrom->length))
++										util::hash_collection const hashes(rom->hashdata);
++
++										bool found(false);
++										for (tiny_rom_entry const *parentrom = parent.rom; !found && !ROMENTRY_ISEND(parentrom); ++parentrom)
+ 										{
+-											util::hash_collection const parenthashes(parentrom->hashdata);
+-											if (hashes == parenthashes)
+-												found = true;
++											if (is_required_rom(*parentrom) && (rom->length == parentrom->length))
++											{
++												util::hash_collection const parenthashes(parentrom->hashdata);
++												if (hashes == parenthashes)
++													found = true;
++											}
+ 										}
++										noroms = found;
+ 									}
+-									noroms = found;
+ 								}
++								subsets[x] = noroms ? 1 : 2;
++								subsets_changed = true;
+ 							}
++							// END DAV HACK
+ 						}
+ 					}
+ 				}
+@@ -520,6 +969,18 @@
+ 					included[x] = true;
+ 			}
+ 		}
++
++		// DAV HACK
++		if (subsets_changed)
++		{
++			emu_file file(ui().options().ui_path(), OPEN_FLAG_WRITE | OPEN_FLAG_CREATE | OPEN_FLAG_CREATE_PATHS);
++			if (!file.open("clone_roms.bin"))
++			{
++				file.printf("%s\n", subsets_version);
++				util::write(file, subsets.data(), total);
++			}
++		}
++		// END DAV HACK
+ 	}
+ 
+ 	// copy into the persistent sorted list
+@@ -555,22 +1016,77 @@
  	if (uintptr_t(system) == CONF_OPTS)
  	{
  		// special case for configure options
@@ -600,7 +840,7 @@
  		// anything else is a driver
  		driver_enumerator enumerator(machine().options(), *system->driver);
  		enumerator.next();
-@@ -593,7 +948,11 @@
+@@ -593,7 +1109,11 @@
  		if (audit_passed(summary))
  		{
  			if (!select_bios(*system->driver, false))
@@ -612,7 +852,7 @@
  			return false;
  		}
  		else
-@@ -616,32 +975,15 @@
+@@ -616,32 +1136,15 @@
  	if ((uintptr_t)ui_swinfo == CONF_OPTS)
  	{
  		// special case for configure options
@@ -649,7 +889,7 @@
  	else if (ui_swinfo->startempty)
  	{
  		driver_enumerator enumerator(machine().options(), *ui_swinfo->driver);
-@@ -730,16 +1072,39 @@
+@@ -730,16 +1233,39 @@
  //  populate search list
  //-------------------------------------------------
  
@@ -665,16 +905,16 @@
 +	system_search const search(m_search);
 +	std::vector<std::reference_wrapper<ui_system_info const> > found[system_search::NONE];
 +	for (ui_system_info const &info : sorted)
-+	{
+ 	{
+-		auto const &sorted(m_persistent_data.sorted_list());
+-		m_searchlist.reserve(sorted.size());
+-		for (ui_system_info const &info : sorted)
 +		int const kind(search.match(info));
 +		if ((system_search::NONE != kind) && shown(info))
 +			found[kind].emplace_back(info);
 +	}
 +	for (int kind = 0; system_search::NONE > kind; ++kind)
- 	{
--		auto const &sorted(m_persistent_data.sorted_list());
--		m_searchlist.reserve(sorted.size());
--		for (ui_system_info const &info : sorted)
++	{
 +		for (ui_system_info const &info : found[kind])
 +		{
 +			if (MAX_VISIBLE_SEARCH > m_displaylist.size())
@@ -695,7 +935,16 @@
  
  	// keep track of what we matched against
  	const std::u32string ucs_search(ustr_from_utf8(normalize_unicode(m_search, unicode_normalization_form::D, true)));
-@@ -799,6 +1164,11 @@
+@@ -766,7 +1292,7 @@
+ 			info.first = util::edit_distance(ucs_search, sys.ucs_shortname);
+ 
+ 		// match reading
+-		if (info.first && !sys.ucs_reading_description.empty())
++		if (info.first && m_persistent_data.is_available(system_list::AVAIL_UCS_DESCRIPTION) && !sys.ucs_reading_description.empty())
+ 		{
+ 			info.first = (std::min)(util::edit_distance(ucs_search, sys.ucs_reading_description), info.first);
+ 
+@@ -799,6 +1325,11 @@
  			m_searchlist.begin(),
  			m_searchlist.end(),
  			[] (auto const &lhs, auto const &rhs) { return lhs.first < rhs.first; });
@@ -707,7 +956,7 @@
  }
  
  
-@@ -1015,29 +1385,187 @@
+@@ -1015,29 +1546,187 @@
  
  void menu_select_game::make_topbox_text(std::string &line0, std::string &line1, std::string &line2) const
  {
@@ -782,13 +1031,12 @@
 -			line1 = string_format(_("Search: %1$s_"), m_search);
 +		char const *const text(it ? it->filter_text() : nullptr);
 +		result.emplace_back((text && *text) ? std::string(text) : std::string(machine_filter::display_name(type)));
- 	}
++	}
 +	if (stack_has_special_main_menu())
 +		result.emplace_back(_("Settings"));
 +	return result;
 +}
- 
--	line2.clear();
++
 +game_driver const *menu_select_game::item_driver(int index) const
 +{
 +	void const *const ref(item(index).ref());
@@ -854,7 +1102,7 @@
 +			filters.emplace_back(tall_filter{ ICONS[i], machine_filter::display_name(type), std::move(value) });
 +		}
 +		tall_filters(std::move(filters), current, [this] (int chosen) { m_search.clear(); filter_selected(chosen); });
-+	}
+ 	}
 +	else
 +	{
 +		open_settings();
@@ -869,7 +1117,8 @@
 +	m_filter_highlight = type;
 +	reset(reset_options::SELECT_FIRST);
 +}
-+
+ 
+-	line2.clear();
 +
 +//-------------------------------------------------
 +//  first system for each letter

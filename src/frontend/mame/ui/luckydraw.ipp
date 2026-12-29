@@ -290,13 +290,9 @@ private:
 		m_stage.set_size(width, height, m_unit);
 		m_stage.update(dt, m_machine->is_running(), motion);
 
-		// one picture at a time
 		++m_list.m_t.frame;
-		for (std::size_t i = 0; m_games.size() > i; ++i)
-		{
-			if (m_list.tall_look_for_cover(*m_games[i], cover_of(int(i))))
-				break;
-		}
+		m_list.m_t.old_textures.clear();
+		m_list.tall_take_covers();
 
 		lucky_canvas canvas(width, height);
 		canvas.flush = [this, &canvas] () { canvas.ui.draw(container(), m_atlas.get(), LUCKY_ATLAS_WIDTH, LUCKY_ATLAS_HEIGHT); };
@@ -323,7 +319,18 @@ private:
 					picture.copy_place(canvas.ui);
 					// (without the fold at its left)
 					picture.picture(place, radius, 0.75F, (TALL_RIM + (0.03F * size)) / wide, (TALL_RIM + (0.01F * size)) / high, (wide - TALL_RIM - (0.01F * size)) / wide, (high - TALL_RIM - (0.03F * size)) / high, { light, light, light, 1.0F });
-					picture.draw(container(), box.front.get(), wide, high);
+					m_cover_wide = int(wide);
+					m_cover_high = int(high);
+					if (render_texture *const front = m_list.tall_front(box, m_games[game], m_cover_wide, m_cover_high, 8))
+					{
+						picture.draw(container(), front, wide, high);
+					}
+					else
+					{
+						rgb_t const plain(tall_mix(tall_poster_colors(box.hash).from, tall_poster_colors(box.hash).to, 0.45F));
+						canvas.ui.round(place, { light * float(plain.r()) / 255.0F, light * float(plain.g()) / 255.0F, light * float(plain.b()) / 255.0F, 1.0F }, radius);
+						canvas.flush();
+					}
 				};
 
 		// where everything is
@@ -411,6 +418,11 @@ private:
 		canvas.no_clip();
 		m_stage.add_shower(canvas.ui);
 		canvas.flush();
+
+		// those that come later, before they are seen
+		for (std::size_t i = 0; m_cover_wide && (m_games.size() > i); ++i)
+			m_list.tall_front(cover_of(int(i)), m_games[i], m_cover_wide, m_cover_high, 8);
+		m_list.tall_send_jobs();
 	}
 
 	tall_box &cover_of(int game)
@@ -678,6 +690,7 @@ private:
 
 	menu_select_launch &m_list;
 	std::vector<game_driver const *> m_games;
+	int m_cover_wide = 0, m_cover_high = 0;
 	std::vector<std::string> m_names;
 	std::unique_ptr<lucky_machine> m_machine;
 	lucky_stage m_stage;
