@@ -155,6 +155,22 @@ static void tall_write(bitmap_argb32 &dest, render_font &font, std::u32string co
 }
 
 
+// the colours of a poster, from a name
+struct tall_poster_colors
+{
+	rgb_t from, to, blocks[3];
+	explicit tall_poster_colors(u32 hash)
+	{
+		float const hue(float(hash % 360)), hue2(std::fmod(hue + 28.0F + float((hash >> 9) % 50), 360.0F));
+		from = tall_hsl(hue, 0.54F, 0.43F);
+		to = tall_hsl(hue2, 0.56F, 0.17F);
+		blocks[0] = tall_hsl(std::fmod(hue + 180.0F, 360.0F), 0.70F, 0.58F);
+		blocks[1] = tall_hsl(std::fmod(hue + 40.0F, 360.0F), 0.80F, 0.60F);
+		blocks[2] = tall_hsl(std::fmod(hue + 300.0F, 360.0F), 0.65F, 0.62F);
+	}
+};
+
+
 //-------------------------------------------------
 //  the front of a box: a picture, or a poster of
 //  the name, and the colours of the machine along
@@ -182,73 +198,123 @@ void menu_select_launch::tall_draw_front(bitmap_argb32 &front, tall_box const &b
 	else
 	{
 		// made of the name
-		float const hue(float(box.hash % 360)), hue2(std::fmod(hue + 28.0F + float((box.hash >> 9) % 50), 360.0F));
-		rgb_t const from(tall_hsl(hue, 0.48F, 0.34F)), to(tall_hsl(hue2, 0.52F, 0.13F));
-		rgb_t const blocks[3] = { tall_hsl(std::fmod(hue + 180.0F, 360.0F), 0.70F, 0.58F), tall_hsl(std::fmod(hue + 40.0F, 360.0F), 0.80F, 0.60F), tall_hsl(std::fmod(hue + 300.0F, 360.0F), 0.65F, 0.62F) };
-		float const length((float(width) * 0.342F) + (float(height) * 0.940F));
-		int const unit((std::max)(int((float(width) / 103.0F) + 0.5F), 1));
-		int const band(height * 7 / 100), block((std::max)(width / 20, 2));
+		tall_poster_colors const colors(box.hash);
+		float const w(width), h(height);
+		float const length((w * 0.342F) + (h * 0.940F));
+		int const unit((std::max)(int((w / 103.0F) + 0.5F), 1));
+		int const band(height * 7 / 100), block((std::max)(band - (2 * unit), 1)), square((std::max)(width / 20, 2));
+		auto const shade = [] (u32 &pixel, rgb_t color, float alpha) { pixel = tall_mix(rgb_t(pixel), color, std::clamp(alpha, 0.0F, 1.0F)); };
 		for (int y = 0; height > y; ++y)
 		{
 			u32 *const dest(&front.pix(y));
 			bool const line(!((y / unit) % 3));
 			for (int x = 0; width > x; ++x)
 			{
-				rgb_t color(tall_mix(from, to, std::clamp(((float(x) * 0.342F) + (float(y) * 0.940F)) / length, 0.0F, 1.0F)));
-				float const far(std::hypot((float(x) - (float(width) * 0.30F)) / (float(width) * 1.2F), (float(y) - (float(height) * 0.18F)) / (float(height) * 0.70F)));
+				float const px(float(x) + 0.5F), py(float(y) + 0.5F);
+				rgb_t color(tall_mix(colors.from, colors.to, std::clamp(((px * 0.342F) + (py * 0.940F)) / length, 0.0F, 1.0F)));
+				float const far(std::hypot((px - (w * 0.30F)) / (w * 1.2F), (py - (h * 0.18F)) / (h * 0.70F)));
 				if (0.6F > far)
 					color = tall_mix(color, rgb_t::white(), 0.18F * (1.0F - (far / 0.6F)));
 				if (line)
 					color = tall_mix(color, rgb_t::black(), 0.13F);
+
+				// glossy: the light of a window across it, a wide band and a narrow one
+				float const u(px / w), v(py / h);
+				{
+					float const in(((u / 0.50F) + (v / 0.54F) - 1.0F) * 0.37F * w), out((1.0F - (u / 0.80F) - (v / 0.86F)) * 0.59F * w);
+					float const along(((v / 0.70F) / (std::max)((u / 0.65F) + (v / 0.70F), 0.001F)));
+					color = tall_mix(color, rgb_t::white(), (0.17F - (0.15F * along)) * std::clamp((std::min)(in, out) + 0.5F, 0.0F, 1.0F));
+				}
+				if (0.05F < u)
+				{
+					float const in((u - (0.86F - (v * 0.81F / 0.88F))) * 0.74F * w), out(((0.93F - (v * 0.88F / 0.95F)) - u) * 0.74F * w);
+					color = tall_mix(color, rgb_t::white(), (0.13F - (0.12F * (std::min)(v / 0.92F, 1.0F))) * std::clamp((std::min)(in, out) + 0.5F, 0.0F, 1.0F));
+				}
+
+				// three colours along the top: raised, lit from above, with a shadow under them
 				if (y < band)
-					color = ((y < (band - (2 * unit))) && ((x * 3 % width) > (2 * unit))) ? blocks[(std::min)(x * 3 / width, 2)] : tall_mix(color, rgb_t::black(), 0.5F);
+				{
+					color = tall_mix(color, rgb_t::black(), 0.35F);
+					int const part((std::min)(x * 3 / width, 2)), from(width * part / 3), to(width * (part + 1) / 3);
+					if ((y < block) && (x >= (from + (part ? unit : 0))) && (x < (to - ((2 > part) ? unit : 0))))
+					{
+						color = tall_mix(colors.blocks[part], rgb_t::white(), 0.34F * (1.0F - (py / float(block))));
+						if (y >= (block - unit))
+							color = tall_mix(color, rgb_t::black(), 0.21F);
+					}
+				}
+				else if (py < (float(band) + (0.035F * h)))
+				{
+					color = tall_mix(color, rgb_t::black(), 0.42F * (1.0F - ((py - float(band)) / (0.035F * h))));
+				}
 				dest[x] = color;
 			}
 		}
-		auto const square =
-				[&front, block] (int left, int top, rgb_t color)
+
+		// blocks in the corners, with a shadow too
+		auto const area =
+				[&front, &shade] (int left, int top, int across, int down, rgb_t color, float alpha)
 				{
-					for (int y = top; ((top + block) > y) && (front.height() > y); ++y)
+					for (int y = (std::max)(top, 0); ((top + down) > y) && (front.height() > y); ++y)
 					{
-						for (int x = left; ((left + block) > x) && (front.width() > x); ++x)
-							front.pix(y, x) = color;
+						for (int x = (std::max)(left, 0); ((left + across) > x) && (front.width() > x); ++x)
+							shade(front.pix(y, x), color, alpha);
 					}
 				};
-		int x(width * 5 / 100), y(height * 11 / 100);
-		square(x, y, blocks[1]);
-		square(x + block, y, blocks[0]);
-		square(x, y + block, blocks[2]);
-		x = width - (width * 6 / 100) - block;
-		y = height - (height * 6 / 100) - block;
-		square(x, y, blocks[1]);
-		square(x - block, y, blocks[0]);
-		square(x, y - block, blocks[2]);
+		auto const shadow = [&area, unit] (int left, int top, int across, int down) { area(left + unit, top + (2 * unit), across, down, rgb_t::black(), 0.34F); };
+		auto const raised =
+				[&area, unit, square] (int left, int top, rgb_t color)
+				{
+					area(left, top, square, square, color, 0.92F);
+					area(left, top, square, unit, rgb_t::white(), 0.38F);
+					area(left, top + square - unit, square, unit, rgb_t::black(), 0.28F);
+				};
+		int x(width * 8 / 100), y(height * 115 / 1000);
+		shadow(x, y, 2 * square, square);
+		shadow(x, y + square + (2 * unit), square, square - (2 * unit));
+		raised(x, y, colors.blocks[1]);
+		raised(x + square, y, colors.blocks[0]);
+		raised(x, y + square, colors.blocks[2]);
+		x = width - (width * 6 / 100) - square;
+		y = height - (height * 5 / 100) - square;
+		shadow(x, y - square, square, 2 * square);
+		shadow(x - square, y, square - unit, square);
+		raised(x, y, colors.blocks[1]);
+		raised(x - square, y, colors.blocks[0]);
+		raised(x, y - square, colors.blocks[2]);
 
-		// a large first letter that hardly shows, the name, and the year
+		// a large first letter that is pressed out of it, the name, and the year
 		float const units(tall_units(box.name));
-		float const size(float(width) * ((units <= 4.0F) ? 0.19F : (units <= 7.0F) ? 0.15F : (units <= 12.0F) ? 0.125F : 0.10F));
+		float const size(w * ((units <= 4.0F) ? 0.19F : (units <= 7.0F) ? 0.15F : (units <= 12.0F) ? 0.125F : 0.10F));
+		float const step(unit);
 		{
 			char32_t first(0);
 			if (0 < uchar_from_utf8(&first, box.name))
 			{
-				float const large(1.05F * float(width));
-				tall_write(front, *box.font, std::u32string(1, first), float(width) * 0.62F, float(height) - (0.80F * large), large, rgb_t(0x12, 0xff, 0xff, 0xff));
+				float const large(1.05F * w), left(w * 0.62F), top(h - (0.80F * large));
+				std::u32string const letter(1, first);
+				tall_write(front, *box.font, letter, left + step, top + (2.0F * step), large, rgb_t(0x38, 0x00, 0x00, 0x00));
+				tall_write(front, *box.font, letter, left - step, top - step, large, rgb_t(0x1a, 0xff, 0xff, 0xff));
+				tall_write(front, *box.font, letter, left, top, large, rgb_t(0x14, 0xff, 0xff, 0xff));
 			}
 		}
-		std::vector<std::u32string> const lines(tall_wrap(*box.font, box.name, size, 0.84F * float(width), 5));
-		float at((0.5F * float(height)) - (0.5F * size * float(lines.size())));
+		std::vector<std::u32string> const lines(tall_wrap(*box.font, box.name, size, 0.84F * w, 5));
+		float at((0.5F * h) + (0.02F * w) - (0.5F * size * float(lines.size())));
 		for (std::u32string const &text : lines)
 		{
-			float const left(0.5F * (float(width) - tall_text_width(*box.font, text, size)));
-			tall_write(front, *box.font, text, left, at + (0.035F * size) + 1.0F, size, rgb_t(0x90, 0x00, 0x00, 0x00));
+			float const left(0.5F * (w - tall_text_width(*box.font, text, size)));
+			tall_write(front, *box.font, text, left + step, at + (3.0F * step), size, rgb_t(0x48, 0x00, 0x00, 0x00));
+			tall_write(front, *box.font, text, left + (0.5F * step), at + (1.5F * step), size, rgb_t(0x80, 0x00, 0x00, 0x00));
 			tall_write(front, *box.font, text, left, at, size, rgb_t::white());
 			at += size;
 		}
 		if (!box.about.empty())
 		{
-			float const small(0.092F * float(width));
+			float const small(0.092F * w);
 			std::u32string const text(ustr_from_utf8(box.about));
-			tall_write(front, *box.font, text, 0.5F * (float(width) - tall_text_width(*box.font, text, small)), 0.915F * float(height) - (0.5F * small), small, rgb_t(0xb8, 0xff, 0xff, 0xff));
+			float const left(0.5F * (w - tall_text_width(*box.font, text, small))), top((0.915F * h) - (0.5F * small));
+			tall_write(front, *box.font, text, left + (0.5F * step), top + step, small, rgb_t(0x70, 0x00, 0x00, 0x00));
+			tall_write(front, *box.font, text, left, top, small, rgb_t(0xb8, 0xff, 0xff, 0xff));
 		}
 	}
 	int const stripe(stripes ? (std::max)(height * 5 / 200, 2) : 0);
@@ -365,7 +431,20 @@ void menu_select_launch::tall_render_front(bitmap_argb32 &dest, bitmap_argb32 &s
 					color = over(color, picture, in_cover + 0.5F);
 				}
 				if (TALL_FLAT == box.style)
+				{
+					// its spine in the shade and a light along the fold, lighter above and darker below
+					float const u(px / w), v(py / h), light(box.picture.valid() ? 0.10F : 0.22F);
+					auto const between = [] (float at, float from, float to) { return std::clamp((at - from) / (to - from), 0.0F, 1.0F); };
+					if (0.0425F > u)
+						color = over(color, rgb_t::black(), (0.035F > u) ? (0.38F - (0.26F * between(u, 0.0F, 0.035F))) : (0.12F * (1.0F - between(u, 0.035F, 0.0425F))));
+					else if (0.09F > u)
+						color = over(color, rgb_t::white(), light * ((0.05F > u) ? between(u, 0.0425F, 0.05F) : (1.0F - between(u, 0.05F, 0.09F))));
+					if (0.14F > v)
+						color = over(color, rgb_t::white(), 0.16F * (1.0F - (v / 0.14F)));
+					else if (0.82F < v)
+						color = over(color, rgb_t::black(), 0.24F * between(v, 0.82F, 1.0F));
 					color = over(color, rgb_t::black(), 0.45F * (1.6F - inside));
+				}
 				else if (TALL_BORDER != box.style)
 					color = over(color, rgb_t::black(), 0.35F * (1.4F - inside));
 				dest.pix(y, x) = rgb_t(u8(255.0F * std::clamp(inside + ((TALL_FLAT == box.style) ? 0.5F : 1.0F), 0.0F, 1.0F)), color.r(), color.g(), color.b());
@@ -398,6 +477,58 @@ void menu_select_launch::tall_render_front(bitmap_argb32 &dest, bitmap_argb32 &s
 			if (1.6F > inside)
 				color = tall_mix(color, outline, 0.75F * std::clamp(1.6F - inside, 0.0F, 1.0F));
 			dest.pix(y, x) = rgb_t(u8(255.0F * std::clamp(inside + 1.0F, 0.0F, 1.0F)), color.r(), color.g(), color.b());
+		}
+	}
+}
+
+// the left side of a box: the edge of the picture goes on around the corner, or the poster's colours
+void menu_select_launch::tall_render_side(bitmap_argb32 &dest, bitmap_argb32 &source, const rectangle &sbounds, void *param)
+{
+	tall_box const &box(*reinterpret_cast<tall_box const *>(param));
+	int const width(dest.width()), height(dest.height());
+	tall_poster_colors const colors(box.hash);
+
+	// (a small one will do for a narrow strip of it)
+	int const front_height((std::max)(height / 2, 8)), front_width((std::max)(front_height * 3 / 4, 6));
+	bitmap_argb32 front;
+	if (box.picture.valid())
+	{
+		front.allocate(front_width, front_height);
+		tall_draw_front(front, box, true);
+	}
+	for (int y = 0; height > y; ++y)
+	{
+		float const v((float(y) + 0.5F) / float(height));
+		for (int x = 0; width > x; ++x)
+		{
+			float const u((float(x) + 0.5F) / float(width));
+			rgb_t color;
+			if (front.valid())
+			{
+				float const at((0.045F - (0.041F * u)) * float(front_width)), down((std::max)((v * float(front_height)) - 0.5F, 0.0F));
+				int const column(std::clamp(int(at), 0, front_width - 2)), row(std::clamp(int(down), 0, front_height - 2));
+				auto const across = [&front, column, at] (int y) { return tall_mix(rgb_t(front.pix(y, column)), rgb_t(front.pix(y, column + 1)), std::clamp(at - float(column), 0.0F, 1.0F)); };
+				color = tall_mix(across(row), across(row + 1), std::clamp(down - float(row), 0.0F, 1.0F));
+				color = tall_mix(color, rgb_t::black(), 0.28F);
+			}
+			else
+			{
+				color = (0.07F > v) ? colors.blocks[0] : tall_mix(colors.from, colors.to, v);
+				if ((0.07F <= v) && (0.08F > v))
+					color = tall_mix(color, rgb_t::black(), 0.35F);
+			}
+
+			// darker towards the back and the bottom, a light along the fold
+			color = tall_mix(color, rgb_t::black(), 0.16F);
+			if (0.6F > u)
+				color = tall_mix(color, rgb_t::black(), 0.34F * (1.0F - (u / 0.6F)));
+			if (0.88F < u)
+				color = tall_mix(color, rgb_t::white(), 0.22F * ((u - 0.88F) / 0.12F));
+			if (0.75F < v)
+				color = tall_mix(color, rgb_t::black(), 0.22F * ((v - 0.75F) / 0.25F));
+			float const edge((std::min)({ float(x) + 0.5F, float(y) + 0.5F, float(height - y) - 0.5F }));
+			color = tall_mix(color, rgb_t(0x0e, 0x09, 0x06), 0.8F * std::clamp(1.6F - edge, 0.0F, 1.0F));
+			dest.pix(y, x) = rgb_t(0xff, color.r(), color.g(), color.b());
 		}
 	}
 }
@@ -485,7 +616,7 @@ void menu_select_launch::draw_tall_box(tall_box &box, float x0, float y0, float 
 			(TALL_CARTRIDGE == box.style) ? tall_shell(box) :
 			(TALL_FRAME == box.style) ? rgb_t(0xff, 0x5a, 0x42, 0x18) :
 			(TALL_BORDER == box.style) ? rgb_t(0xff, 0xb2, 0x20, 0x75) :
-			tall_hsl(std::fmod(float(box.hash % 360) + 28.0F + float((box.hash >> 9) % 50), 360.0F), 0.42F, 0.19F));
+			tall_hsl(float(box.hash % 360), 0.49F, 0.17F));
 	if ((TALL_BOX != box.style) && (0.0F < deep))
 	{
 		// what is between the front and the back, along round corners
@@ -531,17 +662,21 @@ void menu_select_launch::draw_tall_box(tall_box &box, float x0, float y0, float 
 		project(side, 0.0F, -deep, farther);
 		if ((0.0F <= yaw) ? (farther[0] < nearer[0]) : (farther[0] > nearer[0]))
 		{
-			constexpr int PARTS(4);
-			for (int i = 0; PARTS > i; ++i)
+			// (in parts so that it looks right from the side; the other side is the same, turned and darker)
+			bool const left(0.0F > side);
+			constexpr int ROWS(4), COLUMNS(2);
+			u8 const bright(left ? 0xff : 0xd4);
+			for (int row = 0; ROWS > row; ++row)
 			{
-				float const from(-deep + (2.0F * deep * float(i) / float(PARTS))), to(-deep + (2.0F * deep * float(i + 1) / float(PARTS)));
-				rgb_t const color(tall_mix(cardboard, rgb_t::black(), 0.46F - (0.10F * float(i))));
-				float const more((PARTS - 1 > i) ? (0.2F * deep / float(PARTS)) : 0.0F); // no gaps between them
-				shape({ { side, -tall, from }, { side, -tall, to + more }, { side, tall, to + more }, { side, tall, from } }, ALL, rgb_t(solid, color.r(), color.g(), color.b()), nullptr, 0.0F, 0.0F);
+				for (int column = 0; COLUMNS > column; ++column)
+				{
+					float const v0(float(row) / float(ROWS)), v1(float(row + 1) / float(ROWS)), u0(float(column) / float(COLUMNS)), u1(float(column + 1) / float(COLUMNS));
+					float const from(-deep + (2.0F * deep * u0)), to(-deep + (2.0F * deep * u1)), ya(-tall + (height * v0)), yb(-tall + (height * v1));
+					shape(
+							{ { side, ya, from }, { side, ya, to }, { side, yb, to }, { side, yb, from } }, { u0, v0, u1, v0, u1, v1, u0, v1 },
+							rgb_t(solid, bright, bright, bright), box.side.get(), 2.0F * deep * aspect, height);
+				}
 			}
-			// its far edge
-			float const thin(0.06F * deep);
-			shape({ { side, -tall, -deep }, { side, -tall, -deep + thin }, { side, tall, -deep + thin }, { side, tall, -deep } }, ALL, rgb_t(u8(200.0F * alpha), 0x0e, 0x09, 0x06), nullptr, 0.0F, 0.0F);
 		}
 	}
 	for (float const edge : { -tall, tall })
@@ -1027,8 +1162,8 @@ void menu_select_launch::tall_corners(float x0, float y0, float x1, float y1, fl
 // a small one for a card in the list, made of the name if there is no picture
 void menu_select_launch::tall_thumb(float x0, float y0, float x1, float y1, tall_box const &box)
 {
-	float const hue(float(box.hash % 360)), hue2(std::fmod(hue + 28.0F + float((box.hash >> 9) % 50), 360.0F));
-	rgb_t const from(tall_hsl(hue, 0.48F, 0.36F)), to(tall_hsl(hue2, 0.52F, 0.16F));
+	tall_poster_colors const colors(box.hash);
+	rgb_t const from(colors.from), to(colors.to);
 	float const radius(0.22F * line_height());
 	ui().draw_round_box(container(), x0, y0, x1, y0 + (2.0F * radius), from, 0.22F, mame_ui_manager::ROUND_TOP);
 	ui().draw_round_box(container(), x0, y1 - (2.0F * radius), x1, y1, to, 0.22F, mame_ui_manager::ROUND_BOTTOM);
@@ -1040,7 +1175,7 @@ void menu_select_launch::tall_thumb(float x0, float y0, float x1, float y1, tall
 		float const width((x1 - x0) / 3.0F), inset(radius * x_aspect());
 		container().add_rect(
 				x0 + (width * float(i)) + (i ? 0.0F : inset), y0, x0 + (width * float(i + 1)) - ((2 > i) ? 0.0F : inset), y0 + (0.09F * (y1 - y0)),
-				tall_hsl(std::fmod(hue + ((!i) ? 180.0F : (1 == i) ? 40.0F : 300.0F), 360.0F), 0.70F, 0.60F), PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
+				colors.blocks[i], PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
 	}
 }
 
@@ -1092,7 +1227,12 @@ auto menu_select_launch::tall_cover_of(game_driver const *driver, std::string_vi
 		box.front = tall_texture();
 	}
 	if (!box.front)
+	{
 		box.front = make_tall_texture(&menu_select_launch::tall_render_front, &box);
+		if (box.side)
+			m_t.old_textures.emplace_back(std::move(box.side));
+		box.side = make_tall_texture(&menu_select_launch::tall_render_side, &box);
+	}
 	box.used = m_t.frame;
 	return box;
 }
@@ -1107,6 +1247,9 @@ void menu_select_launch::tall_set_cover(game_driver const &driver, std::string_v
 	box.aspect = aspect;
 	m_t.old_textures.emplace_back(std::move(box.front)); // draw it again
 	box.front = make_tall_texture(&menu_select_launch::tall_render_front, &box);
+	if (box.side)
+		m_t.old_textures.emplace_back(std::move(box.side));
+	box.side = make_tall_texture(&menu_select_launch::tall_render_side, &box);
 	box.looked = true;
 }
 
