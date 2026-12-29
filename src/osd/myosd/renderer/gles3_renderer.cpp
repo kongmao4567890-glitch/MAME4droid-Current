@@ -10,6 +10,8 @@
 
 #include "gles3_renderer.h"
 #include "gl_utils.hxx"
+#include "ioprocs.h"
+#include "png.h"
 
 #include "shader_sources.hxx"
 
@@ -371,6 +373,24 @@ static HashT texture_compute_hash(const render_texinfo& texture, const u32 flags
 static void texture_copy_data(void* dest, const render_texinfo& texinfo, u32 texformat);
 static bool compare_texture_primitive(const gles_texture& texture, const render_primitive& prim);
 
+bool emu_effects_decode(const unsigned char* data, size_t size, std::vector<uint32_t>& pixels, int& width, int& height)
+{
+	auto const file = util::ram_read(data, size);
+	bitmap_argb32 bitmap;
+	if (!file || util::png_read_bitmap(*file, bitmap) || !bitmap.valid())
+		return false;
+	width = bitmap.width();
+	height = bitmap.height();
+	pixels.resize(size_t(width) * height);
+	for (int y = 0; y < height; y++) {
+		for (int x = 0; x < width; x++) {
+			rgb_t const p = bitmap.pix(y, x);
+			pixels[size_t(y) * width + x] = p.r() | (p.g() << 8) | (p.b() << 16) | (uint32_t(p.a()) << 24);
+		}
+	}
+	return true;
+}
+
 void gles3_renderer::set_shader(const char* shader_name)
 {
     ANDROID_LOG("set_shader %s...", shader_name);
@@ -607,6 +627,7 @@ gles3_renderer::~gles3_renderer()
         // Member destructors run after us on this path too, and the filter
         // deletes its program unconditionally.  Take it away from it.
         m_filter.abandon();
+        m_effects.abandon();
         return;
     }
 		
@@ -2121,6 +2142,17 @@ void gles3_renderer::render()
 	m_current_texture = 0;
     m_last_blendmode = -1;
 
+	// The filters of the EX emulators take the place of the ones that come as files
+	emu_effects::settings const effects = emu_effects::chosen();
+	m_effects.begin_frame();
+	struct filter_choice
+	{
+		filter_choice(bool& use, bool other) : m_use(use), m_before(use) { if (other) m_use = false; }
+		~filter_choice() { m_use = m_before; }
+		bool& m_use;
+		bool const m_before;
+	} const filter(m_usefilter, effects.active());
+
 	int vectorbuf_count = 0;
     for (const auto& prim : draw_prims) {
         if (PRIMFLAG_GET_VECTORBUF(prim.flags)) vectorbuf_count++;
@@ -2333,13 +2365,30 @@ void gles3_renderer::render()
         switch_fbo_target(target_fbo, current_fbo, require_sdr, fbo_w, fbo_h, layout_bounds, vector_ortho, has_vectors);
 
 		GLuint needed_tex = (prim.texture != nullptr) ? prim.texture->texture_id : m_white_texture;
+		bool shown_exactly = false;
+		if (effects.active() && is_screen && !is_vector && (render_primitive::QUAD == prim.type) && prim.texture)
+		{
+			flush_batch();
+			render_quad_texuv const& uv = prim.texcoords;
+			bool const turned = std::abs(uv.tr.v - uv.tl.v) > std::abs(uv.tr.u - uv.tl.u);
+			int const across = int(((prim.bounds.x1 - prim.bounds.x0) * float(m_view_width) / float(std::max(m_width, 1))) + 0.5f);
+			int const down = int(((prim.bounds.y1 - prim.bounds.y0) * float(m_view_height) / float(std::max(m_height, 1))) + 0.5f);
+			int out_width, out_height;
+			needed_tex = m_effects.apply(
+					effects, needed_tex, prim.texture->texinfo.width, prim.texture->texinfo.height,
+					turned ? down : across, turned ? across : down, out_width, out_height);
+			shown_exactly = (needed_tex != prim.texture->texture_id) && (out_width >= (turned ? down : across));
+			glUseProgram(m_quad_program);
+			m_current_texture = 0;
+			m_last_blendmode = -1;
+		}
 		
 		
         int needed_blend = PRIMFLAG_GET_BLENDMODE(prim.flags);
 		int needed_is_vector = is_vector ? 1 : 0;
 
 		// the picture of the game, unless a shader takes care of it (see process_quad_primitive)
-		int const needed_sharp = (is_screen && !m_usefilter && prim.texture && myosd_sharp_scaling && myosd_get(MYOSD_BITMAP_FILTERING)) ? 1 : 0;
+		int const needed_sharp = (is_screen && !m_usefilter && !shown_exactly && prim.texture && myosd_sharp_scaling && myosd_get(MYOSD_BITMAP_FILTERING)) ? 1 : 0;
 
 		if (m_current_texture != needed_tex || m_last_blendmode != needed_blend || m_last_is_vector != needed_is_vector || m_last_sharp != needed_sharp) {
             flush_batch();

@@ -24,29 +24,7 @@ public:
 		m_total = int(m_games.size());
 		m_list.m_t.covered = true;
 
-		// (what was taken while playing may show anything, those are looked for again)
-		std::unordered_set<std::string> have;
-		m_list.tall_find_folders();
-		for (tall_folder const &folder : m_list.m_t.folders)
-		{
-			if (&folder == &m_list.m_t.folders.back())
-				break;
-			osd::directory::ptr const directory(osd::directory::open(folder.path));
-			while (osd::directory::entry const *const entry = directory ? directory->read() : nullptr)
-			{
-				std::string_view name(entry->name);
-				name = name.substr(0, name.rfind('.'));
-				have.emplace(strmakelower(name));
-			}
-		}
-		m_games.erase(
-				std::remove_if(
-					m_games.begin(), m_games.end(),
-					[&have] (auto const &game)
-					{
-						return have.count(game.first->name) || (game.first->parent && strcmp(game.first->parent, "0") && have.count(game.first->parent));
-					}),
-				m_games.end());
+		preview::stop();
 	}
 
 	virtual ~cover_fill()
@@ -83,8 +61,42 @@ private:
 		return std::make_tuple((over && (uievt.pointer_released & 0x01)) ? IPT_UI_SELECT : IPT_INVALID, m_held, true);
 	}
 
+	// those that have no picture yet
+	void look()
+	{
+		// (what was taken while playing may show anything, those are looked for again)
+		std::unordered_set<std::string> have;
+		m_list.tall_find_folders();
+		for (tall_folder const &folder : m_list.m_t.folders)
+		{
+			if (&folder == &m_list.m_t.folders.back())
+				break;
+			osd::directory::ptr const directory(osd::directory::open(folder.path));
+			while (osd::directory::entry const *const entry = directory ? directory->read() : nullptr)
+			{
+				std::string_view name(entry->name);
+				name = name.substr(0, name.rfind('.'));
+				have.emplace(strmakelower(name));
+			}
+		}
+		m_games.erase(
+				std::remove_if(
+					m_games.begin(), m_games.end(),
+					[&have] (auto const &game)
+					{
+						return have.count(game.first->name) || (game.first->parent && strcmp(game.first->parent, "0") && have.count(game.first->parent));
+					}),
+				m_games.end());
+		m_looked = true;
+	}
+
 	void run()
 	{
+		// covers that are being downloaded come first, those that can't be found are taken from the games
+		if (!m_looked && myosd_covers_progress(m_loaded, m_loading) && (m_loaded < m_loading))
+			return;
+		if (!m_looked)
+			look();
 		if (m_next >= m_games.size())
 		{
 			if (!m_finished)
@@ -154,7 +166,7 @@ private:
 		batch.hairline(panel, color(colors.line), px(20.0F));
 		batch.round(picture, lucky_black(1.0F), px(10.0F));
 
-		float const part(m_games.empty() ? 1.0F : (float(m_next) / float(m_games.size()))), bar_y(top + px(98.0F));
+		float const part(!m_looked ? (float(m_loaded) / float((std::max)(m_loading, 1))) : m_games.empty() ? 1.0F : (float(m_next) / float(m_games.size()))), bar_y(top + px(98.0F));
 		lucky_rect const bar{ x, bar_y, x2, bar_y + px(9.0F) };
 		batch.round(bar, color(colors.switch_off), px(4.5F));
 		if (0.0F < part)
@@ -178,10 +190,12 @@ private:
 		auto const LEFT(text_layout::text_justify::LEFT);
 		text(_("cover-fill", "Find the Missing Covers"), x, top + px(16.0F), x2 - x, px(26.0F), colors.heading, LEFT);
 		text(
+				!m_looked ? std::string(_("cover-fill", "Looking for covers on the net...")) :
 				m_finished ? std::string(m_games.empty() ? _("cover-fill", "Every game has a cover") : _("cover-fill", "Done")) :
 				util::string_format(_("cover-fill", "Running: %1$s"), (m_next < m_games.size()) ? m_games[m_next].second : std::string()),
 				x, top + px(50.0F), x2 - x, px(20.0F), colors.text, LEFT);
 		text(
+				!m_looked ? string_format("%d / %d", m_loaded, m_loading) :
 				m_finished ? util::string_format(_("cover-fill", "%1$d games, %2$d new pictures, %3$d without one"), m_total, m_found, int(m_games.size()) - m_found) :
 				util::string_format(_("cover-fill", "%1$d of %2$d, %3$d new pictures"), int(m_next) + 1, int(m_games.size()), m_found),
 				x, top + px(76.0F), x2 - x, px(18.0F), colors.dim, LEFT);
@@ -195,7 +209,8 @@ private:
 	std::chrono::steady_clock::time_point m_started;
 	std::size_t m_next = 0;
 	int m_total = 0, m_found = 0, m_width = 0, m_height = 0;
-	bool m_finished = false, m_held = false;
+	int m_loaded = 0, m_loading = 0;
+	bool m_looked = false, m_finished = false, m_held = false;
 	lucky_rect m_button{ 0.0F, 0.0F, 0.0F, 0.0F };
 };
 

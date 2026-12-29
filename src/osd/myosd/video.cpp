@@ -235,6 +235,12 @@ void my_osd_interface::update(bool skip_redraw)
 //	JNI callbacks called from GL thread (GLViewSurface.Renderer)
 //===============================================================================
 
+// filters are only for the native one
+bool myosd_effects_work()
+{
+    return current_renderer == NATIVE_RENDERER;
+}
+
 void myosd_video_createRenderer(int renderer, int hdr)
 {
     MYOSD_LOG("create renderer %d %d",renderer, hdr);

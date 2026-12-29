@@ -178,31 +178,39 @@ public class CoverHelper {
 		showProgress(done, stopped ? 0 : done);
 	}
 
-	/** False if there is none. */
+	/** Its own flyer, the one of the game it is a version of, or what it shows. False if there is none. */
 	private static boolean find(String name, File target) throws IOException {
-		byte[] answer = get(QUERY + URLEncoder.encode(name, "UTF-8"));
-		if (answer == null)
+		JSONObject game = query(name);
+		if (game == null)
 			return false;
-		String flyer, title, picture;
-		try {
-			JSONArray result = new JSONObject(new String(answer, StandardCharsets.UTF_8)).optJSONArray("result");
-			if (result == null || result.length() == 0)
-				return false;
-			JSONObject game = result.getJSONObject(0);
-			flyer = game.optString("url_image_flyer");
-			title = game.optString("url_image_title");
-			picture = game.optString("url_image_ingame");
-		} catch (org.json.JSONException e) {
-			return false;
-		}
-		for (String url : new String[]{flyer, title, picture}) {
-			if (!url.startsWith("https://"))
-				continue;
-			byte[] data = get(url);
-			if (data != null && save(data, target))
+		if (load(game.optString("url_image_flyer"), target))
+			return true;
+		String original = game.optString("cloneof");
+		if (!original.isEmpty()) {
+			JSONObject parent = query(original);
+			if (parent != null && load(parent.optString("url_image_flyer"), target))
 				return true;
 		}
-		return false;
+		return load(game.optString("url_image_title"), target) || load(game.optString("url_image_ingame"), target);
+	}
+
+	private static JSONObject query(String name) throws IOException {
+		byte[] answer = get(QUERY + URLEncoder.encode(name, "UTF-8"));
+		if (answer == null)
+			return null;
+		try {
+			JSONArray result = new JSONObject(new String(answer, StandardCharsets.UTF_8)).optJSONArray("result");
+			return (result == null || result.length() == 0) ? null : result.getJSONObject(0);
+		} catch (org.json.JSONException e) {
+			return null;
+		}
+	}
+
+	private static boolean load(String url, File target) throws IOException {
+		if (!url.startsWith("https://"))
+			return false;
+		byte[] data = get(url);
+		return data != null && save(data, target);
 	}
 
 	/** As large as it is shown, so that the list needn't read megabytes. */

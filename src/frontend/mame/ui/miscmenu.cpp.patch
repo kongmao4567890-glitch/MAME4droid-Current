@@ -23,17 +23,19 @@
  #include "romload.h"
  #include "uiinput.h"
  
-@@ -41,6 +46,9 @@
+@@ -41,6 +46,11 @@
  #include <locale>
  
  
 +bool myosd_netplay_is_active(void);
 +
 +
++bool myosd_effects_work(); // DAV HACK
++
  namespace ui {
  
  /***************************************************************************
-@@ -48,6 +56,595 @@
+@@ -48,6 +58,858 @@
  ***************************************************************************/
  
  /*-------------------------------------------------
@@ -246,6 +248,269 @@
 +	default:            return false;
 +	}
 +	ui().set_rapid_fire(button, RAPID_FIRE_SPEEDS[speed].first);
++	reset(reset_options::REMEMBER_REF);
++	return false;
++}
++
++
++/*-------------------------------------------------
++    menu_effects - display filters; what they do
++    is seen behind the menu
++-------------------------------------------------*/
++
++namespace {
++
++struct effect_name { int number; char const *name; };
++
++constexpr effect_name EFFECTS[] = {
++		{ 0, N_p("effect", "None") },
++		{ 1, N_p("effect", "HQ2X") },
++		{ 2, N_p("effect", "Scale2X") },
++		{ 16, N_p("effect", "xBR") },
++		{ 34, N_p("effect", "xBR-lv2") },
++		{ 54, N_p("effect", "Super-xBR") },
++		{ 17, N_p("effect", "SABR") },
++		{ 33, N_p("effect", "DDT") },
++		{ 24, N_p("effect", "4xHQ") },
++		{ 26, N_p("effect", "AA 4.0") },
++		{ 53, N_p("effect", "FXAA") },
++		{ 27, N_p("effect", "Quilez") },
++		{ 55, N_p("effect", "Bicubic") },
++		{ 56, N_p("effect", "Catmull-Rom") },
++		{ 57, N_p("effect", "B-Spline") },
++		{ 58, N_p("effect", "Hermite") },
++		{ 35, N_p("effect", "Pixellate") },
++		{ 3, N_p("effect", "Prescale 2X") },
++		{ 4, N_p("effect", "Prescale 3X") },
++		{ 5, N_p("effect", "Prescale 4X") },
++		{ 6, N_p("effect", "Sharp Bilinear") },
++		{ 62, N_p("effect", "CRT TV") },
++		{ 63, N_p("effect", "CRT TV Soft") },
++		{ 64, N_p("effect", "CRT TV Sharp") },
++		{ 65, N_p("effect", "CRT TV Curved Glow") },
++		{ 66, N_p("effect", "CRT TV Flat Glow") },
++		{ 7, N_p("effect", "CRT Scanlines") },
++		{ 8, N_p("effect", "CRT Lottes") },
++		{ 31, N_p("effect", "CRT Lottes Flat Bloom") },
++		{ 9, N_p("effect", "CRT Lottes Fast") },
++		{ 42, N_p("effect", "CRT Lottes 2018") },
++		{ 19, N_p("effect", "CRT-Geom") },
++		{ 20, N_p("effect", "CRT-Geom Curved") },
++		{ 32, N_p("effect", "CRT Hyllian") },
++		{ 43, N_p("effect", "CRT NewPixie") },
++		{ 44, N_p("effect", "CRT NewPixie Frame") },
++		{ 36, N_p("effect", "Scanlines (Dolphin)") },
++		{ 52, N_p("effect", "Scanlines Abs") },
++		{ 21, N_p("effect", "Dot") },
++		{ 23, N_p("effect", "Dot Cross") },
++		{ 22, N_p("effect", "Dot Diagonal") },
++		{ 10, N_p("effect", "Dot Clear") },
++		{ 11, N_p("effect", "Aperture Grille") },
++		{ 12, N_p("effect", "Slot Mask") },
++		{ 28, N_p("effect", "zfast LCD") },
++		{ 29, N_p("effect", "LCD1x") },
++		{ 15, N_p("effect", "Composite") },
++		{ 59, N_p("effect", "NTSC S-Video") },
++		{ 60, N_p("effect", "NTSC Composite") },
++		{ 61, N_p("effect", "NTSC RF") },
++		{ 30, N_p("effect", "Bloom") },
++		{ 25, N_p("effect", "Cartoon") },
++		{ 18, N_p("effect", "Natural Vision") },
++		{ 50, N_p("effect", "LUT Trinitron RGB") },
++		{ 51, N_p("effect", "LUT Trinitron Composite") },
++		{ 37, N_p("effect", "Cccalibrator") },
++		{ 38, N_p("effect", "Brightness") },
++		{ 39, N_p("effect", "Gamma") },
++		{ 40, N_p("effect", "Sharpen") },
++		{ 48, N_p("effect", "Deband") },
++		{ 49, N_p("effect", "Film Grain") },
++		{ 45, N_p("effect", "Daltonize Protanopia") },
++		{ 46, N_p("effect", "Daltonize Deuteranopia") },
++		{ 47, N_p("effect", "Daltonize Tritanopia") },
++		{ 41, N_p("effect", "Flip Horizontal") },
++};
++
++constexpr effect_name OVERLAYS[] = {
++		{ 0, N_p("effect", "None") },
++		{ 1, N_p("effect", "Scanlines") },
++		{ 2, N_p("effect", "Scanlines 2x") },
++		{ 3, N_p("effect", "LCD Grid") },
++		{ 8, N_p("effect", "Pixel Grid") },
++		{ 4, N_p("effect", "CRT Mask") },
++		{ 5, N_p("effect", "CRT Mask 0.5x") },
++		{ 6, N_p("effect", "CRT Grille") },
++		{ 7, N_p("effect", "CRT Grille 0.5x") },
++};
++
++template <std::size_t N>
++std::size_t find_effect(effect_name const (&list)[N], int number)
++{
++	std::size_t i(0);
++	while ((N > i) && (list[i].number != number))
++		++i;
++	return (N > i) ? i : 0;
++}
++
++constexpr bool is_tube(int effect) { return (62 <= effect) && (66 >= effect); }
++
++} // anonymous namespace
++
++
++class menu_effects::all_effects : public menu
++{
++public:
++	all_effects(mame_ui_manager &mui, render_target &target) : menu(mui, target) { set_heading(_("effect", "Filter")); }
++
++private:
++	virtual void populate() override
++	{
++		int const now(ui().options().int_value(OPTION_EFFECT));
++		for (effect_name const &effect : EFFECTS)
++		{
++			void *const ref(reinterpret_cast<void *>(uintptr_t(effect.number + 1)));
++			item_append(_("effect", effect.name), 0, ref);
++			if ((effect.number == now) && !m_shown)
++				set_selected_index(item_count() - 1);
++		}
++		m_shown = true;
++		item_append(menu_item_type::SEPARATOR);
++	}
++
++	virtual bool handle(event const *ev) override
++	{
++		// one is used as soon as it's reached, for a look at it
++		if (ev && ev->itemref && (IPT_UI_SELECT == ev->iptkey))
++		{
++			if (use(int(uintptr_t(ev->itemref)) - 1))
++				return false;
++			stack_pop();
++			return false;
++		}
++		if (uintptr_t const ref = uintptr_t(get_selection_ref()))
++			use(int(ref) - 1);
++		return false;
++	}
++
++	bool use(int number)
++	{
++		if (ui().options().int_value(OPTION_EFFECT) == number)
++			return false;
++		ui().options().set_value(OPTION_EFFECT, number, OPTION_PRIORITY_CMDLINE);
++		ui().choose_effect();
++		return true;
++	}
++
++	virtual bool click_activates() const override { return true; }
++
++	bool m_shown = false;
++};
++
++
++menu_effects::menu_effects(mame_ui_manager &mui, render_target &target) : menu(mui, target)
++{
++	set_heading(_("effect", "Display Filter"));
++}
++
++menu_effects::~menu_effects()
++{
++}
++
++// back from the list of all
++void menu_effects::menu_activated()
++{
++	reset(reset_options::REMEMBER_REF);
++}
++
++void menu_effects::menu_dismissed()
++{
++	ui().save_ui_options();
++}
++
++void menu_effects::recompute_metrics(uint32_t width, uint32_t height, float aspect)
++{
++	menu::recompute_metrics(width, height, aspect);
++	set_custom_space(0.0F, (3.0F * line_height()) + (3.0F * tb_border()));
++}
++
++void menu_effects::custom_render(uint32_t flags, void *selectedref, float top, float bottom, float x1, float y1, float x2, float y2)
++{
++	draw_help_box(
++			myosd_effects_work()
++				? _("effect", "Changes are seen at once, behind this menu, and are the same for all games. Those for a picture tube need a fast phone")
++				: _("effect", "Filters need the native renderer: App Options > Settings > Renderer and Shaders"),
++			(std::min)(x1, 0.1F), (std::max)(x2, 0.9F), y2 + tb_border(), y2 + bottom);
++}
++
++void menu_effects::populate()
++{
++	ui_options const &options(ui().options());
++	std::size_t const effect(find_effect(EFFECTS, options.int_value(OPTION_EFFECT))), overlay(find_effect(OVERLAYS, options.int_value(OPTION_EFFECT_OVERLAY)));
++	auto const ref = [] (unsigned item) { return reinterpret_cast<void *>(uintptr_t(item)); };
++	auto const level =
++			[this, &options, &ref] (char const *name, char const *option, int most, unsigned item)
++			{
++				int const value(options.int_value(option));
++				item_append(_("effect", name), string_format("%d%%", value), get_arrow_flags(0, most, value), ref(item));
++			};
++	item_append(_("effect", "Filter"), _("effect", EFFECTS[effect].name), get_arrow_flags(std::size_t(0), std::size(EFFECTS) - 1, effect), ref(EFFECT));
++	item_append(_("effect", "Choose from All"), string_format("%d", std::size(EFFECTS) - 1), 0, ref(ALL));
++	if (is_tube(EFFECTS[effect].number))
++	{
++		level(N_p("effect", "Glow"), OPTION_EFFECT_GLOW, 200, GLOW);
++		level(N_p("effect", "Lines and Dots"), OPTION_EFFECT_PATTERN, 100, PATTERN);
++		if (65 == EFFECTS[effect].number)
++			level(N_p("effect", "Curvature"), OPTION_EFFECT_CURVE, 200, CURVE);
++	}
++	item_append(_("effect", "Laid Over"), _("effect", OVERLAYS[overlay].name), get_arrow_flags(std::size_t(0), std::size(OVERLAYS) - 1, overlay), ref(OVERLAY));
++	if (overlay)
++		level(N_p("effect", "Its Strength"), OPTION_EFFECT_LEVEL, 100, LEVEL);
++	item_append(menu_item_type::SEPARATOR);
++	item_append(_("effect", "Turn Everything Off"), 0, ref(NOTHING));
++}
++
++bool menu_effects::handle(event const *ev)
++{
++	if (!ev || !ev->itemref)
++		return false;
++	int const step((IPT_UI_LEFT == ev->iptkey) ? -1 : (IPT_UI_RIGHT == ev->iptkey) ? 1 : 0);
++	bool const select(IPT_UI_SELECT == ev->iptkey), clear(IPT_UI_CLEAR == ev->iptkey);
++	if (!step && !select && !clear)
++		return false;
++
++	ui_options &options(ui().options());
++	auto const set = [&options] (char const *option, int value) { options.set_value(option, value, OPTION_PRIORITY_CMDLINE); };
++	auto const next =
++			[&] (auto const &list, char const *option)
++			{
++				int const count(std::size(list)), now(find_effect(list, options.int_value(option)));
++				set(option, list[clear ? 0 : select ? ((now + 1) % count) : std::clamp(now + step, 0, count - 1)].number);
++			};
++	auto const level =
++			[&] (char const *option, int most, int usual)
++			{
++				int const now(options.int_value(option));
++				set(option, clear ? usual : (select && (now >= most)) ? 0 : std::clamp(now + ((select ? 1 : step) * (select ? 25 : 5)), 0, most));
++			};
++	switch (uintptr_t(ev->itemref))
++	{
++	case EFFECT:    next(EFFECTS, OPTION_EFFECT); break;
++	case OVERLAY:   next(OVERLAYS, OPTION_EFFECT_OVERLAY); break;
++	case LEVEL:     level(OPTION_EFFECT_LEVEL, 100, 75); break;
++	case GLOW:      level(OPTION_EFFECT_GLOW, 200, 100); break;
++	case PATTERN:   level(OPTION_EFFECT_PATTERN, 100, 100); break;
++	case CURVE:     level(OPTION_EFFECT_CURVE, 200, 100); break;
++	case ALL:
++		if (select)
++			menu::stack_push<all_effects>(ui(), target());
++		return false;
++	case NOTHING:
++		if (!select)
++			return false;
++		set(OPTION_EFFECT, 0);
++		set(OPTION_EFFECT_OVERLAY, 0);
++		break;
++	}
++	ui().choose_effect();
 +	reset(reset_options::REMEMBER_REF);
 +	return false;
 +}
@@ -629,7 +894,7 @@
      menu_bios_selection - populates the main
      bios selection menu
  -------------------------------------------------*/
-@@ -836,6 +1433,9 @@
+@@ -836,6 +1698,9 @@
  				if (ev->iptkey == IPT_UI_SELECT)
  					menu::stack_push<submenu>(ui(), target(), submenu::control_options(), m_sys.driver, &m_opts);
  				break;
@@ -639,7 +904,7 @@
  			case ADVANCED:
  				if (ev->iptkey == IPT_UI_SELECT)
  					menu::stack_push<submenu>(ui(), target(), submenu::advanced_options(), m_sys.driver, &m_opts);
-@@ -876,6 +1476,7 @@
+@@ -876,6 +1741,7 @@
  	item_append(_(submenu::advanced_options()[0].description), 0, (void *)(uintptr_t)ADVANCED);
  	item_append(_(submenu::video_options()[0].description), 0, (void *)(uintptr_t)VIDEO);
  	item_append(_(submenu::control_options()[0].description), 0, (void *)(uintptr_t)CONTROLLER);
@@ -647,7 +912,7 @@
  	item_append(menu_item_type::SEPARATOR);
  
  	if (!m_want_favorite)
-@@ -990,7 +1591,7 @@
+@@ -990,7 +1856,7 @@
  		{
  			first = false;
  			bool const enabled = p.m_start;

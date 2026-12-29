@@ -16,6 +16,7 @@
 #include "myosd_renderer.h"
 
 #include "filter_shader.h"
+#include "emu_effects.h"
 
 #include "osdcore.h"
 
@@ -245,6 +246,7 @@ private:
 	std::string m_lastfilter; //Last filter used
 	bool m_usefilter = false; //If any filter is being used right now
 	filter_shader m_filter; //Current filter shader used
+	emu_effects m_effects;
     inline static std::vector<std::pair<std::string, filter_data>> s_filters = {};
 	
 	GLint m_uniform_is_vector_quad;
