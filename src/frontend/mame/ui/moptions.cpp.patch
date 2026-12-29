@@ -11,7 +11,7 @@
  
  //**************************************************************************
  //  UI EXTRA OPTIONS
-@@ -44,32 +48,53 @@
+@@ -44,32 +48,54 @@
  
  	// misc options
  	{ nullptr,                              nullptr,            option_type::HEADER,     "UI MISC OPTIONS" },
@@ -33,6 +33,7 @@
 +	{ OPTION_KEEP_PROGRESS,                  "",                 option_type::STRING,     "save the state when a system is left and go on from there the next time (1 or 0, empty for what MAME's own setting says)" },
 +	{ OPTION_UI_SKIN "(0-99)",              "0",                option_type::INTEGER,    "skin of the menus" },
 +	{ OPTION_UI_MOTION "(0-2)",             "2",                option_type::INTEGER,    "what moves: nothing, what a tap leads to, or lights and covers too" },
++	{ OPTION_LUCKY_DRAW,                    "0",                option_type::INTEGER,    "how the machine that picks a game was left" },
 +	{ OPTION_COVER_TILT,                    "1",                option_type::BOOLEAN,    "covers turn with the phone" },
 +	{ OPTION_UI_THEME "(0-2)",              "0",                option_type::INTEGER,    "colours of the list: as the system has it, light or dark" },
 +	{ OPTION_LIST_WALL,                     "1",                option_type::BOOLEAN,    "on a whole upright display, list systems as covers and not as cards" },
@@ -83,7 +84,7 @@
  
  	// system/software selection menu options
  	{ nullptr,                              nullptr,            option_type::HEADER,     "SYSTEM/SOFTWARE SELECTION MENU OPTIONS" },
-@@ -120,3 +145,52 @@
+@@ -120,3 +146,52 @@
  	// convert to an rgb_t
  	return rgb_t((uint32_t)strtoul(value, nullptr, 16));
  }

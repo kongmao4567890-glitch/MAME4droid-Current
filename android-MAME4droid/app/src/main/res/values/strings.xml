@@ -673,4 +673,8 @@
     <string name="title_key_select">Select Key</string>
 	<string name="pref_list_hide_controller_title">Hide the pad in the game list</string>
 	<string name="pref_list_hide_controller_summary">The list of games and its menus are for touching: they get the whole display, and the virtual controls appear when a game starts</string>
+    <string name="pref_download_covers_title">Download covers</string>
+    <string name="pref_download_covers_summary">Looks for a flyer or the title screen of every game of yours, for the wall of covers. The progress is shown above the list. The names of the ROM files are sent to the Arcade Database (adb.arcadeitalia.net)</string>
+    <string name="covers_started">Downloading covers for your games. The names of the ROM files are sent to the Arcade Database (adb.arcadeitalia.net)</string>
+    <string name="covers_no_connection">The Arcade Database can\'t be reached, covers will be looked for next time</string>
 </resources>

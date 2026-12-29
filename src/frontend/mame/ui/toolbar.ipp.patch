@@ -1,6 +1,6 @@
 --- a/toolbar.ipp
 +++ b/toolbar.ipp
-@@ -9,51 +9,124 @@
+@@ -9,51 +9,144 @@
  namespace {
  
  // TODO: move this to external image files and zlib compress them into a source file as part of the build process
@@ -154,10 +154,30 @@
 +		"<?xml version='1.0' encoding='UTF-8' standalone='no'?>"
 +		"<svg xmlns='http://www.w3.org/2000/svg' version='1.1' height='24' width='24'>"
 +			"<path fill='none' stroke='#ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='m12 19-7-7 7-7' /><path fill='none' stroke='#ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M19 12H5' />"
++		"</svg>",
++		// refresh
++		"<?xml version='1.0' encoding='UTF-8' standalone='no'?>"
++		"<svg xmlns='http://www.w3.org/2000/svg' version='1.1' height='24' width='24'>"
++			"<path fill='none' stroke='#ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8' /><path fill='none' stroke='#ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M21 3v5h-5' /><path fill='none' stroke='#ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16' /><path fill='none' stroke='#ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M8 16H3v5' />"
++		"</svg>",
++		// dice
++		"<?xml version='1.0' encoding='UTF-8' standalone='no'?>"
++		"<svg xmlns='http://www.w3.org/2000/svg' version='1.1' height='24' width='24'>"
++			"<rect fill='none' stroke='#ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' x='3' y='3' width='18' height='18' rx='2' ry='2' /><circle fill='#ffffff' stroke='none' cx='16' cy='8' r='1.5' /><circle fill='#ffffff' stroke='none' cx='8' cy='8' r='1.5' /><circle fill='#ffffff' stroke='none' cx='8' cy='16' r='1.5' /><circle fill='#ffffff' stroke='none' cx='16' cy='16' r='1.5' /><circle fill='#ffffff' stroke='none' cx='12' cy='12' r='1.5' />"
++		"</svg>",
++		// shuffle
++		"<?xml version='1.0' encoding='UTF-8' standalone='no'?>"
++		"<svg xmlns='http://www.w3.org/2000/svg' version='1.1' height='24' width='24'>"
++			"<path fill='none' stroke='#ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='m18 14 4 4-4 4' /><path fill='none' stroke='#ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='m18 2 4 4-4 4' /><path fill='none' stroke='#ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22' /><path fill='none' stroke='#ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M2 6h1.972a4 4 0 0 1 3.6 2.2' /><path fill='none' stroke='#ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45' />"
++		"</svg>",
++		// monitor
++		"<?xml version='1.0' encoding='UTF-8' standalone='no'?>"
++		"<svg xmlns='http://www.w3.org/2000/svg' version='1.1' height='24' width='24'>"
++			"<rect fill='none' stroke='#ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' x='2' y='3' width='20' height='14' rx='2' ry='2' /><path fill='none' stroke='#ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M8 21h8' /><path fill='none' stroke='#ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M12 17v4' />"
  		"</svg>" };
  
  enum
-@@ -63,7 +136,24 @@
+@@ -63,7 +156,28 @@
  	TOOLBAR_BITMAP_AUDIT,
  	TOOLBAR_BITMAP_INFO,
  	TOOLBAR_BITMAP_PREVMENU,
@@ -179,7 +199,11 @@
 +	TOOLBAR_BITMAP_PALETTE,
 +	TOOLBAR_BITMAP_GAMEPAD,
 +	TOOLBAR_BITMAP_CHEVRON_DOWN,
-+	TOOLBAR_BITMAP_ARROW_LEFT
++	TOOLBAR_BITMAP_ARROW_LEFT,
++	TOOLBAR_BITMAP_REFRESH,
++	TOOLBAR_BITMAP_DICE,
++	TOOLBAR_BITMAP_SHUFFLE,
++	TOOLBAR_BITMAP_MONITOR
  };
  
  constexpr size_t UI_TOOLBAR_BUTTONS = std::size(toolbar_icons_svg);

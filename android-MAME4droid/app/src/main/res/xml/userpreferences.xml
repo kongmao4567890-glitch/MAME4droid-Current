@@ -786,6 +786,12 @@
 			android:summary="@string/prefscr_scrape_summary"
 			android:title="@string/prefscr_scrape_title">
 
+			<CheckBoxPreference
+				android:defaultValue="false"
+				android:key="PREF_DOWNLOAD_COVERS"
+				android:summary="@string/pref_download_covers_summary"
+				android:title="@string/pref_download_covers_title" />
+
 			<com.seleuco.mame4droid.prefs.CheckBoxPrefWithWarn
 				android:defaultValue="false"
 				android:key="PREF_SCRAPE_ENABLED"

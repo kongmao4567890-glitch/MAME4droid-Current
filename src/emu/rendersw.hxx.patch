@@ -1,6 +1,6 @@
 --- a/rendersw.hxx
 +++ b/rendersw.hxx
-@@ -1736,6 +1736,72 @@
+@@ -1736,6 +1736,96 @@
  
  	//**************************************************************************
  	//  PRIMARY ENTRY POINT
@@ -12,9 +12,31 @@
 +
 +	static void draw_shape(render_primitive const &prim, PixelType *dstdata, s32 width, s32 height, u32 pitch)
 +	{
-+		float const uv[8] = {
-+				prim.texcoords.tl.u, prim.texcoords.tl.v, prim.texcoords.tr.u, prim.texcoords.tr.v,
-+				prim.texcoords.br.u, prim.texcoords.br.v, prim.texcoords.bl.u, prim.texcoords.bl.v };
++		if (prim.mesh)
++		{
++			for (render_mesh_quad const &quad : *prim.mesh)
++			{
++				render_color colors[4];
++				for (int i = 0; i < 4; i++)
++				{
++					rgb_t const color(quad.colors[i]);
++					colors[i] = render_color{ float(color.a()) / 255.0F, float(color.r()) / 255.0F, float(color.g()) / 255.0F, float(color.b()) / 255.0F };
++				}
++				draw_corners(prim, quad.corners, quad.uv, colors, dstdata, width, height, pitch);
++			}
++		}
++		else
++		{
++			float const uv[8] = {
++					prim.texcoords.tl.u, prim.texcoords.tl.v, prim.texcoords.tr.u, prim.texcoords.tr.v,
++					prim.texcoords.br.u, prim.texcoords.br.v, prim.texcoords.bl.u, prim.texcoords.bl.v };
++			render_color const colors[4] = { prim.color, prim.color, prim.color, prim.color };
++			draw_corners(prim, prim.corners, uv, colors, dstdata, width, height, pitch);
++		}
++	}
++
++	static void draw_corners(render_primitive const &prim, float const (&corners)[8], float const (&uv)[8], render_color const (&colors)[4], PixelType *dstdata, s32 width, s32 height, u32 pitch)
++	{
 +		bool const opaque(PRIMFLAG_GET_BLENDMODE(prim.flags) == BLENDMODE_NONE);
 +		bool const alpha_texture(prim.texture.base && (PRIMFLAG_GET_TEXFORMAT(prim.flags) == TEXFORMAT_ARGB32));
 +		static constexpr int TRIANGLES[2][3] = { { 0, 1, 2 }, { 0, 2, 3 } };
@@ -23,8 +45,8 @@
 +			float x[3], y[3];
 +			for (int i = 0; i < 3; i++)
 +			{
-+				x[i] = prim.corners[2 * corner[i]];
-+				y[i] = prim.corners[(2 * corner[i]) + 1];
++				x[i] = corners[2 * corner[i]];
++				y[i] = corners[(2 * corner[i]) + 1];
 +			}
 +			float const area((x[1] - x[0]) * (y[2] - y[0]) - (x[2] - x[0]) * (y[1] - y[0]));
 +			if (std::abs(area) < 0.001F)
@@ -42,7 +64,9 @@
 +					float const a(1.0F - b - c);
 +					if ((a < 0.0F) || (b < 0.0F) || (c < 0.0F))
 +						continue;
-+					float red(prim.color.r), green(prim.color.g), blue(prim.color.b), alpha(opaque ? 1.0F : prim.color.a);
++					render_color const &c0(colors[corner[0]]), &c1(colors[corner[1]]), &c2(colors[corner[2]]);
++					float red((a * c0.r) + (b * c1.r) + (c * c2.r)), green((a * c0.g) + (b * c1.g) + (c * c2.g)), blue((a * c0.b) + (b * c1.b) + (c * c2.b));
++					float alpha(opaque ? 1.0F : ((a * c0.a) + (b * c1.a) + (c * c2.a)));
 +					if (prim.texture.base)
 +					{
 +						float const u((a * uv[2 * corner[0]]) + (b * uv[2 * corner[1]]) + (c * uv[2 * corner[2]]));
@@ -73,7 +97,7 @@
  	//**************************************************************************
  
  	//-------------------------------------------------
-@@ -1755,7 +1821,9 @@
+@@ -1755,7 +1845,9 @@
  					break;
  
  				case render_primitive::QUAD:

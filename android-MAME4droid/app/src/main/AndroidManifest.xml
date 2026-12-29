@@ -48,7 +48,7 @@
 <!-- PLAY STORE -->
 
 		<activity android:name="com.seleuco.mame4droid.MAME4droid"
-			android:configChanges="keyboardHidden|orientation|screenSize"
+			android:configChanges="keyboardHidden|orientation|screenSize|uiMode"
 			android:launchMode="singleTask"
 			android:exported="true"
 			android:windowSoftInputMode="stateAlwaysHidden" android:theme="@style/Theme.MAME4droid">

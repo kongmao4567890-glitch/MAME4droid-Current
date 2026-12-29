@@ -1,6 +1,15 @@
 --- a/selmenu.h
 +++ b/selmenu.h
-@@ -171,6 +171,29 @@
+@@ -20,6 +20,8 @@
+ #include "lrucache.h"
+ 
+ #include <chrono>
++#include <functional>
++#include <future>
+ #include <map>
+ #include <memory>
+ #include <optional>
+@@ -171,6 +173,34 @@
  		return (uintptr_t(selected_ref) > m_skip_main_items) ? selected_ref : m_prev_selected;
  	}
  
@@ -16,11 +25,16 @@
 +	bool tall() const { return m_tall; }
 +	/// The system an item stands for, if it is one.
 +	virtual game_driver const *item_driver(int index) const { return nullptr; }
++	/// All systems that can be played, and a way to start one that isn't listed.
++	virtual std::vector<std::pair<game_driver const *, std::string> > playable_systems() const { return { }; }
++	virtual void start_unlisted(game_driver const &driver) { }
 +	// END DAV HACK
 +
 +	// DAV HACK: how a system is listed - grey, with the reason, if it can't be played
 +	static uint32_t system_item_flags(game_driver const &driver, bool clone);
 +public:
++	/// Skins, covers and effects.
++	static void show_looks(mame_ui_manager &mui, render_target &target);
 +	static void start_system(mame_ui_manager &mui, game_driver const &driver) { launch_system(mui, driver, nullptr, nullptr, nullptr); }
 +protected:
 +	bool scrolling() const { return (pointer_action::NONE != m_pointer_action) || (0.0F != m_fling_speed); }
@@ -30,7 +44,7 @@
  	bool show_left_panel() const { return !(m_panels_status & HIDE_LEFT_PANEL); }
  	bool show_right_panel() const { return !(m_panels_status & HIDE_RIGHT_PANEL); }
  	u8 right_panel() const { return m_right_panel; }
-@@ -193,6 +216,7 @@
+@@ -193,6 +223,7 @@
  	int         m_available_items;
  	int         m_skip_main_items;
  	void        *m_prev_selected;
@@ -38,7 +52,7 @@
  	int         m_total_lines;
  	int         m_topline_datsview;
  	int         m_filter_highlight;
-@@ -212,7 +236,17 @@
+@@ -212,7 +243,17 @@
  		RIGHT_TRACK_LINE,
  		RIGHT_SWITCH,
  		RIGHT_DRAG,
@@ -56,7 +70,7 @@
  		DIVIDER_TRACK
  	};
  
-@@ -238,7 +272,13 @@
+@@ -238,7 +279,13 @@
  		void set_snapx_driver(game_driver const *value) { m_snapx_driver = value; }
  		void set_snapx_software(ui_software_info const *software) { m_snapx_software = software; }
  
@@ -71,7 +85,7 @@
  
  		bitmap_vector const &toolbar_bitmaps() { return m_toolbar_bitmaps; }
  		texture_ptr_vector const &toolbar_textures() { return m_toolbar_textures; }
-@@ -251,7 +291,8 @@
+@@ -251,7 +298,8 @@
  		game_driver const       *m_snapx_driver;
  		ui_software_info const  *m_snapx_software;
  
@@ -81,7 +95,7 @@
  
  		bitmap_vector           m_toolbar_bitmaps;
  		texture_ptr_vector      m_toolbar_textures;
-@@ -291,10 +332,121 @@
+@@ -291,10 +339,148 @@
  	float right_arrows_bottom() const noexcept { return m_right_heading_top + (0.9F * line_height()); }
  	float left_divider_left() const noexcept { return lr_border() + m_left_panel_width; }
  	float left_divider_right() const noexcept { return lr_border() + m_left_panel_width + m_divider_width; }
@@ -112,6 +126,8 @@
 +	// the list on a whole upright display, see seltall.ipp
 +	class tall_actions;
 +	class tall_looks;
++	class lucky_draw;
++	class cover_fill;
 +	using tall_texture = std::unique_ptr<render_texture, std::function<void (render_texture *)> >;
 +	tall_texture make_tall_texture(texture_scaler_func scaler, void *param = nullptr);
 +	static constexpr int TALL_RIM = 2;      // pixels around the front of a box
@@ -119,6 +135,7 @@
 +	struct tall_box
 +	{
 +		bitmap_argb32   picture;            // or none, for one made of the name
++		float           aspect = 0.75F;     // of the picture when it's shown
 +		u32             hash = 0;
 +		std::string     name, about;
 +		render_font *   font = nullptr;
@@ -137,9 +154,26 @@
 +	void draw_tall_lights(float until);
 +	void draw_tall_dust(float until);
 +	void draw_tall_sparks();
++	// finds the title among what a game shows
++	struct title_picker
++	{
++		bool add(bitmap_rgb32 const &bitmap, int width, int height, double time); // true: no need to look further
++
++		bitmap_argb32       best;
++		game_driver const * driver = nullptr;
++	private:
++		std::vector<u16>    current;
++		float               current_worth = 0.0F, best_worth = 0.0F;
++		int                 current_length = 0, seen = 0;
++		double              last = -1.0;
++	};
++	void tall_watch(game_driver const &driver, std::string_view name);
++	void tall_keep_title(title_picker &picker, std::string_view name, bool show = true);
++	struct tall_folder { std::string path; bool screens, own; };
++	void tall_find_folders();
 +	struct tall_state
 +	{
-+		enum : int { OPTIONS, SEARCH, CLEAR, VIEW, SKIN, MORE, START, FAVORITE, SPEED, ABOUT, CLOSE, TAB };
++		enum : int { OPTIONS, SEARCH, CLEAR, REFRESH, SKIN, MORE, START, FAVORITE, SPEED, ABOUT, CLOSE, TAB };
 +		struct hit { int what; float x0, y0, x1, y1; };
 +
 +		std::vector<hit> hits;
@@ -155,12 +189,16 @@
 +		int first = 0, last = 0;
 +		int shown_items = -1, shown_shape = 0, shown_selection = -1;
 +		float base_size = 0.0F;
++		int base_width = 0;
 +		int base_topline = 0;
 +		bool resizing = false;
 +		int pending_key = 0;
 +		std::chrono::steady_clock::time_point pressed_at, scrolled_at;
 +		bool looked_for_folders = false;
-+		std::vector<std::string> folders;
++		std::vector<tall_folder> folders;
++		title_picker picker;
++		std::string picker_name;
++		std::future<void> saving;
 +		std::map<std::uintptr_t, tall_box> covers;
 +		int frame = 0, downloaded = -1;
 +		game_driver const *pictured = nullptr;
@@ -169,7 +207,7 @@
 +		bool shown_wall = false;
 +		int facing = -1, last_facing = -1;      // the one that turns to the front, and the last one, turning back
 +		std::chrono::steady_clock::time_point facing_since, wall_since, tab_since, sparks_since;
-+		int shown_tab = -1;
++		int shown_tab = -1, system_dark = -1;
 +		float tab_from = 0.0F, tab_from_width = 0.0F, tab_x = 0.0F, tab_width = 0.0F;
 +		float sparks_x = 0.0F, sparks_y = 0.0F;
 +		u32 sparks_seed = 0;
@@ -186,8 +224,9 @@
 +	void tall_corners(float x0, float y0, float x1, float y1, float radius, unsigned corners);
 +	void tall_thumb(float x0, float y0, float x1, float y1, tall_box const &box);
 +	tall_box &tall_cover_of(game_driver const *driver, std::string_view name, std::string_view about);
-+	void tall_set_cover(game_driver const &driver, bitmap_argb32 &source, bool whole);
++	void tall_set_cover(game_driver const &driver, std::string_view name, bitmap_argb32 const &source, float aspect);
 +	void tall_look_for_covers();
++	bool tall_look_for_cover(game_driver const &driver, tall_box &box);
 +	int tall_item_at(float x, float y) const;
 +	std::tuple<int, bool, bool> tall_pointer_updated(bool changed, ui_event const &uievt);
 +	std::tuple<int, bool, bool> tall_down(ui_event const &uievt);
@@ -196,6 +235,8 @@
 +	int tall_button(int what);
 +	void tall_more();
 +	void tall_skins();
++	void tall_lucky();
++	void tall_fill_covers();
 +	void animate_tall_wall();
 +	void tall_held(int index);
 +	void tall_tick(event &ev);
@@ -205,7 +246,7 @@
  
  	void draw_divider(u32 flags, float x1, bool right);
  
-@@ -312,6 +464,12 @@
+@@ -312,6 +498,12 @@
  	virtual void show_config_menu(int index) = 0;
  
  	virtual bool accept_search() const { return true; }
@@ -218,7 +259,7 @@
  	void select_prev()
  	{
  		if (!m_prev_selected)
-@@ -340,6 +498,7 @@
+@@ -340,6 +532,7 @@
  	std::pair<bool, bool> next_info_view();
  	std::pair<bool, bool> previous_info_view();
  
@@ -226,7 +267,7 @@
  	void draw_toolbar(u32 flags, float x1, float y1, float x2, float y2);
  	void draw_star(float x0, float y0);
  	void draw_icon(int linenum, void *selectedref, float x1, float y1);
-@@ -367,6 +526,22 @@
+@@ -367,6 +560,22 @@
  	std::tuple<int, bool, bool> update_right_switch(bool changed, ui_event const &uievt);
  	std::tuple<int, bool, bool> update_right_drag(bool changed, ui_event const &uievt);
  	std::tuple<int, bool, bool> update_toolbar_track(bool changed, ui_event const &uievt);
@@ -249,7 +290,7 @@
  	std::tuple<int, bool, bool> update_divider_track(bool changed, ui_event const &uievt);
  
  	bool main_force_visible_selection();
-@@ -412,6 +587,42 @@
+@@ -412,6 +621,42 @@
  		return false;
  	}
  

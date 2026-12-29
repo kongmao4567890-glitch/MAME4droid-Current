@@ -90,6 +90,8 @@ public class MAME4droid extends Activity {
 	protected DialogHelper dialogHelper = null;
 	protected SAFHelper safHelper = null;
 	protected ScraperHelper scraperHelper = null;
+	protected com.seleuco.mame4droid.helpers.CoverHelper coverHelper = null;
+	protected com.seleuco.mame4droid.input.CoverTilt coverTilt = null;
 	protected NetPlayHelper NetPlayHelper = null;
 	protected AdpfHelper adpfHelper = null;
 	protected PreviewHelper previewHelper = null;
@@ -110,6 +112,14 @@ public class MAME4droid extends Activity {
 
 	public SAFHelper getSAFHelper() {
 		return safHelper;
+	}
+
+	public com.seleuco.mame4droid.helpers.CoverHelper getCoverHelper() {
+		return coverHelper;
+	}
+
+	public com.seleuco.mame4droid.input.CoverTilt getCoverTilt() {
+		return coverTilt;
 	}
 
 	public ScraperHelper getScraperHelper() {
@@ -171,6 +181,8 @@ public class MAME4droid extends Activity {
 		safHelper = new SAFHelper(this);
 
 		scraperHelper = new ScraperHelper(this);
+		coverHelper = new com.seleuco.mame4droid.helpers.CoverHelper(this);
+		coverTilt = new com.seleuco.mame4droid.input.CoverTilt(this);
 		NetPlayHelper = new NetPlayHelper(this);
 		adpfHelper = new AdpfHelper(this);
 		previewHelper = new PreviewHelper(this);
@@ -368,6 +380,8 @@ public class MAME4droid extends Activity {
 			prefsHelper.pause();
 		if (!ControlCustomizer.isEnabled())
 			Emulator.pause();
+		if (coverTilt != null)
+			coverTilt.run(false);
 		if (inputHandler != null) {
 			if (inputHandler.getTiltSensor() != null)
 				inputHandler.getTiltSensor().disable();

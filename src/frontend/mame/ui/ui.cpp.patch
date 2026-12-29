@@ -1190,7 +1190,7 @@
 +
 +void mame_ui_manager::choose_palette()
 +{
-+	// over a game the dark one of the gallery, or the skin if it is a dark one
++	// over a game the dark one for arcade games, or the skin if it is a dark one
 +	int const theme(options().ui_theme());
 +	if (&machine().system() == &GAME_NAME(___empty))
 +	{

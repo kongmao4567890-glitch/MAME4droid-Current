@@ -628,4 +628,8 @@
     <string name="np_chat_19">😎 Aviso: sou um craque neste jogo</string>
 	<string name="pref_list_hide_controller_title">Ocultar o controle na lista de jogos</string>
 	<string name="pref_list_hide_controller_summary">A lista de jogos e os seus menus são tocados diretamente e ocupam toda a tela; os controles virtuais aparecem ao iniciar um jogo</string>
+    <string name="pref_download_covers_title">Baixar capas</string>
+    <string name="pref_download_covers_summary">Procura um folheto ou a tela de título de cada jogo para o mural de capas. O progresso aparece acima da lista. Os nomes dos arquivos ROM são enviados ao Arcade Database (adb.arcadeitalia.net)</string>
+    <string name="covers_started">Baixando capas dos seus jogos. Os nomes dos arquivos ROM são enviados ao Arcade Database (adb.arcadeitalia.net)</string>
+    <string name="covers_no_connection">Não foi possível acessar o Arcade Database, a busca continuará na próxima vez</string>
 </resources>

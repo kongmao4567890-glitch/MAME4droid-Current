@@ -189,13 +189,18 @@ public class Emulator {
 	 * replacements that behave the same, 2 also sets with undumped extras. */
 	final static public int ROMCOMPAT = 89;
 	// 1 once after a tap on the search field of the list of games
-	final static public int SEARCH_REQUEST = 90; // 1 for the search, 2 for the options
+	final static public int SEARCH_REQUEST = 90; // 1 for the search, 2 for the options, 3 for covers
 	// share of an upright area for the list of games, percent (0: keep the 4:3 one)
 	final static public int PORTRAIT_FILL = 91;
 	// 1 while the list shows a game running, see PreviewService
 	final static public int PREVIEW_WANTED = 92;
 	// enlarge the pixels of games as squares, for the native renderer
 	final static public int SHARP_SCALING = 93;
+	// the colours of the phone, for the list
+	final static public int SYSTEM_DARK = 94;
+	// how many covers were looked for (0), and of how many (1)
+	final static public int COVERS_PROGRESS = 95;
+	final static public int COVER_TILT_WANTED = 96;
 
 	//set str
 	final static public int SAF_PATH = 1;
@@ -231,6 +236,7 @@ public class Emulator {
 	final static public int RIGHT_STICK_DATA = 2;
 	final static public int TRIGGER_DATA = 3;
 	final static public int LIGHTGUN_DATA = 4;
+	final static public int COVER_TILT_DATA = 5;
 
 	private static MAME4droid mm = null;
 
@@ -493,12 +499,24 @@ public class Emulator {
 					});
 				}
 
+				// covers turn with the phone while the list shows them
+				final boolean tilt = Emulator.getValue(Emulator.COVER_TILT_WANTED) == 1;
+				if (mm.getCoverTilt() != null && tilt != mm.getCoverTilt().isOn()) {
+					mm.runOnUiThread(new Runnable() {
+						public void run() {
+							mm.getCoverTilt().run(tilt && !Emulator.isPaused());
+						}
+					});
+				}
+
 				final int request = inMenu ? Emulator.getValue(Emulator.SEARCH_REQUEST) : 0;
 				if (request != 0) {
 					mm.runOnUiThread(new Runnable() {
 						public void run() {
 							if (request == 1) {
 								com.seleuco.mame4droid.helpers.SearchDialog.show(mm);
+							} else if (request == 3) {
+								mm.getCoverHelper().toggle();
 							} else if (!Emulator.isInOptions()) {
 								com.seleuco.mame4droid.input.GameController.rememberOptionKey(null);
 								Emulator.setInOptions(true);
@@ -1000,6 +1018,7 @@ public class Emulator {
 					if(mm.getPrefsHelper().isScrapingEnabled())
 						mm.getScraperHelper().initMediaScrap();
 				}
+				mm.getCoverHelper().start();
 
 				//Uri pkg = null;
 				String fileName = null;

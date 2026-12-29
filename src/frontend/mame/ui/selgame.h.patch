@@ -17,7 +17,7 @@
  	bool m_populated_favorites;
  
  	static bool s_first_start;
-@@ -69,6 +70,10 @@
+@@ -69,6 +70,12 @@
  	virtual void get_selection(ui_software_info const *&software, ui_system_info const *&system) const override;
  	virtual void show_config_menu(int index) override;
  	virtual bool accept_search() const override { return !isfavorite(); }
@@ -25,10 +25,12 @@
 +	virtual std::vector<std::string> tab_names(int &current) const override;
 +	virtual void tab_selected(int index) override;
 +	virtual game_driver const *item_driver(int index) const override;
++	virtual std::vector<std::pair<game_driver const *, std::string> > playable_systems() const override;
++	virtual void start_unlisted(game_driver const &driver) override;
  
  	// text for main top/bottom panels
  	virtual void make_topbox_text(std::string &line0, std::string &line1, std::string &line2) const override;
-@@ -83,7 +88,14 @@
+@@ -83,7 +90,14 @@
  	void build_available_list();
  
  	bool isfavorite() const;

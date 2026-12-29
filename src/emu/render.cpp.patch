@@ -1,14 +1,15 @@
 --- a/render.cpp
 +++ b/render.cpp
-@@ -217,6 +217,7 @@
+@@ -217,6 +217,8 @@
  {
  	// do not clear m_next!
  	memset(&type, 0, uintptr_t(&texcoords + 1) - uintptr_t(&type));
 +	has_corners = false; // DAV HACK
++	mesh.reset();
  }
  
  
-@@ -670,6 +671,31 @@
+@@ -670,6 +672,39 @@
  }
  
  
@@ -34,13 +35,21 @@
 +	added.width = width;
 +	added.height = height;
 +}
++
++// many of them at once
++void render_container::add_mesh(std::shared_ptr<render_mesh const> mesh, render_texture *texture, u32 flags, float width, float height)
++{
++	static constexpr float WHOLE[8] = { 0.0F, 0.0F, 1.0F, 0.0F, 1.0F, 1.0F, 0.0F, 1.0F };
++	add_shape(WHOLE, WHOLE, rgb_t::white(), texture, flags, width, height);
++	m_shapes.back().mesh = std::move(mesh);
++}
 +// END DAV HACK
 +
 +
  //-------------------------------------------------
  //  add_char - add a char item to this container
  //-------------------------------------------------
-@@ -800,6 +826,7 @@
+@@ -800,6 +835,7 @@
  	newitem->m_internal = 0;
  	newitem->m_width = 0;
  	newitem->m_texture = nullptr;
@@ -48,7 +57,7 @@
  
  	// add the item to the container
  	return m_itemlist.append(*newitem);
-@@ -2611,6 +2638,46 @@
+@@ -2611,6 +2647,58 @@
  				// normalize the bounds
  				normalize_bounds(prim->bounds);
  
@@ -57,18 +66,30 @@
 +				{
 +					render_container::shape const &shape(container.m_shapes[curitem.m_shape]);
 +					bool const swapped(container_xform.orientation & ORIENTATION_SWAP_XY);
++					auto const place =
++							[&] (float const (&from)[8], float (&to)[8])
++							{
++								for (int i = 0; 4 > i; ++i)
++								{
++									float x(from[2 * i]), y(from[(2 * i) + 1]);
++									if (swapped)
++										std::swap(x, y);
++									if (container_xform.orientation & ORIENTATION_FLIP_X)
++										x = 1.0F - x;
++									if (container_xform.orientation & ORIENTATION_FLIP_Y)
++										y = 1.0F - y;
++									to[2 * i] = xoffs + (x * xscale);
++									to[(2 * i) + 1] = yoffs + (y * yscale);
++								}
++							};
 +					prim->has_corners = true;
-+					for (int i = 0; 4 > i; ++i)
++					place(shape.corners, prim->corners);
++					if (shape.mesh)
 +					{
-+						float x(shape.corners[2 * i]), y(shape.corners[(2 * i) + 1]);
-+						if (swapped)
-+							std::swap(x, y);
-+						if (container_xform.orientation & ORIENTATION_FLIP_X)
-+							x = 1.0F - x;
-+						if (container_xform.orientation & ORIENTATION_FLIP_Y)
-+							y = 1.0F - y;
-+						prim->corners[2 * i] = xoffs + (x * xscale);
-+						prim->corners[(2 * i) + 1] = yoffs + (y * yscale);
++						auto placed(std::make_shared<render_mesh>(*shape.mesh));
++						for (std::size_t i = 0; placed->size() > i; ++i)
++							place((*shape.mesh)[i].corners, (*placed)[i].corners);
++						prim->mesh = std::move(placed);
 +					}
 +					prim->texcoords.tl = render_texuv{ shape.uv[0], shape.uv[1] };
 +					prim->texcoords.tr = render_texuv{ shape.uv[2], shape.uv[3] };

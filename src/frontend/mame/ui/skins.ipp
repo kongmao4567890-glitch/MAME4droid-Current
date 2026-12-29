@@ -1,5 +1,5 @@
-// license:BSD-3-Clause
-// copyright-holders:Nicola Salmoria, Aaron Giles, Nathan Woods
+// license:GPL-3.0+
+// copyright-holders:Robert Broglia, contributors of the Chinese version
 /***************************************************************************
 
     ui/skins.ipp
@@ -38,8 +38,8 @@ struct skin
 };
 
 skin const SKINS[] = {
-	{ N_p("ui-skin", "Gallery Gold / Yearbook"), 0xe2b65a, -1, { } },
 	{ N_p("ui-skin", "Arcade"), 0xffd400, 0, { 1.0F, false, true, { 0x120a22, 0x1a0f30, 0x22153d, 0xe8defa, 0xa996cc, 0x2a1b47, 0xff2fa8 }, texture::NONE, 0x00000000, 0x00000000 } },
+	{ N_p("ui-skin", "Gallery Gold / Yearbook"), 0xe2b65a, -1, { } },
 	{ N_p("ui-skin", "Parchment"), 0xa4522a, 1, { 1.0F, false, true, { 0xf6efdd, 0xfbf7ec, 0xefe5cd, 0x3b3127, 0x736145, 0xcdbf9f, 0x6b3a1f }, texture::GRAIN, 0x0c784a1e, 0x296e4b1e } },
 	{ N_p("ui-skin", "Rice Paper"), 0xb8322a, 1, { 1.0F, false, true, { 0xf7f5ef, 0xfbfaf6, 0xefece4, 0x2b2b2b, 0x69665d, 0xdcd8cc, 0xb8322a }, texture::LINES, 0x05000000, 0x00000000 } },
 	{ N_p("ui-skin", "Kraft Paper"), 0x3d2a17, 1, { 1.0F, false, true, { 0xc9a47a, 0xd6b48b, 0xbb946a, 0x2e2115, 0x44311d, 0xa8845a, 0x3d2a17 }, texture::GRAIN, 0x163c230a, 0x00000000 } },
@@ -67,6 +67,8 @@ skin const SKINS[] = {
 	{ N_p("ui-skin", "OLED Black"), 0x000000, 0, { 0.0F, true, false, { 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000 }, texture::NONE, 0x00000000, 0x00000000 } },
 	{ N_p("ui-skin", "Midnight"), 0x5b8cff, 0, { 1.0F, false, false, { 0x0b1020, 0x131a2e, 0x1c2540, 0x000000, 0x000000, 0x000000, 0x000000 }, texture::NONE, 0x00000000, 0x00000000 } },
 	{ N_p("ui-skin", "Ocean"), 0x2f6be0, -1, { 1.0F, false, false, { 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000 }, texture::NONE, 0x00000000, 0x00000000 } } };
+
+constexpr int GALLERY = 1;   // the first one is for arcade games, and what a new installation has
 
 ui_palette s_palette;
 int s_revision = 0;
@@ -110,7 +112,7 @@ ui_palette make_palette(int index, bool dark)
 	skin_palette colors(chosen.palette);
 	ui_palette result{ };
 	u32 accent(chosen.accent), accent2(0), on_accent(0), primary(0);
-	if (!index)
+	if (GALLERY == index)
 	{
 		// the gallery at night, and its yearbook by day
 		colors.exact = true;
@@ -262,6 +264,18 @@ ui_palette make_palette(int index, bool dark)
 		result.wave = with_alpha(mix(strong, rgb_t::white(), 0.55F), dark ? 0.16F : 0.26F);
 		result.on_page = rgb_t::white();
 		result.on_page_dim = rgb_t(0xb8, 0xff, 0xff, 0xff);
+	}
+	result.lights[0] = strong;
+	result.lights[1] = rgb_t(strong.b(), u8((strong.r() + strong.g()) / 2), u8((std::min)(strong.r() + 38, 255)));
+	result.lights[2] = result.primary;
+	if (!index)
+	{
+		// neon tubes rather than yellow on violet, which would look brown
+		result.lights[0] = opaque(0xff2fa8);
+		result.lights[1] = opaque(0x28e0ff);
+		result.lights[2] = opaque(0x7a3cff);
+		result.page_bottom = mix(background, result.lights[0], 0.14F);
+		result.wave = with_alpha(result.lights[0], 0.16F);
 	}
 	return result;
 }

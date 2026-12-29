@@ -29,6 +29,8 @@
 
 #include <sys/stat.h>
 
+#include <atomic>
+#include <chrono>
 #include <string>
 #include <chrono>
 #include <sstream>
@@ -137,6 +139,7 @@ static std::string myosd_droid_language;
 static pthread_mutex_t search_mutex = PTHREAD_MUTEX_INITIALIZER;
 static bool myosd_droid_search_requested = false;   // by the list, for the app to see
 static bool myosd_droid_options_requested = false;
+static bool myosd_droid_covers_requested = false;
 static bool myosd_droid_search_pending = false;     // by the app, for the list to take
 static std::string myosd_droid_search_shown;
 static std::string myosd_droid_search_text;
@@ -421,11 +424,46 @@ static void droid_pause(int doPause) {
     pthread_mutex_unlock(&pause_mutex);
 }
 
+/* What the list of games gets from the phone: its colours, how it is held, and
+ * how far looking for covers has come. */
+static std::atomic<bool> system_dark{false};
+static std::atomic<int> covers_progress[2]{};
+static std::atomic<float> cover_yaw{0.0f}, cover_pitch{0.0f};
+static std::atomic<int64_t> cover_tilt_used{-1000};
+
+static int64_t steady_ms() {
+    return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+
+bool myosd_system_is_dark() {
+    return system_dark;
+}
+
+bool myosd_covers_progress(int &done, int &total) {
+    done = covers_progress[0];
+    total = covers_progress[1];
+    return total > 0;
+}
+
+// the sensor runs as long as this is called
+void myosd_cover_tilt(float &yaw, float &pitch) {
+    cover_tilt_used = steady_ms();
+    yaw = cover_yaw;
+    pitch = cover_pitch;
+}
+
 void myosd_droid_setMyValue(int key, int i, int value) {
     //__android_log_print(ANDROID_LOG_DEBUG, "libMAME4droid.so", "setMyValue  %d,%d:%d",key,i,value);
     switch (key) {
         case com_seleuco_mame4droid_Emulator_SHARP_SCALING:
             myosd_sharp_scaling = value;
+            break;
+        case com_seleuco_mame4droid_Emulator_SYSTEM_DARK:
+            system_dark = value != 0;
+            break;
+        case com_seleuco_mame4droid_Emulator_COVERS_PROGRESS:
+            if (i == 0 || i == 1)
+                covers_progress[i] = value;
             break;
         case com_seleuco_mame4droid_Emulator_BITMAP_FILTERING:
             myosd_droid_bitmap_filtering = value;
@@ -594,12 +632,15 @@ int myosd_droid_getMyValue(int key, int i) {
             return myosd_droid_inGame;
         case com_seleuco_mame4droid_Emulator_SEARCH_REQUEST: {
             pthread_mutex_lock(&search_mutex);
-            int const requested = myosd_droid_search_requested ? 1 : myosd_droid_options_requested ? 2 : 0;
+            int const requested = myosd_droid_search_requested ? 1 : myosd_droid_options_requested ? 2 : myosd_droid_covers_requested ? 3 : 0;
             myosd_droid_search_requested = false;
             myosd_droid_options_requested = false;
+            myosd_droid_covers_requested = false;
             pthread_mutex_unlock(&search_mutex);
             return requested;
         }
+        case com_seleuco_mame4droid_Emulator_COVER_TILT_WANTED:
+            return (steady_ms() - cover_tilt_used) < 500 ? 1 : 0;
         case com_seleuco_mame4droid_Emulator_PREVIEW_WANTED:
             return myosd_preview_wanted();
         case com_seleuco_mame4droid_Emulator_NETPLAY_KEEPS_GAME:
@@ -784,6 +825,12 @@ void myosd_droid_setDigitalData(int i, unsigned long value) {
 void myosd_droid_setAnalogData(int t, int i, float v1, float v2) {
 
     if (i < 0) return;
+
+    if (t == com_seleuco_mame4droid_Emulator_COVER_TILT_DATA) {
+        cover_yaw = v1;
+        cover_pitch = v2;
+        return;
+    }
 
     bool mirror_to_all = (i == 0 && myosd_droid_pxasp1 && !myosd_droid_inMenu && myosd_droid_num_of_joys <= 1);
 
@@ -1644,6 +1691,12 @@ void myosd_request_search(char const *text) {
 void myosd_request_options() {
     pthread_mutex_lock(&search_mutex);
     myosd_droid_options_requested = true;
+    pthread_mutex_unlock(&search_mutex);
+}
+
+void myosd_request_covers() {
+    pthread_mutex_lock(&search_mutex);
+    myosd_droid_covers_requested = true;
     pthread_mutex_unlock(&search_mutex);
 }
 

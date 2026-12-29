@@ -8,13 +8,13 @@
  <color name="white">#ffffffff</color>
 
  <!-- the same as in MAME's menus, see ui.h -->
- <color name="ui_accent">#3db2e8</color>
- <color name="ui_accent_dark">#1b6f9c</color>
- <color name="ui_background">#0c101c</color>
- <color name="ui_panel">#182034</color>
- <color name="ui_raised">#26304a</color>
- <color name="ui_text">#f1f5fb</color>
- <color name="ui_dim">#93a3bd</color>
+ <color name="ui_accent">#ffd400</color>
+ <color name="ui_accent_dark">#6d3fc0</color>
+ <color name="ui_background">#120a22</color>
+ <color name="ui_panel">#1a0f30</color>
+ <color name="ui_raised">#2a1b47</color>
+ <color name="ui_text">#e8defa</color>
+ <color name="ui_dim">#a996cc</color>
  <color name="ui_red">#ff8a8a</color>
 
 

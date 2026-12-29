@@ -60,6 +60,10 @@ int myosd_droid_adjust_ui_font_rows(int current);
 // and gets it as typed characters, with 0x18 (cancel) first to replace what is there
 void myosd_request_search(char const *text);
 void myosd_request_options();
+void myosd_request_covers();
+bool myosd_covers_progress(int &done, int &total);
+bool myosd_system_is_dark();
+void myosd_cover_tilt(float &yaw, float &pitch);
 bool myosd_take_search_text(std::string &text);
 
 // Netplay specific helpers (C++ linkage; see myosd_droid.cpp's Netplay

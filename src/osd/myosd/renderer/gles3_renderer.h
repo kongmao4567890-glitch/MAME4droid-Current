@@ -98,6 +98,7 @@ public:
 		render_quad_texuv texcoords;
 		bool has_corners = false; // not a rectangle
 		float corners[8];
+		std::shared_ptr<render_mesh const> mesh; // many of them
         uint32_t flags;
 		float width;
 		bool needs_texture_upload = false;
@@ -112,6 +113,7 @@ public:
         float u0, v0, u1, v1;     // UVs 0 and 1
         float u2, v2, u3, v3;     // UVs 2 and 3
         float r, g, b, a;         // A single color per instance
+        uint32_t corner_colors[4]; // and one for each corner that it is multiplied with, as RGBA bytes
     };
 	//GL vertex attributes
 	static constexpr GLuint ATTRIB_POSITION = 0; 
@@ -231,6 +233,7 @@ private:
 	void flush_batch();
 	void reset_sharp();
 	void push_quad(const float* verts, const float* uv, const render_color& color);
+	void push_mesh(const render_mesh& mesh);
 
 	GLuint m_current_texture = 0;
 

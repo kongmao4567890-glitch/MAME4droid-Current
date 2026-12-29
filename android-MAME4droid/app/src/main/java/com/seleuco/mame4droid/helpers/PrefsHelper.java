@@ -104,6 +104,7 @@ public class PrefsHelper implements OnSharedPreferenceChangeListener {
 	final static public String PREF_SCRAPE_SNAPSHOTS = "PREF_SCRAPE_SNAPSHOTS";
 	final static public String PREF_SCRAPE_ALL = "PREF_SCRAPE_ALL";
 	final static public String PREF_SCRAPE_RESIZE = "PREF_SCRAPE_RESIZE";
+	final static public String PREF_DOWNLOAD_COVERS = "PREF_DOWNLOAD_COVERS";
 	final static public String PREF_BITMAP_FILTERING = "PREF_BITMAP_FILTERING";
 	final static public String PREF_SHARP_SCALING = "PREF_SHARP_SCALING";
 	final static public String PREF_VECTOR_IMPROVED = "PREF_VECTOR_IMPROVED";
@@ -876,6 +877,14 @@ public class PrefsHelper implements OnSharedPreferenceChangeListener {
 
 	public boolean isScrapingIcons() {
 		return getSharedPreferences().getBoolean(PREF_SCRAPE_ICONS, true);
+	}
+
+	public boolean isDownloadingCovers() {
+		return getSharedPreferences().getBoolean(PREF_DOWNLOAD_COVERS, false);
+	}
+
+	public void setDownloadingCovers(boolean on) {
+		getSharedPreferences().edit().putBoolean(PREF_DOWNLOAD_COVERS, on).apply();
 	}
 
 	public boolean isScrapingSnapshots() {

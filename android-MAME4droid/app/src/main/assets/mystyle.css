@@ -11,9 +11,9 @@ button
 
 .view
 {
-	background-color: 		#0f1422 /*{b-page-background-color}*/;
-	border-color:	 		#2b3753 /*{b-page-border}*/;
-	color: 					#f1f5fb /*{b-page-color}*/;
+	background-color: 		#120a22 /*{b-page-background-color}*/;
+	border-color:	 		#3a2666 /*{b-page-border}*/;
+	color: 					#e8defa /*{b-page-color}*/;
 	text-shadow: none;
 
 	margin: 0;
@@ -26,9 +26,9 @@ button
 
 .page
 {
-	background-color: 		#0f1422 /*{b-page-background-color}*/;
-	border-color:	 		#2b3753 /*{b-page-border}*/;
-	color: 					#f1f5fb /*{b-page-color}*/;
+	background-color: 		#120a22 /*{b-page-background-color}*/;
+	border-color:	 		#3a2666 /*{b-page-border}*/;
+	color: 					#e8defa /*{b-page-color}*/;
 	text-shadow: none;
 
 	padding: 0;
@@ -64,8 +64,8 @@ button
 	border-style: solid;
 	position: relative;
 
-	background-color: 		#182034 /*{b-bar-background-color}*/;
-	border-color:	 		#3db2e8 /*{b-bar-border}*/;
+	background-color: 		#1a0f30 /*{b-bar-background-color}*/;
+	border-color:	 		#ffd400 /*{b-bar-border}*/;
 	color: 					#fff /*{b-bar-color}*/;
 	text-shadow: none;
 	font-weight: 500;
@@ -92,7 +92,7 @@ h4.title
 {
 	font-size: 1em;
 	font-weight: 400;
-	color: #3db2e8;
+	color: #ffd400;
 	padding: .7em 0;
 }
 
@@ -120,8 +120,8 @@ h4.title
 {
 	font-size: 1.08em;
 	padding-bottom: .35em;
-	border-bottom: 1px solid #2b3753;
-	color: #6fd0ef;
+	border-bottom: 1px solid #3a2666;
+	color: #ff7ac8;
 }
 
 .content h3:first-child
@@ -132,7 +132,7 @@ h4.title
 .content p
 {
 	margin: .7em 0;
-	color: #d5dfee;
+	color: #d9cdf2;
 }
 
 .content ul,
@@ -145,7 +145,7 @@ h4.title
 .content li
 {
 	margin: .5em 0;
-	color: #d5dfee;
+	color: #d9cdf2;
 }
 
 .content li > ul,
@@ -162,24 +162,24 @@ h4.title
 
 .content em
 {
-	color: #9fd8ec;
+	color: #8fe9ff;
 	font-style: normal;
 }
 
 .content code
 {
-	background-color: #182034;
-	border: 1px solid #26304a;
+	background-color: #1a0f30;
+	border: 1px solid #2a1b47;
 	border-radius: 4px;
 	padding: .1em .4em;
 	font-family: "Roboto Mono", monospace;
 	font-size: .92em;
-	color: #f1f5fb;
+	color: #e8defa;
 }
 
 .link
 {
-	color: #4fc3f7;
+	color: #28e0ff;
 	font-weight: 500;
 	text-decoration: none;
 	border-bottom: 1px solid rgba(79, 195, 247, 0.4);
@@ -188,6 +188,6 @@ h4.title
 
 .link:active
 {
-	color: #81d4fa;
+	color: #8fe9ff;
 	border-bottom-color: rgba(129, 212, 250, 0.7);
 }

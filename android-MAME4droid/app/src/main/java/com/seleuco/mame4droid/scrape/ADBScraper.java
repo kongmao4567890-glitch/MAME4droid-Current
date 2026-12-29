@@ -363,7 +363,7 @@ public class ADBScraper implements IScraper {
 		if (url.endsWith("resize=0")) {
 			if (mm.getPrefsHelper().isScrapingResize())
 				url = url.replace("resize=0", "resize=300");
-		} else {
+		} else if (url.indexOf('?') >= 0) { // (without one the site says there is no such file)
 			if (mm.getPrefsHelper().isScrapingResize()) {
 				url += "&resize=300";
 			} else {

@@ -443,7 +443,8 @@ gles3_renderer::gles3_renderer(int width, int height, bool use_hdr_display, floa
 
 	m_quad_program = gl_utils::create_program(quad_vertex_shader, quad_frag_shader, {
         {0, "a_corner"}, {1, "i_p0p1"}, {2, "i_p2p3"},
-        {3, "i_uv0uv1"}, {4, "i_uv2uv3"}, {5, "i_color"}
+        {3, "i_uv0uv1"}, {4, "i_uv2uv3"}, {5, "i_color"},
+        {6, "i_color0"}, {7, "i_color1"}, {8, "i_color2"}, {9, "i_color3"}
     });
 
 	glUseProgram(m_quad_program);
@@ -454,7 +455,8 @@ gles3_renderer::gles3_renderer(int width, int height, bool use_hdr_display, floa
 	GLuint hdr_frag_shader = gl_utils::load_shader(hdr_frag_shader_src, GL_FRAGMENT_SHADER);
 	m_hdr_program = gl_utils::create_program(quad_vertex_shader, hdr_frag_shader, {
         {0, "a_corner"}, {1, "i_p0p1"}, {2, "i_p2p3"},
-        {3, "i_uv0uv1"}, {4, "i_uv2uv3"}, {5, "i_color"}
+        {3, "i_uv0uv1"}, {4, "i_uv2uv3"}, {5, "i_color"},
+        {6, "i_color0"}, {7, "i_color1"}, {8, "i_color2"}, {9, "i_color3"}
     });
 	glDeleteShader(hdr_frag_shader);
 	m_uniform_ortho_hdr = glGetUniformLocation(m_hdr_program, "u_ortho");
@@ -564,7 +566,10 @@ gles3_renderer::gles3_renderer(int width, int height, bool use_hdr_display, floa
     glVertexAttribPointer(4, 4, GL_FLOAT, GL_FALSE, stride, (void*)(12 * sizeof(float)));
     glVertexAttribPointer(5, 4, GL_FLOAT, GL_FALSE, stride, (void*)(16 * sizeof(float)));
 
-    for (int i = 1; i <= 5; i++) {
+    for (int i = 0; i < 4; i++)
+        glVertexAttribPointer(6 + i, 4, GL_UNSIGNED_BYTE, GL_TRUE, stride, (void*)(20 * sizeof(float) + i * sizeof(uint32_t)));
+
+    for (int i = 1; i <= 9; i++) {
         glEnableVertexAttribArray(i);
         glVertexAttribDivisor(i, 1); // Instancing instruction
     }
@@ -861,6 +866,7 @@ void gles3_renderer::sync_state(const render_primitive_list* primlist, bool in_m
         lp.has_corners = prim.has_corners;
         if (prim.has_corners)
             std::copy(std::begin(prim.corners), std::end(prim.corners), std::begin(lp.corners));
+        lp.mesh = prim.mesh;
         lp.flags = prim.flags;
         lp.width = prim.width;
         lp.texture = nullptr;
@@ -934,8 +940,31 @@ void gles3_renderer::push_quad(const float* verts, const float* uv, const render
         verts[4], verts[5], verts[6], verts[7],
         actual_uv[0], actual_uv[1], actual_uv[2], actual_uv[3],
         actual_uv[4], actual_uv[5], actual_uv[6], actual_uv[7],
-        color.r, color.g, color.b, color.a
+        color.r, color.g, color.b, color.a,
+        { 0xffffffffU, 0xffffffffU, 0xffffffffU, 0xffffffffU }
     });
+}
+
+void gles3_renderer::push_mesh(const render_mesh& mesh)
+{
+    // top left, bottom left, bottom right, top right
+    static constexpr int order[4] = { 0, 3, 2, 1 };
+    for (const render_mesh_quad& quad : mesh) {
+        if (m_batch_instances.size() >= 10000)
+            flush_batch();
+        instance_data& data = m_batch_instances.emplace_back();
+        float* const verts = &data.p0x;
+        float* const uv = &data.u0;
+        for (int i = 0; i < 4; i++) {
+            verts[2 * i] = quad.corners[2 * order[i]];
+            verts[2 * i + 1] = quad.corners[2 * order[i] + 1];
+            uv[2 * i] = quad.uv[2 * order[i]];
+            uv[2 * i + 1] = quad.uv[2 * order[i] + 1];
+            const rgb_t color = quad.colors[order[i]];
+            data.corner_colors[i] = color.r() | (color.g() << 8) | (color.b() << 16) | (uint32_t(color.a()) << 24);
+        }
+        data.r = data.g = data.b = data.a = 1.0f;
+    }
 }
 
 void gles3_renderer::flush_batch()
@@ -1954,6 +1983,11 @@ void gles3_renderer::process_line_primitive(const local_primitive& prim, bool is
 
 void gles3_renderer::process_quad_primitive(const local_primitive& prim, bool is_screen, int needed_blend)
 {
+    if (prim.mesh) {
+        push_mesh(*prim.mesh);
+        return;
+    }
+
     m_quad_verts[0] = prim.bounds.x0; m_quad_verts[1] = prim.bounds.y0;
     m_quad_verts[2] = prim.bounds.x0; m_quad_verts[3] = prim.bounds.y1;
     m_quad_verts[4] = prim.bounds.x1; m_quad_verts[5] = prim.bounds.y1;

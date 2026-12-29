@@ -1,4 +1,4 @@
-// license:BSD-3-Clause
+// license:GPL-3.0+
 // copyright-holders:Nicola Salmoria, Aaron Giles, Nathan Woods
 /***************************************************************************
 
@@ -30,8 +30,7 @@ constexpr float TALL_STRIP = 2.9F;
 constexpr float TALL_PICTURE = 0.62F;       // of the width, for a picture of the usual size
 constexpr int TALL_PICTURE_SIZE = 420;
 constexpr auto TALL_HOLD = std::chrono::milliseconds(450);
-constexpr float TALL_BESIDE = 0.44F;        // of the width, for the card beside the wall
-constexpr rgb_t TALL_STRIPE[] = { rgb_t(0xff, 0xb5, 0x12, 0x1b), rgb_t(0xff, 0xd8, 0xb5, 0x5b) };
+constexpr rgb_t TALL_STRIPE[] = { rgb_t(0xff, 0xff, 0xd4, 0x00), rgb_t(0xff, 0xff, 0x2f, 0xa8), rgb_t(0xff, 0x28, 0xe0, 0xff) }; // as the lights of an arcade
 
 constexpr rgb_t tall_fade(rgb_t color, float alpha)
 {
@@ -53,6 +52,18 @@ rgb_t tall_hsl(float hue, float s, float l)
 				return u8(255.0F * (l - (s * (std::min)(l, 1.0F - l) * (std::max)(-1.0F, (std::min)({ k - 3.0F, 9.0F - k, 1.0F })))) + 0.5F);
 			};
 	return rgb_t(0xff, at(0.0F), at(8.0F), at(4.0F));
+}
+
+// a name without what is said about the version after it
+std::string_view tall_short_name(std::string_view name)
+{
+	for (std::string_view const bracket : { std::string_view(" ("), std::string_view("\xef\xbc\x88") })
+	{
+		std::string_view::size_type const found(name.find(bracket));
+		if ((std::string_view::npos != found) && found)
+			name = name.substr(0, found);
+	}
+	return name;
 }
 
 // how wide a text is, in wide characters
@@ -117,12 +128,12 @@ static std::vector<std::u32string> tall_wrap(render_font &font, std::string_view
 
 static void tall_write(bitmap_argb32 &dest, render_font &font, std::u32string const &text, float x, float y, float size, rgb_t color)
 {
-	bitmap_argb32 glyph;
+	bitmap_argb32 glyph(int(size * 2.0F) + 8, int(size * 1.5F) + 8);
 	for (char32_t const ch : text)
 	{
 		rectangle bounds;
 		font.get_scaled_bitmap_and_bounds(glyph, size, 1.0F, ch, bounds);
-		if (glyph.valid())
+		if ((glyph.width() >= bounds.width()) && (glyph.height() >= bounds.height()))
 		{
 			int const left(int(x) + bounds.left()), top(int(y) + bounds.top());
 			for (int row = 0; (glyph.height() > row) && (bounds.height() > row); ++row)
@@ -155,7 +166,18 @@ void menu_select_launch::tall_draw_front(bitmap_argb32 &front, tall_box const &b
 	int const width(front.width()), height(front.height());
 	if (box.picture.valid())
 	{
-		render_resample_argb_bitmap_hq(front, const_cast<bitmap_argb32 &>(box.picture), render_color{ 1.0F, 1.0F, 1.0F, 1.0F }, true);
+		// the middle of it if it has about the shape of a cover, or else all of it over a dark and large one
+		bitmap_argb32 &picture(const_cast<bitmap_argb32 &>(box.picture));
+		float const slot(float(width) / float(height)), light((0.25F > std::abs((box.aspect / slot) - 1.0F)) ? 1.0F : 0.38F);
+		int const used_width((std::max)(int(float(picture.width()) * (std::min)(slot / box.aspect, 1.0F)), 1)), used_height((std::max)(int(float(picture.height()) * (std::min)(box.aspect / slot, 1.0F)), 1));
+		bitmap_argb32 middle(&picture.pix((picture.height() - used_height) / 2, (picture.width() - used_width) / 2), used_width, used_height, picture.rowpixels());
+		render_resample_argb_bitmap_hq(front, middle, render_color{ 1.0F, light, light, light }, true);
+		if (1.0F > light)
+		{
+			int const fit_width((std::max)((std::min)(width, int((float(height) * box.aspect) + 0.5F)), 1)), fit_height((std::max)((std::min)(height, int((float(width) / box.aspect) + 0.5F)), 1));
+			bitmap_argb32 fit(&front.pix((height - fit_height) / 2, (width - fit_width) / 2), fit_width, fit_height, front.rowpixels());
+			render_resample_argb_bitmap_hq(fit, picture, render_color{ 1.0F, 1.0F, 1.0F, 1.0F }, true);
+		}
 	}
 	else
 	{
@@ -233,7 +255,7 @@ void menu_select_launch::tall_draw_front(bitmap_argb32 &front, tall_box const &b
 	for (int y = height - stripe; height > y; ++y)
 	{
 		for (int x = 0; width > x; ++x)
-			front.pix(y, x) = (x < (width / 2)) ? TALL_STRIPE[0] : TALL_STRIPE[1];
+			front.pix(y, x) = TALL_STRIPE[(std::min)(x * 3 / width, 2)];
 	}
 }
 
@@ -483,10 +505,9 @@ void menu_select_launch::tall_lights(T &&callback)
 	if ((2 > ui().options().ui_motion()) || (6 > (colors.page_top.r() + colors.page_top.g() + colors.page_top.b())))
 		return; // (a black screen is meant to stay black)
 	float const now(tall_time()), wide(1.0F / x_aspect()), size((std::max)(wide, 0.55F)), strong(colors.dark ? 1.0F : 0.7F);
-	rgb_t const a(colors.accent), cool(a.b(), u8((a.r() + a.g()) / 2), u8((std::min)(a.r() + 38, 255)));
 	struct light { float x, y, dx, dy, speed, size, alpha; rgb_t color; };
 	light const lights[] = {
-			{ 0.22F, 0.16F, 0.24F, 0.08F, 0.16F, 0.62F, 0.20F, a }, { 0.84F, 0.52F, 0.20F, 0.16F, 0.11F, 0.56F, 0.17F, cool }, { 0.34F, 0.92F, 0.26F, 0.10F, 0.09F, 0.52F, 0.17F, colors.primary } };
+			{ 0.22F, 0.16F, 0.24F, 0.08F, 0.16F, 0.62F, 0.20F, colors.lights[0] }, { 0.84F, 0.52F, 0.20F, 0.16F, 0.11F, 0.56F, 0.17F, colors.lights[1] }, { 0.34F, 0.92F, 0.26F, 0.10F, 0.09F, 0.52F, 0.17F, colors.lights[2] } };
 	int n(0);
 	for (light const &l : lights)
 	{
@@ -804,7 +825,7 @@ auto menu_select_launch::tall_cover_of(game_driver const *driver, std::string_vi
 	if (added)
 	{
 		box.hash = hash;
-		box.name = name;
+		box.name = tall_short_name(name);
 		box.about = about;
 		box.font = ui().get_font();
 	}
@@ -814,29 +835,175 @@ auto menu_select_launch::tall_cover_of(game_driver const *driver, std::string_vi
 	return box;
 }
 
-void menu_select_launch::tall_set_cover(game_driver const &driver, bitmap_argb32 &source, bool whole)
+void menu_select_launch::tall_set_cover(game_driver const &driver, std::string_view name, bitmap_argb32 const &source, float aspect)
 {
-	// the middle of it, in the shape of a cover; flyers have about that
-	int crop_width(source.width()), crop_height(source.height());
-	if (whole && (crop_height > crop_width))
-		;
-	else if ((crop_width * 4) > (crop_height * 3))
-		crop_width = (std::max)(crop_height * 3 / 4, 1);
-	else
-		crop_height = (std::max)(crop_width * 4 / 3, 1);
-	int const left((source.width() - crop_width) / 2), top((source.height() - crop_height) / 2);
-
 	// flyers are often much larger than this needs
-	int const width((std::min)(crop_width, 360)), height(width * 4 / 3);
-	bitmap_argb32 cropped(crop_width, crop_height);
-	for (int y = 0; crop_height > y; ++y)
-		std::copy_n(&source.pix(top + y, left), crop_width, &cropped.pix(y));
-	tall_box &box(tall_cover_of(&driver, driver.type.fullname(), driver.year));
-	box.picture.allocate(width, height);
-	render_resample_argb_bitmap_hq(box.picture, cropped, render_color{ 1.0F, 1.0F, 1.0F, 1.0F }, true);
+	float const scale((std::min)(480.0F / float((std::max)(source.width(), source.height())), 1.0F));
+	tall_box &box(tall_cover_of(&driver, name, driver.year));
+	box.picture.allocate((std::max)(int(float(source.width()) * scale), 1), (std::max)(int(float(source.height()) * scale), 1));
+	render_resample_argb_bitmap_hq(box.picture, const_cast<bitmap_argb32 &>(source), render_color{ 1.0F, 1.0F, 1.0F, 1.0F }, true);
+	box.aspect = aspect;
 	m_t.old_textures.emplace_back(std::move(box.front)); // draw it again
 	box.front = make_tall_texture(&menu_select_launch::tall_render_front, &box);
 	box.looked = true;
+}
+
+// next to nothing on it: a black screen, some text
+static bool tall_nearly_one_color(bitmap_argb32 const &bitmap)
+{
+	std::vector<u32> counts(1 << 12);
+	u32 most(0), all(0);
+	for (int y = 0; bitmap.height() > y; ++y)
+	{
+		for (int x = 0; bitmap.width() > x; ++x, ++all)
+		{
+			u32 const p(bitmap.pix(y, x));
+			most = (std::max)(most, ++counts[((p >> 4) & 0x00f) | ((p >> 8) & 0x0f0) | ((p >> 12) & 0xf00)]);
+		}
+	}
+	return (u64(most) * 100) > (u64(all) * 93);
+}
+
+
+//-------------------------------------------------
+//  the title comes first and stands for some
+//  seconds, a game played by itself or a story
+//  follows; what comes before it, legal notices,
+//  has less on it or is soon gone
+//-------------------------------------------------
+
+bool menu_select_launch::title_picker::add(bitmap_rgb32 const &bitmap, int width, int height, double time)
+{
+	constexpr double BEGIN(8.0), END(40.0);     // the self test isn't it (seconds)
+	constexpr int LONG_ENOUGH(25), SOONER(60);  // 4 and 10 seconds, in steps of ten frames
+	if ((BEGIN > time) || ((time - last) < 0.16))
+		return false;
+	int const steps((0.0 > last) ? 1 : std::clamp(int(((time - last) * 6.0) + 0.5), 1, 12));
+	last = time;
+
+	// a small one to compare
+	constexpr int WIDTH(96), HEIGHT(72);
+	std::vector<u16> thumb(WIDTH * HEIGHT);
+	std::vector<u32> counts(1 << 12);
+	for (int y = 0; HEIGHT > y; ++y)
+	{
+		for (int x = 0; WIDTH > x; ++x)
+		{
+			rgb_t const p(bitmap.pix(((y * 2) + 1) * height / (2 * HEIGHT), ((x * 2) + 1) * width / (2 * WIDTH)));
+			thumb[(y * WIDTH) + x] = ((p.r() >> 3) << 11) | ((p.g() >> 2) << 5) | (p.b() >> 3);
+			++counts[((p.r() >> 4) << 8) | ((p.g() >> 4) << 4) | (p.b() >> 4)];
+		}
+	}
+	std::size_t differ(0);
+	for (std::size_t i = 0; current.size() > i; ++i)
+		differ += (current[i] != thumb[i]) ? 1 : 0;
+	if (!current.empty() && ((differ * 100) <= (thumb.size() * 12)))
+	{
+		// but for something blinking on it
+		current_length += steps;
+	}
+	else
+	{
+		// how much there is to see: 0 for one colour, about 1 for a few words on black, 3 and more for a scene
+		current = std::move(thumb);
+		current_length = 1;
+		current_worth = 0.0F;
+		for (u32 const count : counts)
+		{
+			if (count)
+				current_worth -= float(count) / float(WIDTH * HEIGHT) * std::log2(float(count) / float(WIDTH * HEIGHT));
+		}
+	}
+	seen += steps;
+	float const left(std::exp(-float(seen) / float(SOONER)));
+	float const worth((std::min)(current_worth, 1.0F) * float((std::min)(current_length, LONG_ENOUGH)) * left);
+	if ((0.25F <= current_worth) && (worth > best_worth))
+	{
+		best_worth = worth;
+		best.allocate(width, height);
+		for (int y = 0; height > y; ++y)
+		{
+			for (int x = 0; width > x; ++x)
+				best.pix(y, x) = bitmap.pix(y, x) | 0xff000000;
+		}
+	}
+	return (best_worth > (float(LONG_ENOUGH) * left)) || (END < time); // (nothing after it can be better)
+}
+
+// it is a cover from now on, also the next time
+void menu_select_launch::tall_keep_title(title_picker &picker, std::string_view name, bool show)
+{
+	if (!picker.driver || !picker.best.valid())
+		return;
+	if (show)
+		tall_set_cover(*picker.driver, name, picker.best, (picker.best.width() > picker.best.height()) ? (4.0F / 3.0F) : 0.75F);
+	tall_find_folders();
+	for (tall_folder const &folder : m_t.folders)
+	{
+		if (folder.own)
+		{
+			auto const bitmap(std::make_shared<bitmap_argb32>(std::move(picker.best)));
+			if (m_t.saving.valid())
+				m_t.saving.wait();
+			m_t.saving = std::async(
+					std::launch::async,
+					[path = folder.path, file_name = std::string(picker.driver->name) + ".png", bitmap] ()
+					{
+						emu_file file(path, OPEN_FLAG_WRITE | OPEN_FLAG_CREATE | OPEN_FLAG_CREATE_PATHS);
+						if (!file.open(file_name))
+							util::png_write_bitmap(file, nullptr, *bitmap, 0, nullptr);
+					});
+			break;
+		}
+	}
+	picker.driver = nullptr;
+}
+
+// the live preview of a game without a cover finds one for it
+void menu_select_launch::tall_watch(game_driver const &driver, std::string_view name)
+{
+	if (&driver != m_t.pictured)
+	{
+		tall_keep_title(m_t.picker, m_t.picker_name); // what the last one had so far
+		m_t.pictured = &driver;
+		m_t.picker = title_picker();
+		m_t.picker_name = name;
+		if (!tall_cover_of(&driver, name, driver.year).picture.valid())
+			m_t.picker.driver = &driver;
+	}
+	else if (m_t.picker.driver && m_cache.preview_width)
+	{
+		if (m_t.picker.add(m_cache.preview_bitmap(), m_cache.preview_width, m_cache.preview_height, preview::picture_time()))
+			tall_keep_title(m_t.picker, m_t.picker_name);
+	}
+}
+
+
+// covers and flyers, titles, those found here, and the last one taken while playing
+void menu_select_launch::tall_find_folders()
+{
+	if (m_t.looked_for_folders)
+		return;
+	m_t.looked_for_folders = true;
+	std::string first;
+	auto const add =
+			[this, &first] (char const *paths, bool screens)
+			{
+				path_iterator iterator(paths);
+				std::string path;
+				while (iterator.next(path))
+				{
+					if (first.empty())
+						first = path;
+					m_t.folders.emplace_back(tall_folder{ path, screens, false });
+				}
+			};
+	add(ui().options().value(OPTION_COVER_PATH), false);
+	add(ui().options().value(OPTION_FLYERS_PATH), false);
+	add(ui().options().value(OPTION_TITLES_PATH), true);
+	if (!first.empty())
+		m_t.folders.emplace_back(tall_folder{ util::path_concat(first, "from_games"), true, true });
+	add(machine().options().value(OPTION_SNAPSHOT_DIRECTORY), true);
 }
 
 void menu_select_launch::tall_look_for_covers()
@@ -844,27 +1011,7 @@ void menu_select_launch::tall_look_for_covers()
 	if (scrolling() || ((std::chrono::steady_clock::now() - m_t.scrolled_at) < std::chrono::milliseconds(200)))
 		return;
 
-	// which folders there are doesn't change while this is open
-	if (!m_t.looked_for_folders)
-	{
-		m_t.looked_for_folders = true;
-		for (char const *const name : { OPTION_COVER_PATH, static_cast<char const *>(OPTION_FLYERS_PATH), OPTION_TITLES_PATH })
-		{
-			std::string const paths(ui().options().value(name));
-			path_iterator iterator(paths);
-			std::string path;
-			while (iterator.next(path))
-			{
-				if (osd::directory::open(path) || !std::strcmp(OPTION_FLYERS_PATH, name))
-					m_t.folders.emplace_back(path);
-			}
-		}
-		{
-			std::string const path(machine().options().value(OPTION_SNAPSHOT_DIRECTORY));
-			if (auto const folder = osd::directory::open(path))
-				m_t.folders.emplace_back(path);
-		}
-	}
+	tall_find_folders();
 	if (m_t.folders.empty())
 		return;
 
@@ -881,24 +1028,33 @@ void menu_select_launch::tall_look_for_covers()
 	for (int i = m_t.first; m_t.last > i; ++i)
 	{
 		game_driver const *const driver(item_driver(i));
-		if (!driver)
-			continue;
-		tall_box &box(tall_cover_of(driver, item(i).text(), driver->year));
-		if (box.looked)
-			continue;
-		box.looked = true;
-		bitmap_argb32 bitmap;
-		for (std::string const &folder : m_t.folders)
-		{
-			emu_file file(folder, OPEN_FLAG_READ);
-			load_driver_image(bitmap, file, *driver);
-			if (bitmap.valid())
-				break;
-		}
-		if (bitmap.valid())
-			tall_set_cover(*driver, bitmap, true);
-		return;
+		if (driver && tall_look_for_cover(*driver, tall_cover_of(driver, item(i).text(), item(i).subtext().empty() ? driver->year : "")))
+			return;
 	}
+}
+
+// true if it wasn't done before
+bool menu_select_launch::tall_look_for_cover(game_driver const &driver, tall_box &box)
+{
+	if (box.looked)
+		return false;
+	box.looked = true;
+	tall_find_folders();
+	bitmap_argb32 bitmap;
+	for (tall_folder const &folder : m_t.folders)
+	{
+		emu_file file(folder.path, OPEN_FLAG_READ);
+		load_driver_image(bitmap, file, driver);
+		if (bitmap.valid() && !(folder.screens && tall_nearly_one_color(bitmap)))
+		{
+			// (screens are shown in the shape of a display)
+			float const aspect(!folder.screens ? (float(bitmap.width()) / float(bitmap.height())) : (bitmap.width() > bitmap.height()) ? (4.0F / 3.0F) : 0.75F);
+			tall_set_cover(driver, box.name, bitmap, aspect);
+			break;
+		}
+		bitmap.reset();
+	}
+	return true;
 }
 
 //-------------------------------------------------
@@ -926,7 +1082,7 @@ void menu_select_launch::place_tall()
 	// the card: over the systems, or beside them
 	m_t.card = show_right_panel() && (0 < m_available_items) && (0 > m_t.closed_for);
 	m_t.card_left = m_t.pad;
-	m_t.card_right = wide ? TALL_BESIDE : (1.0F - m_t.pad);
+	m_t.card_right = wide ? std::clamp(0.001F * float(ui().options().picture_size(false)), 0.28F, 0.62F) : (1.0F - m_t.pad);
 	float const full((m_t.card_right - m_t.card_left) / x_aspect());
 	float const usual((std::min)(TALL_PICTURE * full, 0.36F));
 	float top(below), left(m_t.pad);
@@ -1059,6 +1215,12 @@ void menu_select_launch::draw_tall(u32 flags)
 	m_cache.cache_toolbar(machine(), target(), 1.5F * line * x_aspect(), 1.5F * line);
 	place_tall();
 
+	// the phone went over to its other colours
+	if (!ui().options().ui_theme() && (m_t.system_dark != int(myosd_system_is_dark())))
+	{
+		m_t.system_dark = int(myosd_system_is_dark());
+		ui().choose_palette();
+	}
 	draw_background();
 	draw_tall_lights(2.0F);
 	draw_tall_dust(2.0F);
@@ -1127,7 +1289,7 @@ void menu_select_launch::draw_tall_bar(u32 flags)
 	bool const searching(!m_search.empty() && accept_search());
 	if (!searching)
 	{
-		icon(tall_state::VIEW, ui().options().list_wall() ? TOOLBAR_BITMAP_LIST : TOOLBAR_BITMAP_GRID);
+		icon(tall_state::REFRESH, TOOLBAR_BITMAP_REFRESH);
 		icon(tall_state::SKIN, TOOLBAR_BITMAP_PALETTE);
 		icon(tall_state::SEARCH, TOOLBAR_BITMAP_SEARCH);
 	}
@@ -1175,8 +1337,8 @@ void menu_select_launch::draw_tall_bar(u32 flags)
 	if (colors.flat)
 	{
 		float const y(bottom + (0.32F * line)), high((std::max)(0.1F * line, 2.0F / float(target_size().second)));
-		container().add_rect(0.0F, y, 0.5F, y + high, TALL_STRIPE[0], PRIMFLAG_BLENDMODE(BLENDMODE_NONE));
-		container().add_rect(0.5F, y, 1.0F, y + high, TALL_STRIPE[1], PRIMFLAG_BLENDMODE(BLENDMODE_NONE));
+		for (int i = 0; 3 > i; ++i)
+			container().add_rect(float(i) / 3.0F, y, float(i + 1) / 3.0F, y + high, TALL_STRIPE[i], PRIMFLAG_BLENDMODE(BLENDMODE_NONE));
 	}
 
 	// the tabs are as wide as their names
@@ -1394,39 +1556,8 @@ void menu_select_launch::draw_tall_card(u32 flags)
 	tall_text(title, text_left, middle - (1.05F * line), width, text_layout::text_justify::LEFT, UI_INK_COLOR, 1.02F * line);
 	tall_text(about, text_left, middle + (0.14F * line), width, text_layout::text_justify::LEFT, UI_DIM_COLOR, 0.82F * line);
 
-	// what it looks like now is a good cover, if there is no other; it isn't kept in a file
-	if (m_preview_live && !is_software && driver && (m_t.pictured != driver) && !(m_t.frame % 20) && ((std::chrono::steady_clock::now() - m_art_selected_at) > std::chrono::seconds(3)))
-	{
-		if (tall_cover_of(driver, title, driver->year).picture.valid())
-		{
-			m_t.pictured = driver;
-		}
-		else
-		{
-			bitmap_rgb32 &source(m_cache.preview_bitmap());
-			bitmap_argb32 copy(m_cache.preview_width, m_cache.preview_height);
-			for (int y = 0; copy.height() > y; ++y)
-			{
-				for (int column = 0; copy.width() > column; ++column)
-					copy.pix(y, column) = source.pix(y, column) | 0xff000000;
-			}
-			// (not while it is black, or shows a few lines of text)
-			int seen(0);
-			for (int y = 0; copy.height() > y; y += 4)
-			{
-				for (int column = 0; copy.width() > column; column += 4)
-				{
-					rgb_t const color(copy.pix(y, column));
-					seen += (96 < (color.r() + color.g() + color.b())) ? 1 : 0;
-				}
-			}
-			if ((seen * 16 * 5) > (copy.width() * copy.height()))
-			{
-				m_t.pictured = driver;
-				tall_set_cover(*driver, copy, false);
-			}
-		}
-	}
+	if (m_preview_live && !is_software && driver)
+		tall_watch(*driver, title);
 }
 
 
@@ -1486,7 +1617,7 @@ void menu_select_launch::draw_tall_items(u32 flags)
 			y0 += (1.0F - in) * 0.75F * line;
 			color = tall_fade(color, in);
 		}
-		tall_box &box(tall_cover_of(driver, entry.text(), driver ? driver->year : ""));
+		tall_box &box(tall_cover_of(driver, entry.text(), (driver && entry.subtext().empty()) ? driver->year : ""));
 
 		if (wall)
 		{
@@ -1547,7 +1678,7 @@ void menu_select_launch::draw_tall_items(u32 flags)
 			if (current)
 			{
 				float const pixel(1.0F / float(target_size().second));
-				for (float by = 0.26F * line; by > (0.12F * line); by -= pixel)
+				for (float by = 0.19F * line; by > (0.06F * line); by -= pixel)
 					ui().draw_round_frame(container(), x0 - (by * x_aspect()), y0 - by, x1 + (by * x_aspect()), y1 + by, tall_fade(UI_PRIMARY_COLOR, in), 0.45F);
 				float const badge(1.85F * line);
 				ui().draw_round_box(container(), x1 - inset - (badge * x_aspect()), y0 + inset_y, x1 - inset, y0 + inset_y + badge, UI_PRIMARY_COLOR, 10.0F);
@@ -1750,6 +1881,7 @@ std::tuple<int, bool, bool> menu_select_launch::tall_down(ui_event const &uievt)
 	{
 		m_pointer_action = pointer_action::TALL_PICTURE;
 		m_t.base_size = m_t.picture_bottom - m_t.card_top;
+		m_t.base_width = ui().options().picture_size(false);
 		m_t.base_topline = m_topline_datsview;
 		return std::make_tuple(IPT_INVALID, true, false);
 	}
@@ -1808,14 +1940,16 @@ std::tuple<int, bool, bool> menu_select_launch::tall_picture(ui_event const &uie
 		else if (released && h)
 			previous_info_view();
 	}
-	else if (!wide && (v || (m_t.resizing && !released)))
+	else if (v || (m_t.resizing && !released))
 	{
 		// make it larger or smaller
 		m_t.resizing = true;
-		float const usual((std::min)(TALL_PICTURE * (m_t.card_right - m_t.card_left) / x_aspect(), 0.36F));
-		int const size(std::clamp(int(float(TALL_PICTURE_SIZE) * (m_t.base_size + y - m_base_pointer.second) / usual), 200, 760));
-		if (6 < std::abs(size - ui().options().picture_size(true)))
-			ui().options().set_value(OPTION_PICTURE_SIZE_UPRIGHT, size, OPTION_PRIORITY_CMDLINE);
+		float const usual((std::min)(TALL_PICTURE * (m_t.card_right - m_t.card_left) / x_aspect(), 0.36F)), moved(y - m_base_pointer.second);
+		int const size(
+				wide ? std::clamp(m_t.base_width + int(moved * 600.0F), 280, 620) :
+				std::clamp(int(float(TALL_PICTURE_SIZE) * (m_t.base_size + moved) / usual), 200, 760));
+		if (6 < std::abs(size - ui().options().picture_size(!wide)))
+			ui().options().set_value(wide ? OPTION_PICTURE_SIZE_WIDE : OPTION_PICTURE_SIZE_UPRIGHT, size, OPTION_PRIORITY_CMDLINE);
 	}
 	else if (released && !m_t.resizing)
 	{
@@ -1828,13 +1962,13 @@ std::tuple<int, bool, bool> menu_select_launch::tall_picture(ui_event const &uie
 				previous_image_view();
 			key = IPT_CUSTOM;
 		}
-		else if (!wide)
+		else
 		{
 			// the next larger one of three sizes, or back to the smallest
-			static constexpr int SIZES[] = { 270, TALL_PICTURE_SIZE, 660 };
-			int const size(ui().options().picture_size(true));
-			auto const next(std::find_if(std::begin(SIZES), std::end(SIZES), [size] (int s) { return s > (size + 30); }));
-			ui().options().set_value(OPTION_PICTURE_SIZE_UPRIGHT, (std::end(SIZES) != next) ? *next : SIZES[0], OPTION_PRIORITY_CMDLINE);
+			int const sizes[] = { wide ? 330 : 270, wide ? 450 : TALL_PICTURE_SIZE, wide ? 580 : 660 };
+			int const size(ui().options().picture_size(!wide));
+			auto const next(std::find_if(std::begin(sizes), std::end(sizes), [size] (int s) { return s > (size + 30); }));
+			ui().options().set_value(wide ? OPTION_PICTURE_SIZE_WIDE : OPTION_PICTURE_SIZE_UPRIGHT, (std::end(sizes) != next) ? *next : sizes[0], OPTION_PRIORITY_CMDLINE);
 			ui().save_ui_options();
 		}
 	}
@@ -1980,10 +2114,8 @@ int menu_select_launch::tall_button(int what)
 		m_search.clear();
 		reset(reset_options::REMEMBER_REF);
 		break;
-	case tall_state::VIEW:
-		ui().options().set_value(OPTION_LIST_WALL, ui().options().list_wall() ? 0 : 1, OPTION_PRIORITY_CMDLINE);
-		ui().save_ui_options();
-		break;
+	case tall_state::REFRESH:
+		return m_is_swlist ? IPT_INVALID : IPT_UI_AUDIT;
 	case tall_state::SKIN:
 		tall_skins();
 		break;
@@ -2028,7 +2160,12 @@ int menu_select_launch::tall_button(int what)
 
 void menu_select_launch::tall_skins()
 {
-	menu::stack_push<tall_looks>(ui(), target());
+	show_looks(ui(), target());
+}
+
+void menu_select_launch::show_looks(mame_ui_manager &mui, render_target &target)
+{
+	menu::stack_push<tall_looks>(mui, target);
 }
 
 void menu_select_launch::animate_tall_wall()
@@ -2039,17 +2176,20 @@ void menu_select_launch::animate_tall_wall()
 void menu_select_launch::tall_more()
 {
 	std::vector<tall_actions::action> actions;
-	if (1 < m_available_items)
-	{
-		actions.emplace_back(
-				_("Pick One at Random"),
-				[this] ()
-				{
-					set_focus(focused_menu::MAIN);
-					set_selected_index(int(std::chrono::steady_clock::now().time_since_epoch().count() / 1000 % m_available_items));
-				});
-	}
+	if (!m_is_swlist)
+		actions.emplace_back(_("lucky", "Lucky Draw"), [this] () { tall_lucky(); });
+	actions.emplace_back(
+			ui().options().list_wall() ? _("selmenu-tall", "Show as a List") : _("selmenu-tall", "Show as a Wall of Covers"),
+			[this] ()
+			{
+				ui().options().set_value(OPTION_LIST_WALL, ui().options().list_wall() ? 0 : 1, OPTION_PRIORITY_CMDLINE);
+				ui().save_ui_options();
+				m_t.shown_selection = -1;
+				animate_tall_wall();
+			});
 	actions.emplace_back(show_right_panel() ? _("Hide the Preview") : _("Show the Preview"), [this] () { m_panels_status ^= HIDE_RIGHT_PANEL; });
+	if (!m_is_swlist && preview::available())
+		actions.emplace_back(_("cover-fill", "Find the Missing Covers"), [this] () { tall_fill_covers(); });
 	if (!m_is_swlist)
 	{
 		int done, total;

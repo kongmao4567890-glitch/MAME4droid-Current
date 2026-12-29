@@ -628,4 +628,8 @@
     <string name="np_chat_19">😎 言っとくけど、このゲームは得意だよ</string>
 	<string name="pref_list_hide_controller_title">ゲーム一覧で仮想パッドを隠す</string>
 	<string name="pref_list_hide_controller_summary">ゲーム一覧とメニューは直接タッチで操作し、画面全体を使います。仮想パッドはゲーム開始時に表示されます</string>
+    <string name="pref_download_covers_title">カバー画像をダウンロード</string>
+    <string name="pref_download_covers_summary">すべてのゲームのフライヤーまたはタイトル画面を探し、カバーの一覧に使います。進行状況はリストの上に表示されます。ROM ファイル名が Arcade Database（adb.arcadeitalia.net）に送信されます</string>
+    <string name="covers_started">ゲームのカバーをダウンロードしています。ROM ファイル名が Arcade Database（adb.arcadeitalia.net）に送信されます</string>
+    <string name="covers_no_connection">Arcade Database に接続できません。次回また探します</string>
 </resources>

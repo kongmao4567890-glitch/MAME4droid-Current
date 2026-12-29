@@ -1,15 +1,39 @@
 --- a/render.h
 +++ b/render.h
-@@ -240,6 +240,8 @@
+@@ -202,6 +202,22 @@
+ };
+ 
+ 
++// DAV HACK
++/// \brief One of many shapes that are drawn at once
++///
++/// Four corners from the top left one clockwise as x and y, where they are in the texture, and their
++/// colours.
++struct render_mesh_quad
++{
++	float   corners[8];
++	float   uv[8];
++	rgb_t   colors[4];
++};
++
++using render_mesh = std::vector<render_mesh_quad>;
++// END DAV HACK
++
++
+ // ======================> render_primitive
+ 
+ // render_primitive - a single low-level primitive for the rendering engine
+@@ -240,6 +256,9 @@
  	float               width = 0.0F;       // width (for line primitives)
  	render_texinfo      texture;            // texture info (for quad primitives)
  	render_quad_texuv   texcoords;          // texture coordinates (for quad primitives)
 +	bool                has_corners = false;// DAV HACK: it isn't a rectangle
 +	float               corners[8]{ };      // x and y: top left, top right, bottom right, bottom left
++	std::shared_ptr<render_mesh const> mesh; // or many shapes
  	render_container *  container = nullptr;// the render container we belong to
  
  private:
-@@ -373,6 +375,7 @@
+@@ -373,6 +392,7 @@
  // a render_container holds a list of items and an orientation for the entire collection
  class render_container
  {
@@ -17,7 +41,7 @@
  	friend class render_manager;
  	friend class render_target;
  
-@@ -415,11 +418,15 @@
+@@ -415,11 +435,16 @@
  	void set_user_settings(const user_settings &settings);
  
  	// empty the item list
@@ -31,10 +55,11 @@
 +	/// clockwise).  The size is that of the whole picture on the display if this showed all of it, and
 +	/// what it is scaled for if it can be.
 +	void add_shape(float const (&corners)[8], float const (&uv)[8], rgb_t argb, render_texture *texture, u32 flags, float width, float height);
++	void add_mesh(std::shared_ptr<render_mesh const> mesh, render_texture *texture, u32 flags, float width, float height);
  	void add_char(float x0, float y0, float height, float aspect, rgb_t argb, render_font &font, u16 ch);
  	void add_point(float x0, float y0, float diameter, rgb_t argb, u32 flags) { add_line(x0, y0, x0, y0, diameter, argb, flags); }
  	void add_rect(float x0, float y0, float x1, float y1, rgb_t argb, u32 flags) { add_quad(x0, y0, x1, y1, argb, nullptr, flags); }
-@@ -435,10 +442,11 @@
+@@ -435,10 +460,11 @@
  	class item
  	{
  		friend class render_container;
@@ -47,17 +72,17 @@
  
  		// getters
  		item *next() const { return m_next; }
-@@ -460,7 +468,9 @@
+@@ -460,7 +486,9 @@
  		u32                 m_internal;         // internal flags
  		float               m_width;            // width of the line (lines only)
  		render_texture *    m_texture;          // pointer to the source texture (quads only)
 +		int                 m_shape;            // DAV HACK: index of its corners, or -1 for a rectangle
  	};
-+	struct shape { float corners[8]; float uv[8]; float width, height; };
++	struct shape { float corners[8]; float uv[8]; float width, height; std::shared_ptr<render_mesh const> mesh; };
  
  	// generic screen overlay scaler
  	static void overlay_scale(bitmap_argb32 &dest, bitmap_argb32 &source, const rectangle &sbounds, void *param);
-@@ -473,6 +483,7 @@
+@@ -473,6 +501,7 @@
  
  	// internal state
  	render_manager &        m_manager;              // reference back to the owning manager

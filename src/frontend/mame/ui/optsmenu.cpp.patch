@@ -1,11 +1,12 @@
 --- a/optsmenu.cpp
 +++ b/optsmenu.cpp
-@@ -16,17 +16,21 @@
+@@ -16,17 +16,22 @@
  #include "ui/inputdevices.h"
  #include "ui/inputmap.h"
  #include "ui/miscmenu.h"
 +#include "ui/moptions.h"
  #include "ui/selector.h"
++#include "ui/selmenu.h" // DAV HACK
  #include "ui/sndmenu.h"
  #include "ui/submenu.h"
  #include "ui/ui.h"
@@ -22,7 +23,7 @@
  
  namespace ui {
  
-@@ -140,9 +144,13 @@
+@@ -140,9 +145,13 @@
  		mame_ui_manager &mui,
  		render_target &target,
  		machine_filter_data &filter_data,
@@ -37,7 +38,7 @@
  	, m_main_filter(filter_data.get_current_filter_type())
  {
  }
-@@ -171,6 +179,14 @@
+@@ -171,6 +180,14 @@
  
  void menu_game_options::populate()
  {
@@ -52,16 +53,22 @@
  	// set filter arrow
  	std::string fbuff;
  
-@@ -186,6 +202,26 @@
+@@ -186,6 +203,32 @@
  		item_append(name, active_filter.adjust_text(), active_filter.arrow_flags(), (void *)(FILTER_ADJUST));
  	}
  
 +	// DAV HACK
 +	int const rows(ui().options().list_rows(target().width() < target().height()));
 +	bool const group(ui().options().list_group_versions());
-+	item_append(_("Games per Screen"), std::to_string(rows), get_arrow_flags(4, 30, rows), (void *)(uintptr_t)LIST_ROWS);
-+	int const size(ui().options().picture_size(target().width() < target().height()) / 10);
-+	item_append(_("Picture Size"), string_format("%d%%", size), get_arrow_flags(15, 70, size), (void *)(uintptr_t)PICTURE_SIZE);
++	item_append(_("selmenu-tall", "Skins and Effects"), 0, (void *)(uintptr_t)LOOKS);
++	int const covers(std::clamp(ui().options().cover_size(), 0, 2));
++	if (ui().options().list_wall())
++		item_append(_("selmenu-tall", "Size of the Covers"), !covers ? _("selmenu-tall", "Small") : (1 == covers) ? _("selmenu-tall", "Medium") : _("selmenu-tall", "Large"), get_arrow_flags(0, 2, covers), (void *)(uintptr_t)COVER_SIZE);
++	else
++		item_append(_("Games per Screen"), std::to_string(rows), get_arrow_flags(4, 30, rows), (void *)(uintptr_t)LIST_ROWS);
++	bool const upright(target().width() < target().height());
++	int const usual(upright ? 420 : 450), size((ui().options().picture_size(upright) * 100 / usual));
++	item_append(_("Picture Size"), string_format("%d%%", size), get_arrow_flags((upright ? 200 : 280) * 100 / usual, (upright ? 760 : 620) * 100 / usual, size), (void *)(uintptr_t)PICTURE_SIZE);
 +	item_append(_("Other Versions of a Game"), group ? _("Ask When Starting") : _("Listed One by One"), group ? FLAG_LEFT_ARROW : FLAG_RIGHT_ARROW, (void *)(uintptr_t)LIST_VERSIONS);
 +	if (preview::available())
 +	{
@@ -79,7 +86,7 @@
  	item_append(menu_item_type::SEPARATOR);
  
  	// add options items
-@@ -256,6 +292,61 @@
+@@ -256,6 +299,72 @@
  					});
  		}
  		break;
@@ -97,11 +104,22 @@
 +		if (menu_event.iptkey == IPT_UI_SELECT)
 +			m_system_settings();
 +		break;
++	case LOOKS:
++		if (menu_event.iptkey == IPT_UI_SELECT)
++			menu_select_launch::show_looks(ui(), target());
++		break;
++	case COVER_SIZE:
++		if (menu_event.iptkey == IPT_UI_LEFT || menu_event.iptkey == IPT_UI_RIGHT)
++		{
++			ui().options().set_value(OPTION_COVER_SIZE, std::clamp(ui().options().cover_size() + ((menu_event.iptkey == IPT_UI_RIGHT) ? 1 : -1), 0, 2), OPTION_PRIORITY_CMDLINE);
++			changed = true;
++		}
++		break;
 +	case PICTURE_SIZE:
 +		if (menu_event.iptkey == IPT_UI_LEFT || menu_event.iptkey == IPT_UI_RIGHT)
 +		{
 +			bool const upright(target().width() < target().height());
-+			ui().options().set_picture_size(upright, ui().options().picture_size(upright) + ((menu_event.iptkey == IPT_UI_RIGHT) ? 30 : -30));
++			ui().options().set_value(upright ? OPTION_PICTURE_SIZE_UPRIGHT : OPTION_PICTURE_SIZE_WIDE, std::clamp(ui().options().picture_size(upright) + ((menu_event.iptkey == IPT_UI_RIGHT) ? 30 : -30), upright ? 200 : 280, upright ? 760 : 620), OPTION_PRIORITY_CMDLINE);
 +			changed = true;
 +		}
 +		break;

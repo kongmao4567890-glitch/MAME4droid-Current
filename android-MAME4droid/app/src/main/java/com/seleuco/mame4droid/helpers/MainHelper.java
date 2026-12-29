@@ -658,6 +658,10 @@ public class MainHelper {
             return;
         }
 
+        Emulator.setValue(Emulator.SYSTEM_DARK,
+                (mm.getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                        == android.content.res.Configuration.UI_MODE_NIGHT_YES ? 1 : 0);
+
         if (Emulator.isPortraitFull() != mm.getPrefsHelper().isPortraitFullscreen()) {
             mm.inflateViews();
         }
