@@ -1184,6 +1184,7 @@ names => names_zh
 [menu-main]
 Quick Settings => 常用设置
 [menu-quick]
+Quick Settings of Games => 游戏中的常用设置
 None => 未设置
 Save on Exit, Continue Next Time => 退出时自动保存，下次接着玩
 Saves the progress when you leave the game or the app, and goes on from there the next time.  To start from the beginning, turn this off or reset the game => 退出游戏或切换到其他应用时自动保存进度，下次进入直接接着玩。想从头开始时，关闭此项或重新启动游戏
@@ -1499,6 +1500,7 @@ Close => 完成
 Stop => 停止
 
 [effect]
+The picture behind this menu is an example.  For one game only, open this page during that game => 菜单后面是示例画面，设置对所有游戏有效。只想改某个游戏时，请在该游戏中打开此页
 HQ2X => hq2x
 Scale2X => Scale2x
 xBR => xBR 2 倍
@@ -1586,6 +1588,12 @@ Filters need the native renderer: App Options > Settings > Renderer and Shaders 
 None => 无
 
 [picture]
+Middle => 居中
+Left => 靠左
+Right => 靠右
+Top => 靠上
+Bottom => 靠下
+The picture behind this menu is an example.  For one game only, open this page during that game => 菜单后面是示例画面，设置对所有游戏有效。只想改某个游戏时，请在该游戏中打开此页
 Picture Size and Place => 画面大小和位置
 Adjust with a Finger => 用手指拖动调整
 Shape => 宽高比

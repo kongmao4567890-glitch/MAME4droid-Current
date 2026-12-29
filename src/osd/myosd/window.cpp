@@ -157,7 +157,9 @@ void myosd_window_info::update()
 
 	// check for a change in the min-size of render target *or* size of the vis screen
 	bool const host_change = min_width != m_host_width || min_height != m_host_height
-			|| vis_width != m_vis_width || vis_height != m_vis_height;
+			|| vis_width != m_vis_width || vis_height != m_vis_height
+			|| myosd_picture_placed != m_was_placed; // it may lay out the same size in another way
+	m_was_placed = myosd_picture_placed;
 	if (host_change) {
 		m_host_width = min_width;
 		m_host_height = min_height;

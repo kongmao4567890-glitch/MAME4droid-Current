@@ -120,7 +120,7 @@
  	ui::machine_info &machine_info() const { assert(m_machine_info); return *m_machine_info; }
  
  	// setters
-@@ -178,6 +251,45 @@
+@@ -178,6 +251,50 @@
  	// drawing boxes and text
  	void draw_outlined_box(render_container &container, float x0, float y0, float x1, float y1, rgb_t backcolor);
  	void draw_outlined_box(render_container &container, float x0, float y0, float x1, float y1, rgb_t fgcolor, rgb_t bgcolor);
@@ -143,9 +143,11 @@
 +	{
 +		int shape = 0;                  // number in PICTURE_SHAPES
 +		int ratio = 1333;               // width to height, thousandths, for a shape of one's own
-+		int size = 100;                 // percent
-+		int x = -1, y = -1;             // the middle in thousandths of the display, -1 for the usual place
-+		bool usual() const { return !shape && (100 == size) && (0 > x) && (0 > y); }
++		int size = 1000;                // thousandths of what fits
++		int x = 500, y = 500;           // from the left or upper edge to the other one, thousandths
++		int dx = 0, dy = 0;             // and away from there, thousandths of the display
++		bool usual() const { return *this == picture_setting{ 0, ratio }; }
++		void put(float left, float top, float width, float height, float all_width, float all_height);
 +		bool operator==(picture_setting const &) const = default;
 +	};
 +	struct picture_shape { int number; char const *name; int shape; float ratio; };
@@ -158,6 +160,9 @@
 +	bool picture_own() const { return m_picture_own; }
 +	void set_picture_own(bool own);
 +	void set_picture_adjusting(bool adjusting) { m_picture_adjusting = adjusting; }
++	bool in_game();
++	void set_sample(bool shown);    // menus over a picture that stands for a game, to see what they do
++	void draw_sample(render_target &target);
 +	void draw_gradient_box(render_container &container, float x0, float y0, float x1, float y1, rgb_t left, rgb_t right, float radius = 10.0F);
 +	void draw_round_frame(render_container &container, float x0, float y0, float x1, float y1, rgb_t color, float radius = 0.38F, float width = 1.0F);
 +	void draw_shadow(render_container &container, float x0, float y0, float x1, float y1, float radius = 0.38F);
@@ -166,7 +171,7 @@
  	void draw_textured_box(render_container &container, float x0, float y0, float x1, float y1, rgb_t backcolor, rgb_t linecolor, render_texture *texture = nullptr, uint32_t flags = PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
  	void draw_text(render_target &target, std::string_view buf, float x, float y);
  	void draw_text_full(render_target &target, std::string_view origs, float x, float y, float origwrapwidth, ui::text_layout::text_justify justify, ui::text_layout::word_wrapping wrap, draw_mode draw, rgb_t fgcolor, rgb_t bgcolor, float *totalwidth = nullptr, float *totalheight = nullptr);
-@@ -305,6 +417,7 @@
+@@ -305,6 +422,7 @@
  	osd_ticks_t             m_showfps_end;
  	bool                    m_show_profiler;
  	osd_ticks_t             m_popup_text_end;
@@ -174,13 +179,16 @@
  	osd_ticks_t             m_last_frame_update;
  	std::unique_ptr<uint8_t []> m_non_char_keys_down;
  
-@@ -312,7 +425,15 @@
+@@ -312,7 +430,18 @@
  	active_pointer_vector   m_active_pointers;
  	display_pointer_vector  m_display_pointers;
  	bitmap_argb32           m_mouse_bitmap;
 +	int                     m_cpu_overclock;
 +	std::string             m_picture_places[2];    // for this game only, upright and wide
 +	bool                    m_picture_own = false, m_picture_adjusting = false;
++	int                     m_sample_shown = 0;
++	bitmap_rgb32            m_sample_bitmap;
++	render_texture *        m_sample_texture = nullptr;
 +	int                     m_effect_values[EFFECT_VALUES]{ };
 +	bool                    m_effect_own = false;
  	render_texture *        m_mouse_arrow_texture;
@@ -190,7 +198,7 @@
  	bool                    m_pointers_changed;
  
  	ui_options              m_ui_options;
-@@ -348,6 +469,15 @@
+@@ -348,6 +477,15 @@
  	void decrease_frameskip();
  	void config_load_warnings(config_type cfg_type, config_level cfg_level, util::xml::data_node const *parentnode);
  	void config_save_warnings(config_type cfg_type, util::xml::data_node *parentnode);

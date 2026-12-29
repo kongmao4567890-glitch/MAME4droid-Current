@@ -111,18 +111,20 @@
  }
  
  
-@@ -393,6 +438,10 @@
+@@ -393,6 +438,12 @@
  	// free the mouse texture
  	machine().render().texture_free(m_mouse_arrow_texture);
  	m_mouse_arrow_texture = nullptr;
 +	machine().render().texture_free(m_corner_texture); // DAV HACK
 +	m_corner_texture = nullptr;
++	machine().render().texture_free(m_sample_texture);
++	m_sample_texture = nullptr;
 +	machine().render().texture_free(m_frame_texture);
 +	m_frame_texture = nullptr;
  
  	// free the font
  	m_font.reset();
-@@ -482,6 +531,331 @@
+@@ -482,6 +533,489 @@
  
  
  //-------------------------------------------------
@@ -133,8 +135,9 @@
 +void mame_ui_manager::refresh_colors()
 +{
 +	bool const running = &machine().system() != &GAME_NAME(___empty);
-+	m_ui_colors.refresh(options(), running);
-+	ui::text_layout::set_shadow(running && (options().menu_opacity() < 100));
++	bool const over_sample = 0 < m_sample_shown;
++	m_ui_colors.refresh(options(), running || over_sample);
++	ui::text_layout::set_shadow((running || (over_sample && (0x80 < m_ui_colors.text_color().g()))) && (options().menu_opacity() < 100));
 +}
 +
 +void mame_ui_manager::set_menu_opacity(int percent)
@@ -299,6 +302,8 @@
 +//  how large the picture of the game is, and where
 +//-------------------------------------------------
 +
++static constexpr int SAMPLE_WIDTH = 320, SAMPLE_HEIGHT = 224;
++
 +std::vector<mame_ui_manager::picture_shape> const &mame_ui_manager::picture_shapes()
 +{
 +	using place = render_picture_place;
@@ -326,6 +331,151 @@
 +	return result;
 +}
 +
++void mame_ui_manager::picture_setting::put(float left, float top, float width, float height, float all_width, float all_height)
++{
++	auto const axis =
++			[] (float at, float length, float all, int &align, int &offset)
++			{
++				// (one that takes all of it can't be moved between the edges)
++				float const free(all - length);
++				float const part((std::abs(free) > (0.04F * all)) ? std::clamp(at / free, 0.0F, 1.0F) : 0.5F);
++				align = int(std::round(part * 1000.0F));
++				offset = std::clamp(int(std::round((at - (part * free)) / all * 1000.0F)), -3000, 3000);
++			};
++	axis(left, width, all_width, x, dx);
++	axis(top, height, all_height, y, dy);
++}
++
++bool mame_ui_manager::in_game()
++{
++	return &machine().system() != &GAME_NAME(___empty);
++}
++
++void mame_ui_manager::set_sample(bool shown)
++{
++	m_sample_shown += shown ? 1 : -1;
++	refresh_colors();
++}
++
++// shown behind menus of the list that change the picture of games: the filter works on it, and a
++// sun that isn't round tells of its shape
++void mame_ui_manager::draw_sample(render_target &target)
++{
++	if (!m_sample_texture)
++	{
++		static constexpr char const *SHIP[] = {
++				"......WW......", "......WW......", ".....WBBW.....", ".....WBBW.....", "R....WBBW....R", "W...WWWWWW...W", "W..WWWWWWWW..W",
++				"W.WWWRWWRWWW.W", "WWWWWRWWRWWWWW", "WWW.WWWWWW.WWW", "WW...YWWY...WW", "W....YRRY....W", "......YY......" };
++		static constexpr char const *FOE[] = {
++				"..G......G..", "...G....G...", "..GGGGGGGG..", ".GGYGGGGYGG.", "GGGGGGGGGGGG", "G.GGGGGGGG.G", "G.G......G.G", "...GG..GG..." };
++		static constexpr u16 DIGITS[] = { 0x7b6f, 0x2492, 0x73e7, 0x73cf, 0x5bc9, 0x79cf, 0x79ef, 0x7249, 0x7bef, 0x7bcf };
++		m_sample_bitmap.allocate(SAMPLE_WIDTH, SAMPLE_HEIGHT);
++		auto const dot =
++				[this] (int x, int y, rgb_t color)
++				{
++					if ((0 <= x) && (0 <= y) && (SAMPLE_WIDTH > x) && (SAMPLE_HEIGHT > y))
++						m_sample_bitmap.pix(y, x) = color;
++				};
++		auto const mix = [] (rgb_t a, rgb_t b, int part, int all) { return rgb_t(a.r() + ((b.r() - a.r()) * part / all), a.g() + ((b.g() - a.g()) * part / all), a.b() + ((b.b() - a.b()) * part / all)); };
++		int const ground(168), middle(SAMPLE_WIDTH / 2);
++		for (int y = 0; SAMPLE_HEIGHT > y; ++y)
++		{
++			for (int x = 0; SAMPLE_WIDTH > x; ++x)
++			{
++				if (ground > y)
++				{
++					// (few colours and a pattern between them, like in those days)
++					int const step(std::min(((y + ((((x ^ y) & 1) != 0) ? 8 : 0)) * 8) / ground, 7));
++					dot(x, y, mix(rgb_t(0x10, 0x08, 0x38), rgb_t(0xb0, 0x30, 0x80), step, 7));
++				}
++				else
++				{
++					int const below(y - ground), across(((x - middle) * 64) / (below + 8));
++					bool const line(!(below % (3 + (below / 6))) || (((across % 48) + 48) % 48 < 4));
++					dot(x, y, line ? rgb_t(0x20, 0xd8, 0xe8) : rgb_t(0x18, 0x08, 0x30));
++				}
++			}
++		}
++		u32 seed(1942);
++		for (int i = 0; 90 > i; ++i)
++		{
++			seed = (seed * 1103515245U) + 12345U;
++			dot((seed >> 16) % SAMPLE_WIDTH, (seed >> 8) % 120, (i & 3) ? rgb_t(0xa0, 0xa0, 0xd0) : rgb_t::white());
++		}
++		// round if pixels are 14 to 15 wide, which they are on a 4:3 display
++		for (int y = -52; 52 >= y; ++y)
++		{
++			for (int x = -56; 56 >= x; ++x)
++			{
++				bool const gap((8 < y) && (((y - 8) % 11) > (9 - ((y - 8) / 8))));
++				if (((x * x * 52 * 52) + (y * y * 56 * 56) <= (52 * 52 * 56 * 56)) && !gap)
++					dot(middle + x, 104 + y, mix(rgb_t(0xff, 0xe0, 0x40), rgb_t(0xff, 0x40, 0x90), y + 52, 104));
++			}
++		}
++		auto const sprite =
++				[&dot] (auto const &rows, int left, int top, int scale)
++				{
++					for (int y = 0; int(std::size(rows)) > y; ++y)
++					{
++						for (int x = 0; rows[y][x]; ++x)
++						{
++							char const c(rows[y][x]);
++							rgb_t const color(('W' == c) ? rgb_t(0xf0, 0xf0, 0xf8) : ('B' == c) ? rgb_t(0x30, 0x70, 0xf0) : ('R' == c) ? rgb_t(0xf0, 0x30, 0x30) : ('Y' == c) ? rgb_t(0xff, 0xd0, 0x20) : rgb_t(0x40, 0xe0, 0x60));
++							for (int i = 0; ('.' != c) && ((scale * scale) > i); ++i)
++								dot(left + (x * scale) + (i % scale), top + (y * scale) + (i / scale), color);
++						}
++					}
++				};
++		for (int i = 0; 6 > i; ++i)
++			sprite(FOE, 26 + (i * 49), 34 + ((i & 1) * 10), 2);
++		sprite(SHIP, middle - 14, 176, 2);
++		for (int i = 0; 3 > i; ++i)
++		{
++			for (int y = 0; 8 > y; ++y)
++			{
++				dot(middle - 1, 160 - (i * 22) + y, rgb_t(0xff, 0xff, 0x80));
++				dot(middle, 160 - (i * 22) + y, rgb_t(0xff, 0xff, 0x80));
++			}
++		}
++		auto const number =
++				[&dot] (char const *text, int left, int top, rgb_t color)
++				{
++					for ( ; *text; ++text, left += 8)
++					{
++						for (int i = 0; 60 > i; ++i)
++						{
++							int const x((i % 6) / 2), y((i / 6) / 2);
++							if (BIT(DIGITS[*text - '0'], 14 - ((y * 3) + x)))
++								dot(left + (i % 6), top + (i / 6), color);
++						}
++					}
++				};
++		number("0012500", 14, 12, rgb_t::white());
++		number("0050000", middle - 28, 12, rgb_t(0xff, 0xe0, 0x40));
++		number("0008300", SAMPLE_WIDTH - 70, 12, rgb_t::white());
++		// its edges
++		for (int x = 0; SAMPLE_WIDTH > x; ++x)
++		{
++			for (int const y : { 0, 1, SAMPLE_HEIGHT - 2, SAMPLE_HEIGHT - 1 })
++				dot(x, y, ((x / 8) & 1) ? rgb_t(0xff, 0xd0, 0x20) : rgb_t(0xe0, 0x30, 0x60));
++		}
++		for (int y = 0; SAMPLE_HEIGHT > y; ++y)
++		{
++			for (int const x : { 0, 1, SAMPLE_WIDTH - 2, SAMPLE_WIDTH - 1 })
++				dot(x, y, ((y / 8) & 1) ? rgb_t(0xff, 0xd0, 0x20) : rgb_t(0xe0, 0x30, 0x60));
++		}
++		m_sample_texture = machine().render().texture_alloc();
++		m_sample_texture->set_bitmap(m_sample_bitmap, m_sample_bitmap.cliprect(), TEXFORMAT_RGB32);
++	}
++	float const width(target.width()), height(target.ui_height());
++	render_bounds const place(target.picture_bounds());
++	render_container &container(*target.ui_container());
++	container.add_rect(0.0F, 0.0F, 1.0F, 1.0F, rgb_t::black(), PRIMFLAG_BLENDMODE(BLENDMODE_NONE));
++	container.add_quad(
++			place.x0 / width, place.y0 / height, place.x1 / width, place.y1 / height,
++			rgb_t::white(), m_sample_texture, PRIMFLAG_BLENDMODE(BLENDMODE_NONE) | PRIMFLAG_SCREENTEX(1));
++}
++
 +bool mame_ui_manager::picture_upright()
 +{
 +	int width, height, home;
@@ -340,13 +490,15 @@
 +	bool const upright(picture_upright());
 +	std::string const text(m_picture_own ? m_picture_places[upright ? 0 : 1] : std::string(options().value(upright ? OPTION_PLACE_UPRIGHT : OPTION_PLACE_WIDE)));
 +	picture_setting result, read;
-+	if (5 == std::sscanf(text.c_str(), "%d,%d,%d,%d,%d", &read.shape, &read.ratio, &read.size, &read.x, &read.y))
++	if (7 == std::sscanf(text.c_str(), "%d,%d,%d,%d,%d,%d,%d", &read.shape, &read.ratio, &read.size, &read.x, &read.y, &read.dx, &read.dy))
 +	{
 +		result.shape = std::clamp(read.shape, 0, OWN_SHAPE);
 +		result.ratio = std::clamp(read.ratio, 300, 4000);
-+		result.size = std::clamp(read.size, 20, 400);
-+		result.x = std::clamp(read.x, -1, 1000);
-+		result.y = std::clamp(read.y, -1, 1000);
++		result.size = std::clamp(read.size, 200, 4000);
++		result.x = std::clamp(read.x, 0, 1000);
++		result.y = std::clamp(read.y, 0, 1000);
++		result.dx = std::clamp(read.dx, -3000, 3000);
++		result.dy = std::clamp(read.dy, -3000, 3000);
 +	}
 +	return result;
 +}
@@ -354,7 +506,7 @@
 +void mame_ui_manager::set_picture(picture_setting const &setting)
 +{
 +	bool const upright(picture_upright());
-+	std::string text(setting.usual() ? std::string() : util::string_format("%d,%d,%d,%d,%d", setting.shape, setting.ratio, setting.size, setting.x, setting.y));
++	std::string text(setting.usual() ? std::string() : util::string_format("%d,%d,%d,%d,%d,%d,%d", setting.shape, setting.ratio, setting.size, setting.x, setting.y, setting.dx, setting.dy));
 +	if (m_picture_own)
 +		m_picture_places[upright ? 0 : 1] = std::move(text);
 +	else
@@ -387,9 +539,17 @@
 +	}
 +	if (OWN_SHAPE == setting.shape)
 +		result.ratio = 0.001F * float(setting.ratio);
-+	result.size = 0.01F * float(setting.size);
-+	result.x = (0 > setting.x) ? -1.0F : (0.001F * float(setting.x));
-+	result.y = (0 > setting.y) ? -1.0F : (0.001F * float(setting.y));
++	result.size = 0.001F * float(setting.size);
++	result.x = 0.001F * float(setting.x);
++	result.y = 0.001F * float(setting.y);
++	result.dx = 0.001F * float(setting.dx);
++	result.dy = 0.001F * float(setting.dy);
++	if (!in_game())
++	{
++		result.home = 1.0F;
++		result.sample_width = SAMPLE_WIDTH;
++		result.sample_height = SAMPLE_HEIGHT;
++	}
 +	return result;
 +}
 +
@@ -454,7 +614,7 @@
  //  config_load_pointers - load pointer input
  //  settings
  //-------------------------------------------------
-@@ -657,7 +1031,7 @@
+@@ -657,7 +1191,7 @@
  	int const str = machine().options().seconds_to_run();
  	bool show_gameinfo = !machine().options().skip_gameinfo();
  	bool show_warnings = true;
@@ -463,7 +623,7 @@
  
  	// disable everything if we are using -str for 300 or fewer seconds, or if we're the empty driver,
  	// or if we are debugging, or if there's no mame window to send inputs to
-@@ -674,11 +1048,20 @@
+@@ -674,11 +1208,20 @@
  	std::string warning_text;
  	rgb_t warning_color;
  	bool config_menu = false;
@@ -486,7 +646,7 @@
  
  			auto &inp(machine().ui_input());
  			if (inp.pressed(IPT_UI_CANCEL))
-@@ -713,7 +1096,7 @@
+@@ -713,7 +1256,7 @@
  
  					case ui_event::type::POINTER_UPDATE:
  						// exit on primary button down
@@ -495,7 +655,7 @@
  							return HANDLER_CANCEL;
  						break;
  
-@@ -744,7 +1127,6 @@
+@@ -744,7 +1287,6 @@
  				warning_text = machine_info().game_info_string();
  			if (!warning_text.empty())
  			{
@@ -503,7 +663,7 @@
  				set_handler(ui_callback_type::MODAL, handler_callback_func(handler_messagebox_anykey));
  			}
  			break;
-@@ -815,10 +1197,15 @@
+@@ -815,10 +1357,15 @@
  					if (need_warning)
  						m_last_warning_time = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
  				}
@@ -520,7 +680,7 @@
  					set_handler(ui_callback_type::MODAL, handler_callback_func(handler_messagebox_anykey));
  					warning_color = machine_info().warnings_color();
  				}
-@@ -858,6 +1245,7 @@
+@@ -858,6 +1405,7 @@
  		if (m_handler_callback_type == ui_callback_type::MODAL)
  		{
  			config_menu = false;
@@ -528,7 +688,7 @@
  
  			// loop while we have a handler
  			while (m_handler_callback_type == ui_callback_type::MODAL && !machine().scheduled_event_pending() && !ui::menu::stack_has_special_main_menu(*this))
-@@ -879,6 +1267,33 @@
+@@ -879,6 +1427,33 @@
  	if (machine_info().has_warnings() && show_warnings && !machine().scheduled_event_pending())
  		m_last_launch_time = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
  
@@ -562,7 +722,7 @@
  	// if we're the empty driver, force the menus on
  	if (ui::menu::stack_has_special_main_menu(*this))
  	{
-@@ -912,7 +1327,7 @@
+@@ -912,7 +1487,7 @@
  void mame_ui_manager::set_startup_text(const char *text, bool force)
  {
  	// copy in the new text
@@ -571,7 +731,7 @@
  
  	// don't update more than 10 times per second
  	if (force || (osd_ticks() - m_last_frame_update) > (osd_ticks_per_second() / 10))
-@@ -925,8 +1340,330 @@
+@@ -925,8 +1500,329 @@
  //  render it; called by video.c
  //-------------------------------------------------
  
@@ -668,11 +828,10 @@
  bool mame_ui_manager::update_and_render(render_target &target)
  {
 +	// DAV HACK
-+	if (&machine().system() != &GAME_NAME(___empty))
 +	{
 +		picture_setting const setting(picture());
 +		render_picture_place place(picture_place(setting));
-+		place.active = m_picture_adjusting || !setting.usual();
++		place.active = in_game() && (m_picture_adjusting || !setting.usual());
 +		target.set_picture_place(place);
 +	}
 +	// END DAV HACK
@@ -902,7 +1061,7 @@
  	// always start clean
  	for (auto &target : machine().render().targets())
  	{
-@@ -965,8 +1702,10 @@
+@@ -965,8 +1861,10 @@
  	uint32_t const handler_result = m_handler_callback();
  
  	// display any popup messages
@@ -914,7 +1073,13 @@
  	else
  		m_popup_text_end = 0;
  
-@@ -1034,6 +1773,18 @@
+@@ -1029,11 +1927,23 @@
+ float mame_ui_manager::get_line_height(render_target &target, float scale)
+ {
+ 	int32_t const raw_font_pixel_height = get_font()->pixel_height();
+-	float target_pixel_height = target.height();
++	float target_pixel_height = target.ui_height();
+ 
  	// compute the font pixel height at the nominal size
  	float const one_to_one_line_height = float(raw_font_pixel_height) / target_pixel_height;
  
@@ -933,7 +1098,7 @@
  	// determine the scale factor
  	float scale_factor = target_font_height() * scale / one_to_one_line_height;
  
-@@ -1110,13 +1861,211 @@
+@@ -1110,15 +2020,213 @@
  
  void mame_ui_manager::draw_outlined_box(render_container &container, float x0, float y0, float x1, float y1, rgb_t fgcolor, rgb_t bgcolor)
  {
@@ -966,8 +1131,8 @@
 +static float frame_width(float radius)
 +{
 +	return (std::max)(std::round(radius * 0.09F), 1.0F);
- }
- 
++}
++
 +static void render_corner(bitmap_argb32 &dest, bitmap_argb32 &source, const rectangle &sbounds, void *param)
 +{
 +	for (int y = 0; dest.height() > y; ++y)
@@ -988,10 +1153,10 @@
 +			dest.pix(y, x) = rgb_t(u8(covered * 255.0F), 0xff, 0xff, 0xff);
 +		}
 +	}
-+}
-+
-+
-+//-------------------------------------------------
+ }
+ 
+ 
+ //-------------------------------------------------
 +//  box_corner - moves a box to whole pixels, so
 +//  that its parts meet; returns the size of the
 +//  corners and of a pixel
@@ -1000,7 +1165,7 @@
 +std::array<float, 4> mame_ui_manager::box_corner(float &x0, float &y0, float &x1, float &y1, float radius)
 +{
 +	render_target &target(machine().render().ui_target());
-+	float width(target.width()), height(target.height());
++	float width(target.width()), height(target.ui_height());
 +	if (target.orientation() & ORIENTATION_SWAP_XY)
 +		std::swap(width, height);
 +	auto const whole = [] (float value, float size) { return std::round(value * size) / size; };
@@ -1147,10 +1312,12 @@
 +}
 +// END DAV HACK
 +
- 
- //-------------------------------------------------
++
++//-------------------------------------------------
  //  draw_text - simple text renderer
-@@ -1726,6 +2675,24 @@
+ //-------------------------------------------------
+ 
+@@ -1726,6 +2834,24 @@
  		return 0;
  	}
  
@@ -1175,7 +1342,7 @@
  	// turn on menus if requested
  	if (inp.pressed(IPT_UI_MENU))
  	{
-@@ -1885,8 +2852,14 @@
+@@ -1885,8 +3011,14 @@
  		machine().video().set_fastforward(true);
  		show_fps_temp(0.5);
  	}
@@ -1192,7 +1359,7 @@
  
  	// update mute when unthrottled
  	if (m_unthrottle_mute)
-@@ -2293,7 +3266,12 @@
+@@ -2293,7 +3425,12 @@
  int32_t mame_ui_manager::slider_overclock(device_t &device, std::string *str, int32_t newval)
  {
  	if (newval != SLIDER_NOCHANGE)
@@ -1206,7 +1373,7 @@
  
  	int32_t curval = floor(device.clock_scale() * 1000.0 + 0.5);
  	if (str)
-@@ -2690,6 +3668,7 @@
+@@ -2690,6 +3827,7 @@
  {
  	// extract the text
  	messagebox_poptext = message;
@@ -1214,7 +1381,7 @@
  
  	// set a timer
  	m_popup_text_end = osd_ticks() + osd_ticks_per_second() * seconds;
-@@ -2720,6 +3699,59 @@
+@@ -2720,6 +3858,59 @@
  			osd_printf_error("**Error loading ui.ini**\n");
  		}
  	}
@@ -1274,7 +1441,7 @@
  }
  
  //-------------------------------------------------
-@@ -2859,10 +3891,12 @@
+@@ -2859,10 +4050,12 @@
  }
  
  
@@ -1289,7 +1456,7 @@
  	m_gfxviewer_bg_color = options.gfxviewer_bg_color();
  	m_unavailable_color = options.unavailable_color();
  	m_text_color = options.text_color();
-@@ -2877,4 +3911,126 @@
+@@ -2877,4 +4070,126 @@
  	m_mousedown_bg_color = options.mousedown_bg_color();
  	m_dipsw_color = options.dipsw_color();
  	m_slider_color = options.slider_color();

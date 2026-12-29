@@ -57,7 +57,7 @@
  
  	// add the item to the container
  	return m_itemlist.append(*newitem);
-@@ -1650,6 +1686,68 @@
+@@ -1650,6 +1686,75 @@
  }
  
  
@@ -78,6 +78,12 @@
 +	float aspect(current_view().effective_aspect());
 +	if (m_orientation & ORIENTATION_SWAP_XY)
 +		aspect = 1.0F / aspect;
++	if (0 < place.sample_width)
++	{
++		source_width = place.sample_width;
++		source_height = place.sample_height;
++		aspect = 4.0F / 3.0F;
++	}
 +	if (0.0F < m_pixel_aspect)
 +		aspect /= m_pixel_aspect;
 +	float const square(float(source_width) / float(source_height));
@@ -116,8 +122,9 @@
 +{
 +	std::pair<float, float> const fit(picture_fit(m_picture_place));
 +	float const width(std::max(std::round(fit.first * m_picture_place.size), 1.0F)), height(std::max(std::round(fit.second * m_picture_place.size), 1.0F));
-+	float const x(float(m_width) * ((0.0F > m_picture_place.x) ? 0.5F : m_picture_place.x)), y(float(m_height) * ((0.0F > m_picture_place.y) ? (0.5F * m_picture_place.home) : m_picture_place.y));
-+	float const left(std::round(x - (0.5F * width))), top(std::round(y - (0.5F * height)));
++	float const all_width(m_width), all_height(float(m_height) * m_picture_place.home);
++	float const left(std::round((m_picture_place.x * (all_width - width)) + (m_picture_place.dx * all_width)));
++	float const top(std::round((m_picture_place.y * (all_height - height)) + (m_picture_place.dy * all_height)));
 +	return render_bounds{ left, top, left + width, top + height };
 +}
 +// END DAV HACK
@@ -126,7 +133,7 @@
  //-------------------------------------------------
  //  get_primitives - return a list of primitives
  //  for a given render target
-@@ -1675,6 +1773,16 @@
+@@ -1675,6 +1780,16 @@
  	root_xform.yoffs = (float)(m_height - visheight) / 2;
  	root_xform.xscale = (float)viswidth;
  	root_xform.yscale = (float)visheight;
@@ -143,7 +150,25 @@
  	root_xform.color.r = root_xform.color.g = root_xform.color.b = root_xform.color.a = 1.0f;
  	root_xform.orientation = m_orientation;
  	root_xform.no_center = false;
-@@ -2611,6 +2719,58 @@
+@@ -1738,7 +1853,7 @@
+ 		ui_xform.xoffs = 0;
+ 		ui_xform.yoffs = 0;
+ 		ui_xform.xscale = (float) m_width;
+-		ui_xform.yscale = (float) m_height;
++		ui_xform.yscale = ui_height();
+ 		ui_xform.color.r = ui_xform.color.g = ui_xform.color.b = ui_xform.color.a = 1.0f;
+ 		ui_xform.orientation = m_orientation;
+ 		ui_xform.no_center = false;
+@@ -1769,7 +1884,7 @@
+ 	{
+ 		// this hit test went against the UI container
+ 		container_x = float(target_x) / m_width;
+-		container_y = float(target_y) / m_height;
++		container_y = float(target_y) / ui_height();
+ 		return (target_f.first >= 0.0f) && (target_f.first < 1.0f) && (target_f.second >= 0.0f) && (target_f.second < 1.0f);
+ 	}
+ 	else
+@@ -2611,6 +2726,58 @@
  				// normalize the bounds
  				normalize_bounds(prim->bounds);
  
@@ -202,7 +227,7 @@
  				// get the scaled bitmap and set the resulting palette
  				if (curitem.texture() != nullptr)
  				{
-@@ -2846,6 +3006,14 @@
+@@ -2846,6 +3013,14 @@
  
  std::pair<float, float> render_target::map_point_internal(s32 target_x, s32 target_y)
  {
@@ -217,3 +242,51 @@
  	// compute the visible width/height
  	s32 viswidth, visheight;
  	compute_visible_area(m_width, m_height, m_pixel_aspect, m_orientation, viswidth, visheight);
+@@ -2859,7 +3034,7 @@
+ 	if (!m_manager.machine().ui().is_menu_active())
+ 		return std::make_pair(float(target_x - root_xform.xoffs) / viswidth, float(target_y - root_xform.yoffs) / visheight);
+ 	else
+-		return std::make_pair(float(target_x) / m_width, float(target_y) / m_height);
++		return std::make_pair(float(target_x) / m_width, float(target_y) / ui_height());
+ }
+ 
+ 
+@@ -3317,10 +3492,24 @@
+ 				if (PRIMFLAG_GET_TEXFORMAT(prim.flags) == TEXFORMAT_ARGB32)
+ 					goto done;
+ 
+-				// if this quad can't be cleanly removed from the extents list, we're done
+-				if (!remove_clear_extent(prim.bounds))
++				// DAV HACK: these don't cover all of their bounds
++				if (prim.has_corners || prim.mesh)
+ 					goto done;
+ 
++				// if this quad can't be cleanly removed from the extents list, we're done
++				{
++					// (it may have removed a part before it finds that out, which would never be cleared then)
++					s32 const count(m_clear_extent_count);
++					std::copy_n(m_clear_extents, count, m_clear_extents_before);
++					if (!remove_clear_extent(prim.bounds))
++					{
++						std::copy_n(m_clear_extents_before, count, m_clear_extents);
++						m_clear_extent_count = count;
++						goto done;
++					}
++				}
++				// END DAV HACK
++
+ 				// change the blendmode on the first primitive to be NONE
+ 				if (PRIMFLAG_GET_BLENDMODE(prim.flags) == BLENDMODE_RGB_MULTIPLY)
+ 				{
+@@ -3495,9 +3684,9 @@
+ 	int const orient = orientation_add(target.orientation(), target.ui_container()->orientation());
+ 	float aspect;
+ 	if (!(orient & ORIENTATION_SWAP_XY))
+-		aspect = float(target.height()) / float(target.width());
++		aspect = target.ui_height() / float(target.width());
+ 	else
+-		aspect = float(target.width()) / float(target.height());
++		aspect = float(target.width()) / target.ui_height();
+ 
+ 	// if we have a valid pixel aspect, apply that and return
+ 	if (target.pixel_aspect() != 0.0F)

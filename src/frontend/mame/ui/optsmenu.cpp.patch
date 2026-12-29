@@ -38,7 +38,7 @@
  	, m_main_filter(filter_data.get_current_filter_type())
  {
  }
-@@ -171,6 +180,14 @@
+@@ -171,6 +180,21 @@
  
  void menu_game_options::populate()
  {
@@ -50,10 +50,17 @@
 +	}
 +	// END DAV HACK
 +
++	// DAV HACK: for all games
++	item_append(_("picture", "Picture Size and Place"), 0, (void *)(uintptr_t)GAME_PICTURE);
++	item_append(_("effect", "Display Filter"), 0, (void *)(uintptr_t)GAME_FILTER);
++	item_append(_("menu-quick", "Quick Settings of Games"), 0, (void *)(uintptr_t)GAME_QUICK);
++	item_append(menu_item_type::SEPARATOR);
++	// END DAV HACK
++
  	// set filter arrow
  	std::string fbuff;
  
-@@ -186,6 +203,32 @@
+@@ -186,6 +210,32 @@
  		item_append(name, active_filter.adjust_text(), active_filter.arrow_flags(), (void *)(FILTER_ADJUST));
  	}
  
@@ -86,7 +93,7 @@
  	item_append(menu_item_type::SEPARATOR);
  
  	// add options items
-@@ -256,6 +299,72 @@
+@@ -256,6 +306,84 @@
  					});
  		}
  		break;
@@ -103,6 +110,18 @@
 +	case SYSTEM_SETTINGS:
 +		if (menu_event.iptkey == IPT_UI_SELECT)
 +			m_system_settings();
++		break;
++	case GAME_PICTURE:
++		if (menu_event.iptkey == IPT_UI_SELECT)
++			menu::stack_push<menu_picture>(ui(), target());
++		break;
++	case GAME_FILTER:
++		if (menu_event.iptkey == IPT_UI_SELECT)
++			menu::stack_push<menu_effects>(ui(), target());
++		break;
++	case GAME_QUICK:
++		if (menu_event.iptkey == IPT_UI_SELECT)
++			menu::stack_push<menu_quick_settings>(ui(), target());
 +		break;
 +	case LOOKS:
 +		if (menu_event.iptkey == IPT_UI_SELECT)

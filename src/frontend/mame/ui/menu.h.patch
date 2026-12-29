@@ -19,9 +19,11 @@
  	float gutter_width() const { return m_gutter_width; }
  	float tb_border() const { return m_tb_border; }
  	float lr_border() const { return m_lr_border; }
-@@ -339,6 +342,11 @@
+@@ -338,7 +341,13 @@
+ 		return draw_text_box(begin, end, origx1, origx2, y1, y2, justify, wrap, scale, fgcolor, bgcolor, line_height());
  	}
  
++	void show_over_sample(); // DAV HACK: outside a game, a picture stands for one behind this menu
  	void draw_background();
 +	void draw_background_top(float bottom); // DAV HACK: over what is partly scrolled out below it
 +	static rgb_t background_color_at(float x, float y) { return widgets_manager::backdrop_color(x, y); }
@@ -31,7 +33,7 @@
  
  	// draw additional menu content
  	virtual void recompute_metrics(uint32_t width, uint32_t height, float aspect);
-@@ -361,6 +369,9 @@
+@@ -361,6 +370,9 @@
  	virtual bool handle_events(uint32_t flags, event &ev);
  	virtual bool handle_keys(uint32_t flags, int &iptkey);
  	virtual bool custom_ui_back();
@@ -41,7 +43,7 @@
  	virtual std::tuple<int, bool, bool> custom_pointer_updated(bool changed, ui_event const &uievt);
  	virtual bool custom_mouse_scroll(int lines);
  
-@@ -550,6 +561,11 @@
+@@ -550,6 +562,11 @@
  	std::pair<uint32_t, uint32_t> m_last_size;      // pixel size of UI container when metrics were computed
  	float                   m_last_aspect;          // aspect ratio of UI container when metrics were computed
  	float                   m_line_height;
@@ -53,7 +55,7 @@
  	float                   m_gutter_width;
  	float                   m_tb_border;
  	float                   m_lr_border;
-@@ -567,6 +583,9 @@
+@@ -567,6 +584,9 @@
  	bool                    m_show_down_arrow;      // are we showing the "scroll down" arrow?
  	bool                    m_items_drawn;          // have we drawn the items at least once?
  
@@ -63,3 +65,11 @@
  	track_pointer           m_pointer_state;        // tracking state for currently active pointer
  	std::pair<float, float> m_pointer_down;         // start location of tracked pointer action
  	std::pair<float, float> m_pointer_updated;      // location where pointer tracking was updated
+@@ -577,6 +597,7 @@
+ 	uint32_t                m_process_flags;        // event processing options
+ 	int                     m_selected;             // which item is selected
+ 	bool                    m_special_main_menu;    // true if no real emulation running under the menu
++	bool                    m_over_sample = false; // DAV HACK
+ 	bool                    m_one_shot;             // true for menus outside the normal stack
+ 	bool                    m_needs_prev_menu_item; // true to automatically create item to dismiss menu
+ 	bool                    m_active;               // whether the menu is currently visible and topmost

@@ -54,6 +54,7 @@ private:
 	int m_min_width, m_min_height;      // of what is drawn
 	int m_host_width, m_host_height;    // what the host has been told
 	int m_vis_width, m_vis_height;
+	int m_was_placed = 0;
 
 	//screen rect lookup state (see update())
 	bool m_screen_rect_in_game = false;
