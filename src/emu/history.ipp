@@ -64,6 +64,9 @@ void state_history::work()
 	double const since(m_states.empty() ? m_interval : (now - m_last).as_double());
 	if ((0.0 >= m_back) && (0.0 <= since) && (m_interval > since))
 		return;
+	if ((now >= m_tried) && ((now - m_tried).as_double() < 0.005))
+		return;
+	m_tried = now;
 	if (!m_machine.scheduler().can_save())
 		return; // a little later
 

@@ -64,7 +64,7 @@ private:
 	int m_possible = -1;
 	std::size_t m_count = 0;
 	double m_interval = 1.0, m_back = 0.0;
-	attotime m_last;
+	attotime m_last, m_tried = attotime::never;
 	std::deque<std::unique_ptr<ram_state> > m_states;       // the oldest first
 	std::unique_ptr<ram_state> m_spare;
 };
