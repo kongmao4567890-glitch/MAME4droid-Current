@@ -93,7 +93,7 @@
  	rgb_t m_gfxviewer_bg_color;
  	rgb_t m_unavailable_color;
  	rgb_t m_text_color;
-@@ -152,6 +205,26 @@
+@@ -152,6 +205,29 @@
  	bool single_step() const { return m_single_step; }
  	ui_options &options() { return m_ui_options; }
  	ui_colors &colors() { return m_ui_colors; }
@@ -114,13 +114,16 @@
 +	std::vector<std::pair<int, std::string> > rapid_fire_buttons() const;
 +	bool keep_progress() const;
 +	void set_keep_progress(bool keep);
++	int volume() const; // of this system, in percent
++	void set_volume(int percent);
++	void set_level_volume(bool level);
 +	int rapid_fire(int button) const;                   // frames from one press to the next, or 0
 +	void set_rapid_fire(int button, int frames);
 +	device_t *overclocked_cpu();
  	ui::machine_info &machine_info() const { assert(m_machine_info); return *m_machine_info; }
  
  	// setters
-@@ -178,6 +251,53 @@
+@@ -178,6 +254,53 @@
  	// drawing boxes and text
  	void draw_outlined_box(render_container &container, float x0, float y0, float x1, float y1, rgb_t backcolor);
  	void draw_outlined_box(render_container &container, float x0, float y0, float x1, float y1, rgb_t fgcolor, rgb_t bgcolor);
@@ -174,7 +177,7 @@
  	void draw_textured_box(render_container &container, float x0, float y0, float x1, float y1, rgb_t backcolor, rgb_t linecolor, render_texture *texture = nullptr, uint32_t flags = PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
  	void draw_text(render_target &target, std::string_view buf, float x, float y);
  	void draw_text_full(render_target &target, std::string_view origs, float x, float y, float origwrapwidth, ui::text_layout::text_justify justify, ui::text_layout::word_wrapping wrap, draw_mode draw, rgb_t fgcolor, rgb_t bgcolor, float *totalwidth = nullptr, float *totalheight = nullptr);
-@@ -305,6 +425,7 @@
+@@ -305,6 +428,7 @@
  	osd_ticks_t             m_showfps_end;
  	bool                    m_show_profiler;
  	osd_ticks_t             m_popup_text_end;
@@ -182,7 +185,7 @@
  	osd_ticks_t             m_last_frame_update;
  	std::unique_ptr<uint8_t []> m_non_char_keys_down;
  
-@@ -312,7 +433,17 @@
+@@ -312,7 +436,17 @@
  	active_pointer_vector   m_active_pointers;
  	display_pointer_vector  m_display_pointers;
  	bitmap_argb32           m_mouse_bitmap;
@@ -200,7 +203,7 @@
  	bool                    m_pointers_changed;
  
  	ui_options              m_ui_options;
-@@ -348,6 +479,15 @@
+@@ -348,6 +482,15 @@
  	void decrease_frameskip();
  	void config_load_warnings(config_type cfg_type, config_level cfg_level, util::xml::data_node const *parentnode);
  	void config_save_warnings(config_type cfg_type, util::xml::data_node *parentnode);

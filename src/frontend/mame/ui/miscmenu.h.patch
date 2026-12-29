@@ -9,7 +9,7 @@
  
  namespace ui {
  
-@@ -37,6 +39,173 @@
+@@ -37,6 +39,176 @@
  	virtual bool handle(event const *ev) override;
  };
  
@@ -28,10 +28,13 @@
 +	virtual void custom_render(uint32_t flags, void *selectedref, float top, float bottom, float x1, float y1, float x2, float y2) override;
 +
 +private:
-+	enum : unsigned { OPACITY = 1, PAUSE, PROGRESS, RAPID_FIRE, CPU_SYSTEM, CPU_ALL, FAST, SPEED };
++	enum : unsigned { OPACITY = 1, PAUSE, PROGRESS, RAPID_FIRE, CPU_SYSTEM, CPU_ALL, FAST, SPEED, VOLUME, LEVEL };
 +
++	virtual void menu_deactivated() override;
 +	virtual void populate() override;
 +	virtual bool handle(event const *ev) override;
++
++	bool m_changed = false;
 +};
 +
 +//-------------------------------------------------
@@ -183,7 +186,7 @@
  class menu_bookkeeping : public menu_textbox
  {
  public:
-@@ -145,7 +314,8 @@
+@@ -145,7 +317,8 @@
  		CONTROLLER,
  		BIOS,
  		ADVANCED,

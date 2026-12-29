@@ -1,0 +1,84 @@
+--- a/sound.cpp
++++ b/sound.cpp
+@@ -1020,6 +1020,45 @@
+ 	}
+ }
+ 
++// DAV HACK
++void sound_manager::level_outputs()
++{
++	// what each channel of the outputs gets
++	m_level_outputs.clear();
++	int samples(-1);
++	std::size_t used(0);
++	std::array<std::pair<u32, u32>, 16> known;
++	for(const auto &step : m_output_mixing_steps) {
++		if(step.m_mode == mixing_step::CLEAR)
++			continue;
++		const auto &buffer = m_speakers[step.m_device_index].m_effects.back().m_buffer;
++		const std::pair<u32, u32> key(step.m_osd_index, step.m_osd_channel);
++		auto found = std::find(known.begin(), known.begin() + used, key);
++		if(found == (known.begin() + used)) {
++			if(used == known.size())
++				continue;
++			known[used++] = key;
++			m_level_outputs.emplace_back();
++		}
++		m_level_outputs[found - known.begin()].emplace_back(buffer.ptrs(step.m_device_channel, 0), step.m_linear_volume);
++		const int available = buffer.available_samples();
++		samples = (samples < 0) ? available : std::min(samples, available);
++	}
++	const float *gains = m_leveler.process(m_level_outputs, samples, machine().sample_rate(), m_master_gain);
++	if(!gains)
++		return;
++	for(auto &speaker : m_speakers) {
++		auto &buffer = speaker.m_effects.back().m_buffer;
++		const int count = std::min<int>(samples, buffer.available_samples());
++		for(int channel = 0; channel != buffer.channels(); channel++) {
++			sample_t *data = const_cast<sample_t *>(buffer.ptrs(channel, 0));
++			for(int sample = 0; sample != count; sample++)
++				data[sample] *= gains[sample];
++		}
++	}
++}
++// END DAV HACK
++
+ void sound_manager::run_effects()
+ {
+ #ifndef SOUND_DISABLE_THREADING
+@@ -1092,6 +1131,8 @@
+ 				source.sync();
+ 			}
+ 
++		level_outputs(); // DAV HACK
++
+ 		// Apply the mixing steps
+ 		for(const auto &step : m_output_mixing_steps) {
+ 			if(step.m_mode == mixing_step::CLEAR)
+@@ -1371,6 +1412,11 @@
+ 				m_master_gain = lv_node->get_attribute_float("gain", 1.0);
+ 		}
+ 
++		// DAV HACK
++		if(const util::xml::data_node *loud_node = parentnode->get_child("loudness"); loud_node)
++			m_leveler.set_learned(loud_node->get_attribute_float("level", 0.0), loud_node->get_attribute_float("seconds", 0.0));
++		// END DAV HACK
++
+ 		for(const util::xml::data_node *lv_node = parentnode->get_child("device_volume"); lv_node != nullptr; lv_node = lv_node->get_next_sibling("device_volume")) {
+ 			std::string device_tag = lv_node->get_attribute_string("device", "");
+ 			device_sound_interface *intf = dynamic_cast<device_sound_interface *>(m_machine.root_device().subdevice(device_tag));
+@@ -1470,6 +1516,14 @@
+ 			util::xml::data_node *const lv_node = parentnode->add_child("master_volume", nullptr);
+ 			lv_node->set_attribute_float("gain", m_master_gain);
+ 		}
++
++		// DAV HACK
++		if(const auto [level, seconds] = m_leveler.learned(); seconds >= 5) {
++			util::xml::data_node *const loud_node = parentnode->add_child("loudness", nullptr);
++			loud_node->set_attribute_float("level", level);
++			loud_node->set_attribute_float("seconds", seconds);
++		}
++		// END DAV HACK
+ 		for(device_sound_interface &snd : sound_interface_enumerator(m_machine.root_device())) {
+ 			// Don't add microphones, speakers or devices without outputs
+ 			if(dynamic_cast<sound_io_device *>(&snd) || !snd.outputs())

@@ -1,6 +1,6 @@
 --- a/miscmenu.cpp
 +++ b/miscmenu.cpp
-@@ -13,10 +13,14 @@
+@@ -13,18 +13,24 @@
  
  #include "ui/inifile.h"
  #include "ui/selector.h"
@@ -15,15 +15,17 @@
  #include "infoxml.h"
  #include "mame.h"
  
-@@ -25,6 +29,7 @@
+ #include "mameopts.h"
+ #include "pluginopts.h"
  #include "dinetwork.h"
++#include "config.h" // DAV HACK
  #include "drivenum.h"
  #include "fileio.h"
 +#include "ipspatch.h"
  #include "romload.h"
  #include "uiinput.h"
  
-@@ -41,6 +46,11 @@
+@@ -41,6 +47,11 @@
  #include <locale>
  
  
@@ -35,7 +37,7 @@
  namespace ui {
  
  /***************************************************************************
-@@ -48,6 +58,1358 @@
+@@ -48,6 +59,1392 @@
  ***************************************************************************/
  
  /*-------------------------------------------------
@@ -53,6 +55,13 @@
 +	ui().save_ui_options();
 +}
 +
++// what belongs to this system is kept at once, and not only when it is left
++void menu_quick_settings::menu_deactivated()
++{
++	if (std::exchange(m_changed, false) && ui().in_game())
++		machine().configuration().save_settings();
++}
++
 +void menu_quick_settings::recompute_metrics(uint32_t width, uint32_t height, float aspect)
 +{
 +	menu::recompute_metrics(width, height, aspect);
@@ -68,6 +77,8 @@
 +	case PAUSE:         help = _("menu-quick", "Stop the game while a menu is open"); break;
 +	case PROGRESS:      help = _("menu-quick", "Saves the progress when you leave the game or the app, and goes on from there the next time.  To start from the beginning, turn this off or reset the game"); break;
 +	case RAPID_FIRE:    help = _("menu-quick", "Buttons that fire again and again while you hold them"); break;
++	case VOLUME:        help = _("menu-quick", "How loud this game is.  100 is what it has by itself"); break;
++	case LEVEL:         help = _("menu-quick", "Makes quiet games louder and loud ones softer, so that all sound about the same.  How loud a game is gets learned in the first minutes and is remembered"); break;
 +	case CPU_SYSTEM:    help = _("menu-quick", "Main CPU speed of this game only.  Go left past the lowest value to use the one for all games.  Higher values cure slowdown in the original game but need a faster phone"); break;
 +	case CPU_ALL:       help = _("menu-quick", "Main CPU speed of every game without a setting of its own.  Set it back to 100 if games run wrong"); break;
 +	case FAST:          help = _("menu-quick", "Run as fast as the phone can, to skip long scenes"); break;
@@ -88,6 +99,15 @@
 +		auto const count(std::count_if(buttons.begin(), buttons.end(), [this] (auto const &button) { return 0 != ui().rapid_fire(button.first); }));
 +		item_append(_("menu-quick", "Rapid Fire"), count ? string_format(_("menu-quick", "%1$d buttons"), int(count)) : std::string(_("menu-quick", "None")), 0, (void *)RAPID_FIRE);
 +	}
++	item_append(menu_item_type::SEPARATOR);
++
++	// how loud it is
++	if (ui().in_game())
++	{
++		int const volume(ui().volume());
++		item_append(_("menu-quick", "Volume (This Game)"), string_format("%d%%", volume), get_arrow_flags(0, 400, volume), (void *)VOLUME);
++	}
++	item_append_on_off(_("menu-quick", "Same Volume for All Games"), ui().options().level_volume(), 0, (void *)LEVEL);
 +	item_append(menu_item_type::SEPARATOR);
 +
 +	int const opacity(ui().menu_opacity());
@@ -134,6 +154,21 @@
 +	case PROGRESS:
 +		ui().set_keep_progress(!clear && !ui().keep_progress());
 +		break;
++	case VOLUME:
++		if (clear)
++		{
++			ui().set_volume(100);
++		}
++		else if (step)
++		{
++			// in tens, and larger steps where those are hardly heard
++			int const now(ui().volume()), by((200 > (now + ((0 > step) ? -1 : 0))) ? 10 : 25);
++			ui().set_volume((0 < step) ? ((now / by) + 1) * by : ((now + by - 1) / by - 1) * by);
++		}
++		break;
++	case LEVEL:
++		ui().set_level_volume(clear || !ui().options().level_volume());
++		break;
 +	case RAPID_FIRE:
 +		if (IPT_UI_SELECT == ev->iptkey)
 +			menu::stack_push<menu_rapid_fire>(ui(), target());
@@ -161,6 +196,7 @@
 +		ui().set_show_fps(!clear && !ui().show_fps());
 +		break;
 +	}
++	m_changed = true;
 +	reset(reset_options::REMEMBER_REF);
 +	return false;
 +}
@@ -1394,7 +1430,7 @@
      menu_bios_selection - populates the main
      bios selection menu
  -------------------------------------------------*/
-@@ -836,6 +2198,9 @@
+@@ -836,6 +2233,9 @@
  				if (ev->iptkey == IPT_UI_SELECT)
  					menu::stack_push<submenu>(ui(), target(), submenu::control_options(), m_sys.driver, &m_opts);
  				break;
@@ -1404,7 +1440,7 @@
  			case ADVANCED:
  				if (ev->iptkey == IPT_UI_SELECT)
  					menu::stack_push<submenu>(ui(), target(), submenu::advanced_options(), m_sys.driver, &m_opts);
-@@ -876,6 +2241,7 @@
+@@ -876,6 +2276,7 @@
  	item_append(_(submenu::advanced_options()[0].description), 0, (void *)(uintptr_t)ADVANCED);
  	item_append(_(submenu::video_options()[0].description), 0, (void *)(uintptr_t)VIDEO);
  	item_append(_(submenu::control_options()[0].description), 0, (void *)(uintptr_t)CONTROLLER);
@@ -1412,7 +1448,7 @@
  	item_append(menu_item_type::SEPARATOR);
  
  	if (!m_want_favorite)
-@@ -990,7 +2356,7 @@
+@@ -990,7 +2391,7 @@
  		{
  			first = false;
  			bool const enabled = p.m_start;

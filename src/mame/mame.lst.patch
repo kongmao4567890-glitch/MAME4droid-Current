@@ -1,0 +1,10 @@
+--- a/mame.lst
++++ b/mame.lst
+@@ -16171,6 +16171,7 @@
+ wofch
+ wofhfh
+ wofj
++wofjh
+ wofr1
+ wofu
+ wonder3

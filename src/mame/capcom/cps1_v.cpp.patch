@@ -1,0 +1,10 @@
+--- a/cps1_v.cpp
++++ b/cps1_v.cpp
+@@ -1977,6 +1977,7 @@
+ 	{"wofa",        CPS_B_21_DEF, mapper_TK263B },  // patched set coming from a desuicided board?
+ 	{"wofu",        CPS_B_21_QS1, mapper_TK263B },
+ 	{"wofj",        CPS_B_21_QS1, mapper_TK263B },
++	{"wofjh",       CPS_B_21_QS1, mapper_TK263B }, // DAV HACK
+ 	{"wofhfh",      CPS_B_21_DEF, mapper_TK263B, 0x36 },    // Chinese bootleg
+ 	{"wofpic",      CPS_B_21_DEF, mapper_TK263B, 0x36 },
+ 	{"wofr1bl",     CPS_B_21_DEF, mapper_TK263B, 0x36 },

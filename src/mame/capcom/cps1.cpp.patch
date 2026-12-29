@@ -1,0 +1,45 @@
+--- a/cps1.cpp
++++ b/cps1.cpp
+@@ -12614,6 +12614,34 @@
+ 	ROM_LOAD( "d10f1.10f",    0x0000, 0x0117, CRC(6619c494) SHA1(3aef656c07182a2186f810f30e0d854dd5bd8d18) )
+ ROM_END
+ 
++// DAV HACK: 84 bytes of the program are changed, the rest is the Japanese version
++ROM_START( wofjh )
++	ROM_REGION( CODE_SIZE, "maincpu", 0 )      /* 68000 code */
++	ROM_LOAD16_WORD_SWAP( "tk2j23h.bin", 0x000000, 0x80000, CRC(84d38575) SHA1(537f12180adfcea7bceb24b0fa9af9165dbbe2e4) )
++	ROM_LOAD16_WORD_SWAP( "tk2j22c.bin", 0x080000, 0x80000, CRC(b74b09ac) SHA1(3a44d6db5f51e1b5d2b43ef0ad1191da21e48427) )
++
++	ROM_REGION( 0x400000, "gfx", 0 )
++	ROM_LOAD64_WORD( "tk2_gfx1.rom",  0x000000, 0x80000, CRC(0d9cb9bf) SHA1(cc7140e9a01a14b252cb1090bcea32b0de461928) )
++	ROM_LOAD64_WORD( "tk2_gfx3.rom",  0x000002, 0x80000, CRC(45227027) SHA1(b21afc593f0d4d8909dfa621d659cbb40507d1b2) )
++	ROM_LOAD64_WORD( "tk2_gfx2.rom",  0x000004, 0x80000, CRC(c5ca2460) SHA1(cbe14867f7b94b638ca80db7c8e0c60881183469) )
++	ROM_LOAD64_WORD( "tk2_gfx4.rom",  0x000006, 0x80000, CRC(e349551c) SHA1(1d977bdf256accf750ad9930ec4a0a19bbf86964) )
++	ROM_LOAD64_WORD( "tk205.bin",     0x200000, 0x80000, CRC(e4a44d53) SHA1(b747679f4d63e5e62d9fd81b3120fba0401fadfb) )
++	ROM_LOAD64_WORD( "tk206.bin",     0x200002, 0x80000, CRC(58066ba8) SHA1(c93af968e21094d020e4b2002e0c6fc0d746af0b) )
++	ROM_LOAD64_WORD( "tk207.bin",     0x200004, 0x80000, CRC(d706568e) SHA1(7886414dc86c42e35d24b85c4bfa41a9f0c167ac) )
++	ROM_LOAD64_WORD( "tk208.bin",     0x200006, 0x80000, CRC(d4a19a02) SHA1(ff396b1d33d9b4842140f2c6d085fe05748e3244) )
++
++	ROM_REGION( 0x28000, "audiocpu", 0 ) /* QSound Z80 code */
++	ROM_LOAD( "tk2_qa.rom",  0x00000, 0x08000, CRC(c9183a0d) SHA1(d8b1d41c572f08581f8ab9eb878de77d6ea8615d) )
++	ROM_CONTINUE(            0x10000, 0x18000 )
++
++	ROM_REGION( 0x200000, "qsound", 0 ) /* QSound samples */
++	ROM_LOAD( "tk2_q1.rom",  0x000000, 0x80000, CRC(611268cf) SHA1(83ab059f2110fb25fdcff928d56b790fc1f5c975) )
++	ROM_LOAD( "tk2_q2.rom",  0x080000, 0x80000, CRC(20f55ca9) SHA1(90134e9a9c4749bb65c728b66ea4dac1fd4d88a4) )
++	ROM_LOAD( "tk2_q3.rom",  0x100000, 0x80000, CRC(bfcf6f52) SHA1(2a85ff3fc89b4cbabd20779ec12da2e116333c7c) )
++	ROM_LOAD( "tk2_q4.rom",  0x180000, 0x80000, CRC(36642e88) SHA1(8ab25b19e2b67215a5cb1f3aa81b9d26009cfeb8) )
++ROM_END
++// END DAV HACK
++
+ /* Chinese bootleg board without QSound */
+ ROM_START( wofhfh )
+ 	ROM_REGION( CODE_SIZE, "maincpu", 0 )      /* 68000 code */
+@@ -15144,6 +15172,7 @@
+ GAME( 1992, wofu,        wof,      qsound,     wof,        cps_state, init_wof,      ROT0,   "Capcom", "Warriors of Fate (USA 921031)", MACHINE_SUPPORTS_SAVE ) // World "warning"
+ GAME( 1992, wofa,        wof,      qsound,     wof,        cps_state, init_wof,      ROT0,   "Capcom", "Sangokushi II (Asia 921005)", MACHINE_SUPPORTS_SAVE )   // World "warning"
+ GAME( 1992, wofj,        wof,      qsound,     wof,        cps_state, init_wof,      ROT0,   "Capcom", "Tenchi wo Kurau II: Sekiheki no Tatakai (Japan 921031)", MACHINE_SUPPORTS_SAVE )
++GAME( 1992, wofjh,       wof,      qsound,     wof,        cps_state, init_wof,      ROT0,   "hack",   "Tenchi wo Kurau II: Sekiheki no Tatakai (Japan 921031, hack)", MACHINE_SUPPORTS_SAVE ) // DAV HACK
+ GAME( 1999, wofhfh,      wof,      wofhfh,     wofhfh,     cps_state, empty_init,    ROT0,   "bootleg", "Huo Feng Huang (Chinese bootleg of Sangokushi II)", MACHINE_SUPPORTS_SAVE )    // 921005 - based on Asia version
+ GAME( 1992, sf2hf,       0,        cps1_12MHz, sf2,        cps_state, empty_init,    ROT0,   "Capcom", "Street Fighter II': Hyper Fighting (World 921209)", MACHINE_SUPPORTS_SAVE ) // "ETC"
+ GAME( 1992, sf2hfu,      sf2hf,    cps1_12MHz, sf2,        cps_state, empty_init,    ROT0,   "Capcom", "Street Fighter II': Hyper Fighting (USA 921209)", MACHINE_SUPPORTS_SAVE )

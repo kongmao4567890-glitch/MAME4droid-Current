@@ -11,7 +11,7 @@
  
  //**************************************************************************
  //  UI EXTRA OPTIONS
-@@ -44,32 +48,63 @@
+@@ -44,32 +48,64 @@
  
  	// misc options
  	{ nullptr,                              nullptr,            option_type::HEADER,     "UI MISC OPTIONS" },
@@ -31,6 +31,7 @@
 +	{ OPTION_LIST_GROUP_VERSIONS,            "1",                option_type::BOOLEAN,    "list each system once, and ask for the version when it is started" },
 +	{ OPTION_RECENT_SYSTEMS,                 "",                 option_type::STRING,     "systems that were started, last one first" },
 +	{ OPTION_KEEP_PROGRESS,                  "",                 option_type::STRING,     "save the state when a system is left and go on from there the next time (1 or 0, empty for what MAME's own setting says)" },
++	{ OPTION_LEVEL_VOLUME,                   "1",                option_type::BOOLEAN,    "make quiet systems louder and loud ones softer" },
 +	{ OPTION_UI_SKIN "(0-99)",              "0",                option_type::INTEGER,    "skin of the menus" },
 +	{ OPTION_UI_MOTION "(0-2)",             "2",                option_type::INTEGER,    "what moves: nothing, what a tap leads to, or lights and covers too" },
 +	{ OPTION_PLACE_UPRIGHT,                 "",                 option_type::STRING,     "shape, ratio, size and place of the picture of games on an upright display" },
@@ -93,7 +94,7 @@
  
  	// system/software selection menu options
  	{ nullptr,                              nullptr,            option_type::HEADER,     "SYSTEM/SOFTWARE SELECTION MENU OPTIONS" },
-@@ -120,3 +155,52 @@
+@@ -120,3 +156,52 @@
  	// convert to an rgb_t
  	return rgb_t((uint32_t)strtoul(value, nullptr, 16));
  }

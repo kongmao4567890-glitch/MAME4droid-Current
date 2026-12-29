@@ -1,0 +1,38 @@
+--- a/sound.h
++++ b/sound.h
+@@ -65,6 +65,7 @@
+ #ifndef MAME_EMU_SOUND_H
+ #define MAME_EMU_SOUND_H
+ 
++#include "loudness.h" // DAV HACK
+ #include "wavwrite.h"
+ #include "interface/audio.h"
+ 
+@@ -447,6 +448,10 @@
+ 	float master_gain() const { return m_master_gain; }
+ 	void set_master_gain(float gain) { m_master_gain = gain; }
+ 
++	// DAV HACK: makes all systems about as loud as each other
++	sound_leveler &leveler() { return m_leveler; }
++	// END DAV HACK
++
+ 	void before_devices_init();
+ 	void after_devices_init();
+ 	void postload();
+@@ -603,6 +608,7 @@
+ 	void rebuild_all_resamplers();
+ 	void rebuild_all_stream_resamplers();
+ 	void run_effects();
++	void level_outputs(); // DAV HACK
+ 
+ 	u64 rate_and_time_to_index(attotime time, u32 sample_rate) const;
+ 	u64 rate_and_last_sync_to_index(u32 sample_rate) const { return rate_and_time_to_index(m_last_sync_time, sample_rate); }
+@@ -651,6 +657,8 @@
+ 	attotime m_effects_prev_time, m_effects_cur_time;
+ 
+ 	float m_master_gain;
++	sound_leveler m_leveler; // DAV HACK
++	std::vector<sound_leveler::output> m_level_outputs; // DAV HACK
+ 
+ 	std::map<std::pair<u32, u32>, std::unique_ptr<audio_resampler>> m_resamplers;
+ 
