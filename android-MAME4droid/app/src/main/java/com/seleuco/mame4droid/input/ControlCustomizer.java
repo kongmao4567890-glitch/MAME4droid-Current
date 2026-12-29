@@ -367,6 +367,12 @@ public class ControlCustomizer {
 		places[action].set(l, t, r, b);
 	}
 
+	/** So far in a lower corner that phones may take it for the hand that holds them. */
+	private boolean isInCorner(Item item) {
+		Rect r = item.shown.getRect();
+		return r.bottom > mm.getInputView().getHeight() - px(30) && (r.right > mm.getInputView().getWidth() - px(12) || r.left < px(12));
+	}
+
 	private boolean can(int action) {
 		return action > DOWN ? (action != UNDO || !undos.isEmpty()) : selected != null;
 	}
@@ -602,7 +608,8 @@ public class ControlCustomizer {
 		String size = "";
 		if (selected != null) size = "  " + selected.shown.getScale() + "%";
 		text(canvas, selected != null ? selected.name + size : mm.getString(R.string.pad_edit_title), left, card.top + px(25), px(16), room, TEXT, true, false);
-		text(canvas, mm.getString(selected != null ? R.string.pad_edit_chosen : R.string.pad_edit_hint), left, card.top + px(46), px(12), room, SOFT, false, false);
+		boolean corner = selected != null && isInCorner(selected);
+		text(canvas, mm.getString(corner ? R.string.pad_edit_corner : selected != null ? R.string.pad_edit_chosen : R.string.pad_edit_hint), left, card.top + px(46), px(12), room, corner ? YELLOW : SOFT, false, false);
 
 		for (int i = 0; i < ACTIONS; i++) {
 			RectF r = places[i];

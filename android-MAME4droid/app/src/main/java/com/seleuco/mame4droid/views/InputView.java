@@ -206,6 +206,28 @@ public class InputView extends ImageView {
 		return (main == null || main.width() <= 0) ? 0 : (int) (width / ((float) main.width() / (float) main.height()));
 	}
 
+	/** The gesture to go back from the edge of the display must not take the touches of what is there. */
+	public void keepGesturesAway() {
+		ArrayList<Rect> places = new ArrayList<>();
+		ArrayList<InputValue> data = (getVisibility() == VISIBLE) ? mm.getInputHandler().getTouchController().getAllInputData() : null;
+		if (data != null) {
+			int more = Math.round(12 * getResources().getDisplayMetrics().density);
+			for (InputValue v : data) {
+				if (v.getType() != TouchController.TYPE_BUTTON_RECT && v.getType() != TouchController.TYPE_ANALOG_RECT || v.getRect().width() <= 0) continue;
+				Rect r = new Rect(v.getRect());
+				r.inset(-more, -more);
+				if (r.intersect(new Rect(0, 0, getWidth(), getHeight()))) places.add(r);
+			}
+		}
+		setSystemGestureExclusionRects(places);
+	}
+
+	@Override
+	protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+		super.onLayout(changed, left, top, right, bottom);
+		if (mm != null) keepGesturesAway();
+	}
+
 	/** Above where the pad usually is: there it only is where something was moved to. */
 	public boolean isAbovePad(float y) {
 		return mm.getMainHelper().getscrOrientation() == Configuration.ORIENTATION_PORTRAIT && y < getHeight() - padHeight;

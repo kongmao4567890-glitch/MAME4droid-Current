@@ -204,6 +204,33 @@ public class TouchController implements IController {
 		return null;
 	}
 
+	/**
+	 * The button that is meant by a touch just beside it, if it isn't on anything else. Phones ignore
+	 * touches close to their edges and corners more or less, to not be used by the hand that holds them:
+	 * what is there takes more of the room on its other sides.
+	 */
+	private InputValue getButtonBeside(int x, int y) {
+		float density = mm.getResources().getDisplayMetrics().density;
+		int width = mm.getInputView().getWidth(), height = mm.getInputView().getHeight();
+		boolean panel = mm.getInputView().isPanel(); // (over a picture there is something else beside them)
+		InputValue found = null;
+		float best = 0;
+		for (InputValue iv : values) {
+			int type = iv.getType();
+			if (type != TYPE_BUTTON_RECT && type != TYPE_STICK_RECT && type != TYPE_ANALOG_RECT || !isHandledTouchItem(iv)) continue;
+			Rect r = iv.getRect();
+			if (r.contains(x, y)) return null;
+			if (type != TYPE_BUTTON_RECT || r.width() <= 0) continue;
+			boolean edge = r.left < 20 * density || r.right > width - 20 * density || r.bottom > height - 32 * density;
+			float dx = Math.max(0, Math.max(r.left - x, x - r.right)), dy = Math.max(0, Math.max(r.top - y, y - r.bottom)), far = (float) Math.hypot(dx, dy) / density;
+			if (far <= (edge ? 24 : panel ? 13 : 6) && (found == null || far < best)) {
+				found = iv;
+				best = far;
+			}
+		}
+		return found;
+	}
+
 	/** Something that can be pressed is there. */
 	public boolean isOnControl(int x, int y) {
 		for (InputValue iv : values) {
@@ -211,7 +238,7 @@ public class TouchController implements IController {
 			if ((type == TYPE_BUTTON_RECT || type == TYPE_STICK_RECT || type == TYPE_ANALOG_RECT) && iv.getRect().contains(x, y) && isHandledTouchItem(iv))
 				return true;
 		}
-		return false;
+		return getButtonBeside(x, y) != null;
 	}
 
 	public boolean handleTouchController(MotionEvent event, int[] digital_data) {
@@ -251,12 +278,13 @@ public class TouchController implements IController {
 				if (id >= MAX_FINGERS) continue;
 
 				touchstates[id] = true;
+				InputValue beside = getButtonBeside(x, y);
 
 				for (int j = 0; j < values.size(); j++) {
 					InputValue iv = values.get(j);
 
 					// AABB Collision check against UI layout rects
-					if (iv.getRect().contains(x, y) && isHandledTouchItem(iv)) {
+					if (iv == beside || iv.getRect().contains(x, y) && isHandledTouchItem(iv)) {
 
 						if (iv.getType() == TYPE_BUTTON_RECT || iv.getType() == TYPE_STICK_RECT) {
 							handled = true;
