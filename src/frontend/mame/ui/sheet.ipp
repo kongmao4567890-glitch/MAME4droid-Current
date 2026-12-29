@@ -295,7 +295,10 @@ void menu::draw_sheet(uint32_t flags)
 	}
 	m_sheet.scroll = std::clamp(m_sheet.scroll, 0.0F, furthest);
 
-	rgb_t const page(sheet_mix(colors.page_color(0.5F, 0.7F), colors.panel, 0.5F));
+	// (light menus may be over a dark page, a hint of the skin's colour does then)
+	rgb_t const behind(colors.page_color(0.5F, 0.7F));
+	bool const fits(colors.dark || (0x480 < ((behind.r() * 3) + (behind.g() * 6) + behind.b())));
+	rgb_t const page(fits ? sheet_mix(behind, colors.panel, 0.5F) : sheet_mix(colors.panel, colors.accent, 0.13F));
 	rgb_t const card(sheet_mix(page, colors.dark ? rgb_t::white() : rgb_t(0xff, 0xff, 0xff), colors.dark ? 0.055F : 0.72F));
 	rgb_t const edge(sheet_mix(page, colors.dark ? rgb_t::white() : rgb_t::black(), colors.dark ? 0.13F : 0.10F));
 	u32 const blend(PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
