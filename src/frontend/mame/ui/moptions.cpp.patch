@@ -11,7 +11,7 @@
  
  //**************************************************************************
  //  UI EXTRA OPTIONS
-@@ -44,32 +48,62 @@
+@@ -44,32 +48,63 @@
  
  	// misc options
  	{ nullptr,                              nullptr,            option_type::HEADER,     "UI MISC OPTIONS" },
@@ -45,6 +45,7 @@
 +	{ OPTION_COVER_TILT,                    "1",                option_type::BOOLEAN,    "covers turn with the phone" },
 +	{ OPTION_UI_THEME "(0-2)",              "0",                option_type::INTEGER,    "colours of the list: as the system has it, light or dark" },
 +	{ OPTION_LIST_WALL,                     "1",                option_type::BOOLEAN,    "on a whole upright display, list systems as covers and not as cards" },
++	{ OPTION_COVER_STYLE "(0-4)",           "1",                option_type::INTEGER,    "covers are plain, boxes, cartridges, in a frame or have a border" },
 +	{ OPTION_COVER_SIZE "(0-2)",            "1",                option_type::INTEGER,    "size of the covers: small, medium or large" },
 +	{ OPTION_MENU_OPACITY "(10-100)",        "60",               option_type::INTEGER,    "how opaque menus are while a system is running (percent)" },
 +	{ OPTION_CPU_OVERCLOCK "(50-400)",       "100",              option_type::INTEGER,    "main CPU speed of systems without a setting of their own (percent)" },
@@ -92,7 +93,7 @@
  
  	// system/software selection menu options
  	{ nullptr,                              nullptr,            option_type::HEADER,     "SYSTEM/SOFTWARE SELECTION MENU OPTIONS" },
-@@ -120,3 +154,52 @@
+@@ -120,3 +155,52 @@
  	// convert to an rgb_t
  	return rgb_t((uint32_t)strtoul(value, nullptr, 16));
  }

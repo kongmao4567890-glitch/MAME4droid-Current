@@ -28,7 +28,7 @@
  
  
  // these hold static bitmap images
-@@ -46,8 +51,55 @@
+@@ -46,8 +51,58 @@
  #include "ui/toolbar.ipp"
  
  
@@ -37,6 +37,9 @@
 +void myosd_request_options();
 +void myosd_request_covers();
 +bool myosd_covers_progress(int &done, int &total);
++void myosd_covers_found(int &found, bool &offline);
++bool myosd_covers_on();
++void myosd_want_covers(bool all, std::string &&names); // or those on the display
 +void myosd_cover_tilt(float &yaw, float &pitch);
 +bool myosd_system_is_dark();
 +// END DAV HACK
@@ -84,7 +87,7 @@
  namespace {
  
  std::pair<char const *, char const *> RIGHT_PANEL_NAMES[RP_LAST + 1] = {
-@@ -103,13 +155,17 @@
+@@ -103,13 +158,17 @@
  	N_("Export displayed list to file"),
  	N_("Audit media"),
  	N_("Show DATs view"),
@@ -103,7 +106,7 @@
  };
  
  std::tuple<unsigned, int, bool> SW_TOOLBAR_BITMAPS[] = {
-@@ -420,7 +476,7 @@
+@@ -420,7 +479,7 @@
  	, m_snapx_texture(nullptr, machine.render())
  	, m_snapx_driver(nullptr)
  	, m_snapx_software(nullptr)
@@ -112,7 +115,7 @@
  	, m_toolbar_bitmaps()
  	, m_toolbar_textures()
  {
-@@ -428,8 +484,7 @@
+@@ -428,8 +487,7 @@
  
  	// create a texture for snapshot
  	m_snapx_texture.reset(render.texture_alloc(render_texture::hq_scale));
@@ -122,7 +125,7 @@
  
  	m_toolbar_bitmaps.resize(UI_TOOLBAR_BUTTONS * 2);
  	m_toolbar_textures.reserve(UI_TOOLBAR_BUTTONS * 2);
-@@ -718,6 +773,7 @@
+@@ -718,6 +776,7 @@
  
  void menu_select_launch::launch_system(mame_ui_manager &mui, game_driver const &driver, ui_software_info const *swinfo, std::string const *part, int const *bios)
  {
@@ -130,7 +133,7 @@
  	emu_options &moptions(mui.machine().options());
  	moptions.set_system_name(driver.name);
  
-@@ -742,6 +798,23 @@
+@@ -742,6 +801,23 @@
  	if (bios)
  		moptions.set_value(OPTION_BIOS, *bios, OPTION_PRIORITY_CMDLINE);
  
@@ -154,7 +157,7 @@
  	mame_machine_manager::instance()->schedule_new_driver(driver);
  	mui.machine().schedule_hard_reset();
  	stack_reset(mui);
-@@ -754,10 +827,39 @@
+@@ -754,10 +830,39 @@
  
  void menu_select_launch::recompute_metrics(uint32_t width, uint32_t height, float aspect)
  {
@@ -195,7 +198,7 @@
  	m_icon_width = int((rotated ? height : width) * line_height() * aspect);
  	m_icon_height = int((rotated ? width : height) * line_height());
  
-@@ -770,7 +872,7 @@
+@@ -770,7 +875,7 @@
  	m_divider_arrow_height = 0.64F * line_height();
  
  	// calculate info text size
@@ -204,7 +207,7 @@
  
  	// invalidate panel metrics
  	m_primary_vbounds = std::make_pair(0.0F, -1.0F);
-@@ -784,7 +886,8 @@
+@@ -784,7 +889,8 @@
  	m_toolbar_button_vbounds = std::make_pair(0.0F, -1.0F);
  
  	// abandon pointer input
@@ -214,7 +217,7 @@
  
  	// force right panel images to be redrawn
  	m_cache.set_snapx_driver(nullptr);
-@@ -802,15 +905,20 @@
+@@ -802,15 +908,20 @@
  
  	// determine the text for the header
  	make_topbox_text(tempbuf[0], tempbuf[1], tempbuf[2]);
@@ -244,7 +247,7 @@
  
  	// determine the text to render below
  	ui_software_info const *swinfo;
-@@ -818,7 +926,7 @@
+@@ -818,7 +929,7 @@
  	get_selection(swinfo, system);
  
  	bool isstar = false;
@@ -253,7 +256,7 @@
  	if (swinfo && !swinfo->startempty)
  	{
  		isstar = mame_machine_manager::instance()->favorite().is_favorite_system_software(*swinfo);
-@@ -868,7 +976,7 @@
+@@ -868,7 +979,7 @@
  		else if (system)
  			tempbuf[1] = string_format(_("System is clone of: %1$s"), system->parent);
  		else
@@ -262,7 +265,7 @@
  
  		// next line is overall driver status
  		system_flags const &flags(get_system_flags(driver));
-@@ -923,12 +1031,45 @@
+@@ -923,12 +1034,45 @@
  		}
  	}
  
@@ -314,7 +317,7 @@
  
  	// is favorite? draw the star
  	if (isstar)
-@@ -1101,10 +1242,18 @@
+@@ -1101,10 +1245,18 @@
  
  void menu_select_launch::draw_divider(u32 flags, float x1, bool right)
  {
@@ -336,7 +339,7 @@
  	bool const clicked((pointer_action::DIVIDER_TRACK == m_pointer_action) && ((right ? 1 : 0) == m_clicked_line));
  	if (hovered && clicked)
  	{
-@@ -1117,9 +1266,19 @@
+@@ -1117,9 +1269,19 @@
  	}
  
  	// draw the divider pane
@@ -357,7 +360,7 @@
  	uint32_t orientation(ROT90);
  	if (right ? !show_right_panel() : show_left_panel())
  		orientation ^= ORIENTATION_FLIP_X;
-@@ -1147,17 +1306,17 @@
+@@ -1147,17 +1309,17 @@
  	}
  
  	// get the width of the selection indicator glyphs
@@ -378,7 +381,7 @@
  		float const pixelheight(target_size().second);
  		m_left_items_top = std::round(m_left_items_top * pixelheight) / pixelheight;
  		m_left_item_count = Filter::COUNT;
-@@ -1166,8 +1325,8 @@
+@@ -1166,8 +1328,8 @@
  		// get the maximum filter name width, restricted to a quarter of the target width
  		float line_width(0.0F);
  		for (typename Filter::type x = Filter::FIRST; Filter::COUNT > x; ++x)
@@ -389,7 +392,7 @@
  		m_left_items_hbounds = std::make_pair(2.0F * lr_border(), (2.0F * lr_border()) + line_width);
  
  		// make sure the scroll position makes sense
-@@ -1185,7 +1344,7 @@
+@@ -1185,7 +1347,7 @@
  	ui().draw_outlined_box(
  			container(),
  			lr_border(), m_primary_vbounds.first, lr_border() + m_left_panel_width, m_primary_vbounds.second,
@@ -398,7 +401,7 @@
  
  	// now draw the rows
  	typename Filter::type filter(Filter::FIRST);
-@@ -1196,21 +1355,21 @@
+@@ -1196,21 +1358,21 @@
  	bool const atbottom((m_left_visible_top + m_left_visible_lines) == m_left_item_count);
  	for (int line = 0; line < m_left_visible_lines; ++line, ++filter)
  	{
@@ -423,7 +426,7 @@
  		}
  		else if ((m_filter_highlight == filter) && (get_focus() == focused_menu::LEFT))
  		{
-@@ -1219,7 +1378,7 @@
+@@ -1219,7 +1381,7 @@
  			bgcolor = rgb_t(0xff, 0xff, 0xff, 0xff);
  			ui().draw_textured_box(
  					container(),
@@ -432,7 +435,7 @@
  					bgcolor, rgb_t(255, 43, 43, 43),
  					hilight_main_texture(), PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA) | PRIMFLAG_TEXWRAP(1));
  		}
-@@ -1228,17 +1387,17 @@
+@@ -1228,17 +1390,17 @@
  			// draw hover highlight when hovered over or dragged off
  			bgcolor = ui().colors().mouseover_bg_color();
  			fgcolor = ui().colors().mouseover_color();
@@ -455,7 +458,7 @@
  					fgcolor,
  					downarrow ? (ROT0 ^ ORIENTATION_FLIP_Y) : ROT0);
  		}
-@@ -1253,11 +1412,11 @@
+@@ -1253,11 +1415,11 @@
  			float const x1t = m_left_items_hbounds.first + lr_border() + ((str == Filter::display_name(filter)) ? checkmark_width : 0.0F);
  			ui().draw_text_full(
  					target(), str,
@@ -469,7 +472,7 @@
  		}
  	}
  
-@@ -1428,6 +1587,210 @@
+@@ -1428,6 +1590,210 @@
  }
  
  
@@ -680,7 +683,7 @@
  //-------------------------------------------------
  //  draw toolbar
  //-------------------------------------------------
-@@ -1436,11 +1799,7 @@
+@@ -1436,11 +1802,7 @@
  {
  	// work out which buttons we're going to draw
  	bool const have_parent(m_is_swlist || !stack_has_special_main_menu());
@@ -693,7 +696,7 @@
  
  	// cache metrics and bitmaps if necessary
  	if (m_toolbar_button_vbounds.first >= m_toolbar_button_vbounds.second)
-@@ -1474,14 +1833,14 @@
+@@ -1474,14 +1836,14 @@
  		// add backtrack button
  		bool const hovered(pointer_in_rect(m_toolbar_backtrack_left, m_toolbar_button_vbounds.first, m_toolbar_backtrack_left + m_toolbar_button_width, m_toolbar_button_vbounds.second));
  		bool const tracked((pointer_action::TOOLBAR_TRACK == m_pointer_action) && (0 > m_clicked_line));
@@ -710,7 +713,7 @@
  		}
  		container().add_quad(
  				m_toolbar_backtrack_left, m_toolbar_button_vbounds.first, m_toolbar_backtrack_left + m_toolbar_button_width, m_toolbar_button_vbounds.second,
-@@ -1499,14 +1858,14 @@
+@@ -1499,14 +1861,14 @@
  		bool const enabled(!need_selection || get_selection_ptr());
  		bool const hovered(pointer_in_rect(button_left, m_toolbar_button_vbounds.first, button_right, m_toolbar_button_vbounds.second));
  		bool const tracked((pointer_action::TOOLBAR_TRACK == m_pointer_action) && (z == m_clicked_line));
@@ -727,7 +730,7 @@
  		}
  		container().add_quad(
  				button_left, m_toolbar_button_vbounds.first, button_right, m_toolbar_button_vbounds.second,
-@@ -1657,6 +2016,12 @@
+@@ -1657,6 +2019,12 @@
  					break;
  				}
  				focused_menu hover;
@@ -740,7 +743,7 @@
  				if ((x >= m_primary_items_hbounds.first) && (x < m_primary_items_hbounds.second) && (y >= m_primary_items_top) && (y < (m_primary_items_top + (float(m_primary_lines) * line_height()))))
  				{
  					hover = focused_menu::MAIN;
-@@ -1744,7 +2109,11 @@
+@@ -1744,7 +2112,11 @@
  				ev.iptkey = IPT_CUSTOM;
  				stop = true;
  			}
@@ -753,7 +756,7 @@
  			{
  				if (input_character(m_search, local_menu_event.ch, uchar_is_printable))
  					search_changed = true;
-@@ -1776,6 +2145,20 @@
+@@ -1776,6 +2148,20 @@
  		}
  	}
  
@@ -774,7 +777,7 @@
  	//  deal with repeating main scroll arrows
  	if ((pointer_action::MAIN_TRACK_LINE == m_pointer_action) && (is_main_up_arrow(m_clicked_line) || (is_main_down_arrow(m_clicked_line))))
  	{
-@@ -1824,7 +2207,7 @@
+@@ -1824,7 +2210,7 @@
  	//  deal with repeating filter scroll arrows
  	if ((pointer_action::LEFT_TRACK_LINE == m_pointer_action) && (is_left_up_arrow(m_clicked_line) || (is_left_down_arrow(m_clicked_line))))
  	{
@@ -783,7 +786,7 @@
  		{
  			if (!m_clicked_line)
  			{
-@@ -1930,8 +2313,11 @@
+@@ -1930,8 +2316,11 @@
  		else if (is_special_main_menu())
  		{
  			// this is the root session menu, exit
@@ -797,7 +800,7 @@
  		}
  		return false;
  	}
-@@ -1940,6 +2326,9 @@
+@@ -1940,6 +2329,9 @@
  	validate_selection(1);
  	bool updated(false);
  
@@ -807,7 +810,7 @@
  	// accept left/right keys as-is with repeat
  	if (exclusive_input_pressed(iptkey, IPT_UI_LEFT, (flags & PROCESS_LR_REPEAT) ? 6 : 0))
  	{
-@@ -2257,6 +2646,9 @@
+@@ -2257,6 +2649,9 @@
  
  std::tuple<int, bool, bool> menu_select_launch::custom_pointer_updated(bool changed, ui_event const &uievt)
  {
@@ -817,7 +820,7 @@
  	if (ui_event::type::POINTER_ABORT == uievt.event_type)
  		return std::make_tuple(IPT_INVALID, false, false);
  
-@@ -2300,6 +2692,31 @@
+@@ -2300,6 +2695,31 @@
  		return update_right_drag(changed, uievt);
  	case pointer_action::TOOLBAR_TRACK:
  		return update_toolbar_track(changed, uievt);
@@ -849,7 +852,7 @@
  	case pointer_action::DIVIDER_TRACK:
  		return update_divider_track(changed, uievt);
  	}
-@@ -2322,11 +2739,21 @@
+@@ -2322,11 +2742,21 @@
  
  	auto const [x, y] = pointer_location();
  
@@ -872,7 +875,7 @@
  		{
  			int key(IPT_INVALID);
  			m_pointer_action = pointer_action::MAIN_TRACK_LINE;
-@@ -2361,7 +2788,7 @@
+@@ -2361,7 +2791,7 @@
  	// check filter list
  	if (show_left_panel() && (x >= m_left_items_hbounds.first) && (x < m_left_items_hbounds.second) && (y >= m_left_items_top))
  	{
@@ -881,7 +884,7 @@
  		if (line < m_left_visible_lines)
  		{
  			m_pointer_action = pointer_action::LEFT_TRACK_LINE;
-@@ -2401,7 +2828,7 @@
+@@ -2401,7 +2831,7 @@
  	if (show_right_panel())
  	{
  		// check right tabs
@@ -890,7 +893,7 @@
  		{
  			int const tab((x - right_panel_left()) / right_tab_width());
  			if (tab != m_right_panel)
-@@ -2443,6 +2870,15 @@
+@@ -2443,6 +2873,15 @@
  				}
  			}
  
@@ -906,7 +909,7 @@
  			// check right panel heading touch swipe
  			if ((ui_event::pointer::TOUCH == uievt.pointer_type) && (y >= m_right_heading_top) && (y < (m_right_heading_top + line_height())))
  			{
-@@ -2466,6 +2902,15 @@
+@@ -2466,6 +2905,15 @@
  				return std::make_tuple(IPT_INVALID, true, true);
  			}
  
@@ -922,7 +925,7 @@
  			// check info scroll
  			if ((RP_INFOS == m_right_panel) && (y >= m_right_content_vbounds.first) && (y < (m_right_content_vbounds.first + (float(m_right_visible_lines) * m_info_line_height))))
  			{
-@@ -2517,7 +2962,7 @@
+@@ -2517,7 +2965,7 @@
  		}
  		else
  		{
@@ -931,7 +934,7 @@
  			float const button(std::floor((x - m_toolbar_main_left) / m_toolbar_button_spacing));
  			int const n(button);
  			if ((n >= 0) && (n < toolbar_count) && (x < (m_toolbar_main_left + (button * m_toolbar_button_spacing) + m_toolbar_button_width)))
-@@ -2529,22 +2974,34 @@
+@@ -2529,22 +2977,34 @@
  		}
  	}
  
@@ -975,7 +978,7 @@
  
  	return std::make_tuple(IPT_INVALID, false, false);
  }
-@@ -2587,12 +3044,24 @@
+@@ -2587,12 +3047,24 @@
  		return std::make_tuple(IPT_INVALID, false, false);
  
  	auto const [x, y] = pointer_location();
@@ -1003,7 +1006,7 @@
  			{
  				if (selected_index() < m_available_items)
  				{
-@@ -2616,15 +3085,6 @@
+@@ -2616,15 +3088,6 @@
  			set_focus(focused_menu::LEFT);
  			return std::make_tuple(IPT_INVALID, true, true);
  		}
@@ -1019,7 +1022,7 @@
  	}
  
  	return std::make_tuple(IPT_INVALID, false, false);
-@@ -2707,7 +3167,7 @@
+@@ -2707,7 +3170,7 @@
  					set_selected_index(m_clicked_line + top_line);
  					set_focus(focused_menu::MAIN);
  				}
@@ -1028,7 +1031,7 @@
  				{
  					// need to ensure this is a selectable item
  					int const itemnum(m_available_items + m_clicked_line - m_primary_lines);
-@@ -2768,6 +3228,28 @@
+@@ -2768,6 +3231,28 @@
  
  std::tuple<int, bool, bool> menu_select_launch::update_main_drag(bool changed, ui_event const &uievt)
  {
@@ -1057,7 +1060,7 @@
  	auto const newtop(drag_scroll(
  			pointer_location().second, m_base_pointer.second, m_last_pointer.second, -line_height(),
  			m_clicked_line, 0, m_available_items - m_primary_lines));
-@@ -2784,10 +3266,206 @@
+@@ -2784,10 +3269,206 @@
  	// stop tracking if the primary button is released or another button is pressed
  	if ((uievt.pointer_released & 0x01) || (uievt.pointer_pressed & ~u32(0x01)))
  		m_pointer_action = pointer_action::NONE;
@@ -1264,7 +1267,7 @@
  //-------------------------------------------------
  //  track click on left panel item
  //-------------------------------------------------
-@@ -2795,8 +3473,8 @@
+@@ -2795,8 +3476,8 @@
  std::tuple<int, bool, bool> menu_select_launch::update_left_track_line(bool changed, ui_event const &uievt)
  {
  	auto const [x, y] = pointer_location();
@@ -1275,7 +1278,7 @@
  	bool redraw(false);
  
  	if (is_left_up_arrow(m_clicked_line) || is_left_down_arrow(m_clicked_line))
-@@ -2832,7 +3510,7 @@
+@@ -2832,7 +3513,7 @@
  		// check for conversion to touch scroll
  		if (ui_event::pointer::TOUCH == uievt.pointer_type)
  		{
@@ -1284,7 +1287,7 @@
  			if (h)
  			{
  				m_pointer_action = pointer_action::NONE;
-@@ -2851,6 +3529,10 @@
+@@ -2851,6 +3532,10 @@
  		if ((uievt.pointer_released & 0x01) && (x >= m_left_items_hbounds.first) && (x < m_left_items_hbounds.second) && (y >= itemtop) && (y < itembottom))
  		{
  			m_pointer_action = pointer_action::NONE;
@@ -1295,7 +1298,7 @@
  			filter_selected(m_left_visible_top + m_clicked_line);
  			return std::make_tuple(IPT_CUSTOM, false, true); // return IPT_CUSTOM to stop processing events
  		}
-@@ -2872,7 +3554,7 @@
+@@ -2872,7 +3557,7 @@
  std::tuple<int, bool, bool> menu_select_launch::update_left_drag(bool changed, ui_event const &uievt)
  {
  	auto const newtop(drag_scroll(
@@ -1304,7 +1307,7 @@
  			m_clicked_line, 0, m_left_item_count - m_left_visible_lines));
  	bool const moved(newtop != m_left_visible_top);
  	if (moved)
-@@ -2904,7 +3586,7 @@
+@@ -2904,7 +3589,7 @@
  		auto const [x, y] = pointer_location();
  		float const left(right_panel_left() + (float(m_clicked_line) * right_tab_width()));
  		float const right(right_panel_left() + (float(m_clicked_line + 1) * right_tab_width()));
@@ -1313,7 +1316,7 @@
  		{
  			m_right_panel = m_clicked_line;
  			return std::make_tuple(IPT_CUSTOM, false, true); // return IPT_CUSTOM to stop processing events
-@@ -3076,16 +3758,33 @@
+@@ -3076,16 +3761,33 @@
  			if (0 > m_clicked_line)
  			{
  				// backtrack button
@@ -1350,7 +1353,7 @@
  				switch (action)
  				{
  				case IPT_UI_EXPORT:
-@@ -3109,20 +3808,120 @@
+@@ -3109,20 +3811,120 @@
  }
  
  
@@ -1474,7 +1477,7 @@
  		{
  			if (m_clicked_line)
  			{
-@@ -3159,6 +3958,9 @@
+@@ -3159,6 +3961,9 @@
  
  bool menu_select_launch::main_force_visible_selection()
  {
@@ -1484,7 +1487,7 @@
  	int const first(main_at_top() ? 0 : (top_line + 1));
  	int const last(top_line + m_primary_lines - (main_at_bottom() ? 1 : 2));
  	if (selected_index() < m_available_items)
-@@ -3192,17 +3994,37 @@
+@@ -3192,17 +3997,37 @@
  
  void menu_select_launch::draw(u32 flags)
  {
@@ -1525,7 +1528,7 @@
  	}
  
  	// ensure the selection is visible
-@@ -3242,10 +4064,14 @@
+@@ -3242,10 +4067,14 @@
  	ui().draw_outlined_box(
  			container(),
  			left_divider_right(), m_primary_vbounds.first, right_divider_left(), m_primary_vbounds.second,
@@ -1542,7 +1545,7 @@
  	float const item_text_left(m_primary_items_hbounds.first + gutter_width());
  	float const item_text_width(m_primary_items_hbounds.second - m_primary_items_hbounds.first - (2.0F * gutter_width()));
  	float const icon_offset(m_has_icons ? (1.5F * ud_arrow_width()) : 0.0F);
-@@ -3258,25 +4084,25 @@
+@@ -3258,25 +4087,25 @@
  		std::string_view const itemtext(pitem.text());
  		float const linetop(m_primary_items_top + (float(linenum) * line_height()));
  		float const linebottom(linetop + line_height());
@@ -1577,7 +1580,7 @@
  		}
  		else if ((pointerline || rclickline) && hovered)
  		{
-@@ -3296,11 +4122,7 @@
+@@ -3296,11 +4125,7 @@
  		{
  			fgcolor = fgcolor_clone = ui().colors().mouseover_color();
  			bgcolor = ui().colors().mouseover_bg_color();
@@ -1590,7 +1593,7 @@
  		}
  
  		if ((!linenum && top_line) || ((linenum == (m_visible_lines - 1)) && (itemnum != m_available_items - 1)))
-@@ -3322,8 +4144,8 @@
+@@ -3322,8 +4147,8 @@
  		}
  		else
  		{
@@ -1601,7 +1604,7 @@
  				draw_icon(linenum, pitem.ref(), item_text_left, linetop);
  			if (pitem.subtext().empty())
  			{
-@@ -3331,11 +4153,11 @@
+@@ -3331,11 +4156,11 @@
  				ui().draw_text_full(
  						target(),
  						itemtext,
@@ -1615,7 +1618,7 @@
  			}
  			else
  			{
-@@ -3348,27 +4170,27 @@
+@@ -3348,27 +4173,27 @@
  				ui().draw_text_full(
  						target(),
  						itemtext,
@@ -1649,7 +1652,7 @@
  	{
  		int const itemnum(m_available_items + linenum);
  		menu_item const &pitem(item(itemnum));
-@@ -3382,13 +4204,9 @@
+@@ -3382,13 +4207,9 @@
  		if (is_selected(itemnum) && (get_focus() == focused_menu::MAIN))
  		{
  			// if we're selected, draw with a different background
@@ -1666,7 +1669,7 @@
  		}
  		else if (is_selectable(pitem))
  		{
-@@ -3432,17 +4250,19 @@
+@@ -3432,17 +4253,19 @@
  		}
  	}
  
@@ -1688,7 +1691,7 @@
  		ui().draw_text_box(target(), m_error_text, text_layout::text_justify::CENTER, 0.5f, 0.5f, UI_RED_COLOR);
  	}
  
-@@ -3459,11 +4279,11 @@
+@@ -3459,11 +4282,11 @@
  {
  	if (show_right_panel())
  	{
@@ -1703,7 +1706,7 @@
  		draw_right_box_tabs(flags);
  
  		if (0.0F >= m_right_heading_top)
-@@ -3472,7 +4292,7 @@
+@@ -3472,7 +4295,7 @@
  			m_right_heading_top = std::round((m_right_tabs_bottom + UI_LINE_WIDTH + tb_border()) * pixelheight) / pixelheight;
  			m_right_content_vbounds = std::make_pair(
  					std::round((m_right_heading_top + line_height() + tb_border()) * pixelheight) / pixelheight,
@@ -1712,7 +1715,7 @@
  			m_right_content_hbounds = std::make_pair(right_panel_left() + lr_border(), right_panel_right() - lr_border());
  		}
  
-@@ -3486,7 +4306,7 @@
+@@ -3486,7 +4309,7 @@
  		m_right_panel_width = 0.0F;
  	}
  
@@ -1721,7 +1724,7 @@
  }
  
  
-@@ -3496,7 +4316,7 @@
+@@ -3496,7 +4319,7 @@
  
  void menu_select_launch::draw_right_box_tabs(u32 flags)
  {
@@ -1730,7 +1733,7 @@
  
  	float const x1(1.0F - lr_border() - m_right_panel_width);
  	float const x2(1.0F - lr_border());
-@@ -3522,30 +4342,27 @@
+@@ -3522,30 +4345,27 @@
  		if ((focused_menu::RIGHTTOP == m_focus) && (cells == m_right_panel))
  		{
  			// draw primary highlight if keyboard focus is here
@@ -1767,7 +1770,7 @@
  			}
  			else
  			{
-@@ -3557,31 +4374,18 @@
+@@ -3557,31 +4377,18 @@
  		ui().draw_text_full(
  				target(),
  				buffer[cells],
@@ -1804,7 +1807,7 @@
  }
  
  
-@@ -3591,6 +4395,9 @@
+@@ -3591,6 +4398,9 @@
  
  void menu_select_launch::draw_right_box_heading(u32 flags, bool larrow, bool rarrow, std::string_view text)
  {
@@ -1814,7 +1817,7 @@
  	float const text_left(m_right_content_hbounds.first + (2.0F * lr_border()) + lr_arrow_width());
  	float const text_width(m_right_content_hbounds.second - m_right_content_hbounds.first - (4.0F * lr_border()) - (2.0F * lr_arrow_width()));
  
-@@ -3606,13 +4413,9 @@
+@@ -3606,13 +4416,9 @@
  	else if (focused_menu::RIGHTBOTTOM == m_focus)
  	{
  		// keyboard focus
@@ -1831,7 +1834,7 @@
  	}
  
  	ui().draw_text_full(
-@@ -3657,18 +4460,59 @@
+@@ -3657,18 +4463,59 @@
  void menu_select_launch::arts_render(u32 flags)
  {
  	// draw the heading
@@ -1893,7 +1896,7 @@
  		{
  			emu_file snapfile(get_arts_searchpath(), OPEN_FLAG_READ);
  			bitmap_argb32 tmp_bitmap;
-@@ -3695,13 +4539,15 @@
+@@ -3695,13 +4542,15 @@
  
  		// if the image is available, loaded and valid, display it
  		draw_snapx();
@@ -1910,7 +1913,7 @@
  		{
  			emu_file snapfile(get_arts_searchpath(), OPEN_FLAG_READ);
  			bitmap_argb32 tmp_bitmap;
-@@ -3714,6 +4560,8 @@
+@@ -3714,6 +4563,8 @@
  
  		// if the image is available, loaded and valid, display it
  		draw_snapx();
@@ -1919,7 +1922,7 @@
  	}
  }
  
-@@ -3724,18 +4572,8 @@
+@@ -3724,18 +4575,8 @@
  
  void menu_select_launch::arts_render_images(bitmap_argb32 &&tmp_bitmap)
  {
@@ -1940,7 +1943,7 @@
  
  	bitmap_argb32 &snapx_bitmap(m_cache.snapx_bitmap());
  	if (!tmp_bitmap.valid())
-@@ -3772,7 +4610,7 @@
+@@ -3772,7 +4613,7 @@
  		dest_xPixel = tmp_bitmap.width() * ratio;
  		dest_yPixel *= ratio;
  	}
@@ -1949,7 +1952,7 @@
  	{
  		// resize the bitmap if necessary
  		float const ratio(std::min(ratioW, ratioH));
-@@ -3806,6 +4644,152 @@
+@@ -3806,6 +4647,152 @@
  }
  
  
@@ -2102,7 +2105,7 @@
  //-------------------------------------------------
  //  draw snapshot
  //-------------------------------------------------
-@@ -3876,7 +4860,7 @@
+@@ -3876,7 +4863,7 @@
  	std::ostringstream str;
  	if (!auditor.records().empty())
  	{
@@ -2111,7 +2114,7 @@
  		auditor.summarize(nullptr, &str);
  		osd_printf_info(std::move(str).str());
  		str.str("");
-@@ -3895,7 +4879,7 @@
+@@ -3895,7 +4882,7 @@
  	std::ostringstream str;
  	if (!auditor.records().empty())
  	{
@@ -2120,7 +2123,7 @@
  		auditor.summarize(nullptr, &str);
  		osd_printf_info(std::move(str).str());
  		str.str("");
-@@ -4131,7 +5115,7 @@
+@@ -4131,7 +5118,7 @@
  	if (system)
  		str << system->description;
  	else
@@ -2129,7 +2132,7 @@
  	str << "\t\n\n";
  
  	util::stream_format(str, _("Short Name\t%1$s\n"), driver.name);
-@@ -4144,7 +5128,7 @@
+@@ -4144,7 +5131,7 @@
  		util::stream_format(
  				str,
  				_("System is Clone of\t%1$s\n"),
@@ -2138,7 +2141,7 @@
  	}
  	else
  	{
-@@ -4318,4 +5302,11 @@
+@@ -4318,4 +5305,11 @@
  	buffer = std::move(str).str();
  }
  

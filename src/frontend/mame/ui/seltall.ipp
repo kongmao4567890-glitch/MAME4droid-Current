@@ -161,7 +161,7 @@ static void tall_write(bitmap_argb32 &dest, render_font &font, std::u32string co
 //  the bottom
 //-------------------------------------------------
 
-void menu_select_launch::tall_draw_front(bitmap_argb32 &front, tall_box const &box)
+void menu_select_launch::tall_draw_front(bitmap_argb32 &front, tall_box const &box, bool stripes)
 {
 	int const width(front.width()), height(front.height());
 	if (box.picture.valid())
@@ -251,7 +251,7 @@ void menu_select_launch::tall_draw_front(bitmap_argb32 &front, tall_box const &b
 			tall_write(front, *box.font, text, 0.5F * (float(width) - tall_text_width(*box.font, text, small)), 0.915F * float(height) - (0.5F * small), small, rgb_t(0xb8, 0xff, 0xff, 0xff));
 		}
 	}
-	int const stripe((std::max)(height * 5 / 200, 2));
+	int const stripe(stripes ? (std::max)(height * 5 / 200, 2) : 0);
 	for (int y = height - stripe; height > y; ++y)
 	{
 		for (int x = 0; width > x; ++x)
@@ -259,13 +259,122 @@ void menu_select_launch::tall_draw_front(bitmap_argb32 &front, tall_box const &b
 	}
 }
 
+// the colours cartridges came in
+rgb_t menu_select_launch::tall_shell(tall_box const &box)
+{
+	static constexpr rgb_t SHELLS[] = {
+			rgb_t(0xff, 0x26, 0x26, 0x2a), rgb_t(0xff, 0xc8, 0x10, 0x2e), rgb_t(0xff, 0x2a, 0x5d, 0xb0), rgb_t(0xff, 0xf2, 0xc5, 0x00), rgb_t(0xff, 0x8a, 0x8a, 0x90),
+			rgb_t(0xff, 0x2f, 0x8f, 0x4e), rgb_t(0xff, 0xe8, 0x72, 0x1c), rgb_t(0xff, 0x6b, 0x5f, 0xa8), rgb_t(0xff, 0xe8, 0xe4, 0xda) };
+	return SHELLS[(box.hash >> 5) % std::size(SHELLS)];
+}
+
+// how far inside a rectangle with round corners a place is
+static float tall_inside(float x, float y, float x0, float y0, float x1, float y1, float radius)
+{
+	float const cx(std::clamp(x, x0 + radius, x1 - radius)), cy(std::clamp(y, y0 + radius, y1 - radius));
+	if ((cx != x) && (cy != y))
+		return radius - std::hypot(x - cx, y - cy);
+	return (std::min)({ x - x0, y - y0, x1 - x, y1 - y });
+}
+
+// the gold of picture frames
+static rgb_t tall_gold(float at)
+{
+	static constexpr std::pair<float, rgb_t> STOPS[] = {
+			{ 0.0F, rgb_t(0xff, 0x8a, 0x6a, 0x2f) }, { 0.30F, rgb_t(0xff, 0xe4, 0xc2, 0x7a) }, { 0.55F, rgb_t(0xff, 0x9b, 0x76, 0x34) }, { 0.80F, rgb_t(0xff, 0xe9, 0xcf, 0x8e) }, { 1.0F, rgb_t(0xff, 0x7a, 0x5a, 0x22) } };
+	for (std::size_t i = 1; std::size(STOPS) > i; ++i)
+	{
+		if (at <= STOPS[i].first)
+			return tall_mix(STOPS[i - 1].second, STOPS[i].second, std::clamp((at - STOPS[i - 1].first) / (STOPS[i].first - STOPS[i - 1].first), 0.0F, 1.0F));
+	}
+	return STOPS[4].second;
+}
+
 // with the folds of the cardboard, and edges that are smooth when it is turned
 void menu_select_launch::tall_render_front(bitmap_argb32 &dest, bitmap_argb32 &source, const rectangle &sbounds, void *param)
 {
 	tall_box const &box(*reinterpret_cast<tall_box const *>(param));
 	int const width((std::max)(dest.width() - (2 * TALL_RIM), 4)), height((std::max)(dest.height() - (2 * TALL_RIM), 4));
+	if (TALL_BOX != box.style)
+	{
+		// what holds it, and the cover in that
+		float const w(width), h(height), radius(tall_roundness(box.style) * w);
+		float const inset(w * ((TALL_CARTRIDGE == box.style) ? 0.085F : (TALL_FRAME == box.style) ? 0.092F : (TALL_BORDER == box.style) ? 0.042F : 0.0F));
+		float const inner((TALL_FLAT == box.style) ? radius : (TALL_CARTRIDGE == box.style) ? (0.03F * w) : (TALL_BORDER == box.style) ? (0.02F * w) : 0.0F);
+		int const left(std::lround(inset)), across((std::max)(width - (2 * left), 4)), down((std::max)(height - (2 * left), 4));
+		bitmap_argb32 cover(across, down);
+		tall_draw_front(cover, box, TALL_FLAT == box.style);
+		rgb_t const shell(tall_shell(box)), paper(0xff, 0xef, 0xea, 0xe0), pink(0xff, 0xff, 0x2f, 0xa8), cyan(0xff, 0x28, 0xe0, 0xff);
+		auto const over = [] (rgb_t under, rgb_t color, float coverage) { return tall_mix(under, color, std::clamp(coverage, 0.0F, 1.0F)); };
+		for (int y = 0; dest.height() > y; ++y)
+		{
+			for (int x = 0; dest.width() > x; ++x)
+			{
+				float const px(float(x - TALL_RIM) + 0.5F), py(float(y - TALL_RIM) + 0.5F);
+				float const inside(tall_inside(px, py, 0.0F, 0.0F, w, h, radius)), in_cover(tall_inside(px, py, float(left), float(left), float(left + across), float(left + down), inner));
+				rgb_t color(shell);
+				switch (box.style)
+				{
+				case TALL_CARTRIDGE:
+					{
+						color = tall_mix(tall_mix(shell, rgb_t::white(), 0.16F), tall_mix(shell, rgb_t::black(), 0.22F), std::clamp(py / h, 0.0F, 1.0F));
+						// ridges to hold it by, above and below its label
+						if ((inside > (0.02F * w)) && (px > (0.18F * w)) && (px < (0.82F * w)) && ((py < (0.055F * w)) || (py > (h - (0.055F * w)))))
+							color = tall_mix(color, (std::fmod(px, 0.045F * w) < (0.02F * w)) ? rgb_t::black() : rgb_t::white(), 0.14F);
+						color = over(color, tall_mix(color, rgb_t::white(), 0.26F), 1.5F - std::abs(inside - 1.0F));
+						// the label lies in a hollow
+						float const edge(0.014F * w), label(in_cover + edge);
+						color = over(color, rgb_t::black(), 0.55F * (1.0F + (label / (0.035F * w))));
+						color = over(color, paper, label + 0.5F);
+					}
+					break;
+				case TALL_FRAME:
+					{
+						// a side is as light as it slopes
+						float const t(0.058F * w), outer(0.6F * t);
+						float const near((std::min)({ px, py, w - px, h - py }));
+						int const side((near == py) ? 0 : (near == (w - px)) ? 1 : (near == (h - py)) ? 2 : 3);
+						static constexpr float SLOPES[] = { 0.26F, -0.24F, -0.34F, 0.12F };
+						bool const out(near < outer);
+						float const slope(SLOPES[side] * (out ? (1.0F - (0.6F * near / outer)) : -(1.0F - (0.6F * (near - outer) / (t - outer)))));
+						rgb_t const gold(tall_gold(std::clamp((px + py) / (w + h), 0.0F, 1.0F)));
+						color = tall_mix(gold, (0.0F < slope) ? rgb_t::white() : rgb_t::black(), std::abs(slope));
+						color = over(color, rgb_t::black(), 0.3F * (1.2F - std::abs(near - outer)));
+						if (near >= t)
+						{
+							// the mat, with the frame's shadow on it
+							float const soft(0.024F * w);
+							color = rgb_t(0xff, 0xf4, 0xec, 0xd8);
+							color = over(color, rgb_t::black(), 0.45F * (1.0F - ((py - t) / soft)));
+							color = over(color, rgb_t::black(), 0.30F * (1.0F - ((px - t) / soft)));
+						}
+						color = over(color, rgb_t(0xff, 0xc9, 0xbc, 0x9c), in_cover + 1.5F);
+					}
+					break;
+				case TALL_BORDER:
+					color = over(pink, cyan, inside - (0.021F * w) + 0.5F);
+					color = over(color, tall_mix(cyan, rgb_t::black(), 0.35F), 0.6F * (in_cover + 1.5F));
+					break;
+				}
+				if (0.0F < (in_cover + 0.5F))
+				{
+					int const cx(std::clamp(int(px) - left, 0, across - 1)), cy(std::clamp(int(py) - left, 0, down - 1));
+					rgb_t picture(cover.pix(cy, cx));
+					if (TALL_FRAME == box.style)
+						picture = over(picture, rgb_t::black(), 0.35F * (1.0F - ((py - float(left)) / (0.03F * h))));
+					color = over(color, picture, in_cover + 0.5F);
+				}
+				if (TALL_FLAT == box.style)
+					color = over(color, rgb_t::black(), 0.45F * (1.6F - inside));
+				else if (TALL_BORDER != box.style)
+					color = over(color, rgb_t::black(), 0.35F * (1.4F - inside));
+				dest.pix(y, x) = rgb_t(u8(255.0F * std::clamp(inside + ((TALL_FLAT == box.style) ? 0.5F : 1.0F), 0.0F, 1.0F)), color.r(), color.g(), color.b());
+			}
+		}
+		return;
+	}
 	bitmap_argb32 front(width, height);
-	tall_draw_front(front, box);
+	tall_draw_front(front, box, true);
 	rgb_t const outline(0x0e, 0x09, 0x06);
 	for (int y = 0; dest.height() > y; ++y)
 	{
@@ -341,13 +450,13 @@ void menu_select_launch::draw_tall_box(tall_box &box, float x0, float y0, float 
 {
 	float const aspect(x_aspect());
 	float const width((x1 - x0) / aspect), height(y1 - y0);
-	float const half(0.5F * width), tall(0.5F * height), deep(0.095F * width), dist(4.0F * (std::max)(width, height));
+	float const half(0.5F * width), tall(0.5F * height), deep(0.5F * tall_depth(box.style) * width), dist(4.0F * (std::max)(width, height));
 	float const middle_x(0.5F * (x0 + x1)), middle_y(0.5F * (y0 + y1));
 
 	// as large as goes into its place when it isn't touched
 	float scale(1.0F);
 	{
-		float const s(std::sin(TALL_TURNED)), c(std::cos(TALL_TURNED));
+		float const s(std::sin(tall_turned(box.style))), c(std::cos(tall_turned(box.style)));
 		auto const across = [s, c, dist] (float x, float z) { return ((x * c) + (z * s)) / (1.0F - (((z * c) - (x * s)) / dist)); };
 		auto const away = [s, c, dist] (float x, float z) { return 1.0F - (((z * c) - (x * s)) / dist); };
 		scale = (std::min)(width / (across(half, deep) - across(-half, -deep)), height / (2.0F * tall / away(-half, deep)));
@@ -372,11 +481,50 @@ void menu_select_launch::draw_tall_box(tall_box &box, float x0, float y0, float 
 				container().add_shape(corners, uv, color, texture, flags, w, h);
 			};
 	static constexpr float ALL[8] = { 0.0F, 0.0F, 1.0F, 0.0F, 1.0F, 1.0F, 0.0F, 1.0F };
-	rgb_t const cardboard(tall_hsl(std::fmod(float(box.hash % 360) + 28.0F + float((box.hash >> 9) % 50), 360.0F), 0.42F, 0.19F));
+	rgb_t const cardboard(
+			(TALL_CARTRIDGE == box.style) ? tall_shell(box) :
+			(TALL_FRAME == box.style) ? rgb_t(0xff, 0x5a, 0x42, 0x18) :
+			(TALL_BORDER == box.style) ? rgb_t(0xff, 0xb2, 0x20, 0x75) :
+			tall_hsl(std::fmod(float(box.hash % 360) + 28.0F + float((box.hash >> 9) % 50), 360.0F), 0.42F, 0.19F));
+	if ((TALL_BOX != box.style) && (0.0F < deep))
+	{
+		// what is between the front and the back, along round corners
+		float const radius(tall_roundness(box.style) * width);
+		constexpr int STEPS(4);
+		std::array<std::pair<float, float>, 4 * (STEPS + 1)> outline;
+		std::size_t n(0);
+		for (int corner = 0; 4 > corner; ++corner)
+		{
+			float const x(((1 == corner) || (2 == corner)) ? (half - radius) : (radius - half)), y((2 <= corner) ? (tall - radius) : (radius - tall));
+			for (int i = 0; STEPS >= i; ++i)
+			{
+				float const angle(float(M_PI) * (1.0F + (0.5F * (float(corner) + (float(i) / float(STEPS))))));
+				outline[n++] = std::make_pair(x + (radius * std::cos(angle)), y + (radius * std::sin(angle)));
+			}
+		}
+		for (std::size_t i = 0; n > i; ++i)
+		{
+			auto const p(outline[i]), q(outline[(i + 1) % n]);
+			float const dx(q.first - p.first), dy(q.second - p.second), length(std::hypot(dx, dy));
+			if (0.0005F > length)
+				continue;
+			// towards whoever looks at it? (outwards is to the left of the way around)
+			float const nx(dy / length), ny(-dx / length);
+			float const tx(nx * cy), tz(-nx * sy), ty((ny * cp) - (tz * sp)), away((ny * sp) + (tz * cp));
+			float const mx(0.5F * (p.first + q.first)), my(0.5F * (p.second + q.second));
+			float const ax(mx * cy), az(-mx * sy), ay((my * cp) - (az * sp)), ad((my * sp) + (az * cp));
+			if (((-tx * ax) - (ty * ay) + (away * (dist - ad))) <= 0.0F)
+				continue;
+			float const light((std::max)(0.0F, (tx * -0.36F) + (ty * -0.62F) + (away * 0.70F)));
+			rgb_t const color(tall_mix(rgb_t::black(), cardboard, (std::min)(0.42F + (0.55F * light), 1.0F)));
+			shape({ { p.first, p.second, deep }, { q.first, q.second, deep }, { q.first, q.second, -deep }, { p.first, p.second, -deep } }, ALL, rgb_t(u8(255.0F * alpha), color.r(), color.g(), color.b()), nullptr, 0.0F, 0.0F);
+		}
+	}
 	u8 const solid(255.0F * alpha);
 
 	// the side that is seen, in the shade; then the edge above or below
 	float const side((0.0F <= yaw) ? -half : half);
+	if (TALL_BOX == box.style)
 	{
 		float nearer[2], farther[2];
 		project(side, 0.0F, deep, nearer);
@@ -398,6 +546,8 @@ void menu_select_launch::draw_tall_box(tall_box &box, float x0, float y0, float 
 	}
 	for (float const edge : { -tall, tall })
 	{
+		if (TALL_BOX != box.style)
+			break;
 		float nearer[2], farther[2];
 		project(0.0F, edge, deep, nearer);
 		project(0.0F, edge, -deep, farther);
@@ -439,8 +589,9 @@ void menu_select_launch::draw_tall_box(tall_box &box, float x0, float y0, float 
 						{ tu(u0), tv(v0), tu(u1), tv(v0), tu(u1), tv(v1), tu(u0), tv(v1) },
 						color, m_t.glow.get(), 0.1F * aspect, 0.1F);
 			};
-	lit(
-			std::clamp(0.42F + ((yaw - TALL_TURNED) * 2.4F), -0.2F, 1.2F), std::clamp(0.18F + (pitch * 2.4F), -0.2F, 1.2F), 0.85F, 0.5F,
+	if (TALL_FLAT != box.style)
+		lit(
+			std::clamp(0.42F + ((yaw - tall_turned(box.style)) * 2.4F), -0.2F, 1.2F), std::clamp(0.18F + (pitch * 2.4F), -0.2F, 1.2F), 0.85F, 0.5F,
 			rgb_t(u8(0x3a * alpha), 0xff, 0xff, 0xff));
 
 	// a band of light on its way across
@@ -574,20 +725,112 @@ void menu_select_launch::draw_tall_sparks()
 class menu_select_launch::tall_actions : public menu
 {
 public:
-	using action = std::pair<std::string, std::function<void ()> >;
+	struct action
+	{
+		int icon;
+		std::string text, note, value;
+		std::function<void ()> chosen;
+		bool stays = false;     // a switch
+	};
+	using source = std::function<std::vector<action> ()>;
 
-	tall_actions(mame_ui_manager &mui, render_target &target, std::string_view heading, std::vector<action> &&actions) :
+	tall_actions(mame_ui_manager &mui, render_target &target, std::string_view heading, std::string_view subheading, source &&actions) :
 		menu(mui, target),
-		m_actions(std::move(actions))
+		m_source(std::move(actions))
 	{
 		set_heading(heading);
+		set_subheading(subheading);
 	}
 
 private:
 	virtual void populate() override
 	{
+		m_actions = m_source();
 		for (std::size_t i = 0; m_actions.size() > i; ++i)
-			item_append(m_actions[i].first, 0, reinterpret_cast<void *>(uintptr_t(i + 1)));
+		{
+			action const &a(m_actions[i]);
+			item(item_append(a.text, a.value, 0, reinterpret_cast<void *>(uintptr_t(i + 1)))).set_icon(a.icon).set_note(a.note);
+		}
+		item_append(menu_item_type::SEPARATOR);
+	}
+
+	virtual void menu_activated() override { reset(reset_options::REMEMBER_REF); } // back from another sheet
+
+	virtual bool handle(event const *ev) override
+	{
+		// (the app may take a moment for a switch)
+		if (m_waiting && (std::chrono::milliseconds(200) < (std::chrono::steady_clock::now() - m_since)))
+		{
+			m_waiting = (std::chrono::seconds(2) > (std::chrono::steady_clock::now() - m_since));
+			reset(reset_options::REMEMBER_REF);
+		}
+		if (!ev || !ev->itemref || (IPT_UI_SELECT != ev->iptkey))
+			return false;
+		action const chosen(m_actions[uintptr_t(ev->itemref) - 1]);
+		if (!chosen.stays)
+			stack_pop();
+		chosen.chosen();
+		if (chosen.stays)
+		{
+			m_waiting = true;
+			m_since = std::chrono::steady_clock::now();
+			reset(reset_options::REMEMBER_REF);
+		}
+		return false;
+	}
+
+	virtual bool click_activates() const override { return true; }
+
+	source const m_source;
+	std::vector<action> m_actions;
+	bool m_waiting = false;
+	std::chrono::steady_clock::time_point m_since;
+};
+
+
+//-------------------------------------------------
+//  one of several, that is used right away
+//-------------------------------------------------
+
+class menu_select_launch::tall_choices : public menu
+{
+public:
+	struct choice { int icon; char const *text, *note; };
+
+	tall_choices(mame_ui_manager &mui, render_target &target, std::string_view heading, std::vector<choice> &&choices, std::function<int ()> &&current, std::function<void (int)> &&use, std::shared_ptr<int> showing = nullptr) :
+		menu(mui, target),
+		m_showing(std::move(showing)),
+		m_choices(std::move(choices)),
+		m_current(std::move(current)),
+		m_use(std::move(use))
+	{
+		set_heading(heading);
+		set_subheading(_("sheet", "Tap one and it is used right away"));
+		if (m_showing)
+			++*m_showing;
+	}
+
+	virtual ~tall_choices()
+	{
+		if (m_showing)
+			--*m_showing;
+	}
+
+private:
+	virtual void populate() override
+	{
+		int const current(m_current());
+		for (std::size_t i = 0; m_choices.size() > i; ++i)
+		{
+			choice const &c(m_choices[i]);
+			menu_item &added(item(item_append(_("sheet", c.text), 0, reinterpret_cast<void *>(uintptr_t(i + 1)))));
+			added.set_icon(c.icon).set_picked(int(i) == current);
+			if (c.note)
+				added.set_note(_("sheet", c.note));
+			if ((int(i) == current) && !m_shown)
+				set_selected_index(i);
+		}
+		m_shown = true;
 		item_append(menu_item_type::SEPARATOR);
 	}
 
@@ -595,15 +838,19 @@ private:
 	{
 		if (!ev || !ev->itemref || (IPT_UI_SELECT != ev->iptkey))
 			return false;
-		std::function<void ()> const chosen(m_actions[uintptr_t(ev->itemref) - 1].second);
-		stack_pop();
-		chosen();
-		return false;
+		m_use(int(uintptr_t(ev->itemref)) - 1);
+		ui().save_ui_options();
+		reset(reset_options::REMEMBER_REF);
+		return true;
 	}
 
 	virtual bool click_activates() const override { return true; }
 
-	std::vector<action> const m_actions;
+	std::shared_ptr<int> const m_showing; // (the list may be gone before this)
+	std::vector<choice> const m_choices;
+	std::function<int ()> const m_current;
+	std::function<void (int)> const m_use;
+	bool m_shown = false;
 };
 
 
@@ -829,6 +1076,14 @@ auto menu_select_launch::tall_cover_of(game_driver const *driver, std::string_vi
 		box.about = about;
 		box.font = ui().get_font();
 	}
+	if (box.style != m_t.style)
+	{
+		// (the one that is on the display is needed until this is)
+		box.style = m_t.style;
+		if (box.front)
+			m_t.old_textures.emplace_back(std::move(box.front));
+		box.front = tall_texture();
+	}
 	if (!box.front)
 		box.front = make_tall_texture(&menu_select_launch::tall_render_front, &box);
 	box.used = m_t.frame;
@@ -985,6 +1240,7 @@ void menu_select_launch::tall_find_folders()
 	if (m_t.looked_for_folders)
 		return;
 	m_t.looked_for_folders = true;
+	m_t.folders.emplace_back(tall_folder{ ui().own_covers_path(), true, false, true });
 	std::string first;
 	auto const add =
 			[this, &first] (char const *paths, bool screens)
@@ -1014,6 +1270,7 @@ void menu_select_launch::tall_look_for_covers()
 	tall_find_folders();
 	if (m_t.folders.empty())
 		return;
+	tall_tell_wanted();
 
 	// look again when more were downloaded
 	int done, total;
@@ -1033,6 +1290,60 @@ void menu_select_launch::tall_look_for_covers()
 	}
 }
 
+void menu_select_launch::tall_forget_cover(game_driver const &driver)
+{
+	auto const found(m_t.covers.find(reinterpret_cast<std::uintptr_t>(&driver)));
+	if (m_t.covers.end() == found)
+		return;
+	found->second.looked = false;
+	found->second.picture.reset();
+	if (found->second.front)
+		m_t.old_textures.emplace_back(std::move(found->second.front));
+	found->second.front = tall_texture();
+}
+
+// what is to be downloaded: those on the display first, then all in the order of the list
+void menu_select_launch::tall_tell_wanted()
+{
+	if (m_is_swlist || !myosd_covers_on())
+		return;
+	auto const add =
+			[] (std::string &text, game_driver const &driver)
+			{
+				int const clone(driver_list::non_bios_clone(driver));
+				text.append(driver.name).append(1, '\t').append(driver.type.fullname()).append(1, '\t');
+				if (0 <= clone)
+					text.append(driver_list::driver(clone).name).append(1, '\t').append(driver_list::driver(clone).type.fullname());
+				text.append(1, '\n');
+			};
+	std::vector<game_driver const *> wanted;
+	for (int i = m_t.first; m_t.last > i; ++i)
+	{
+		game_driver const *const driver(item_driver(i));
+		if (driver && !tall_cover_of(driver, item(i).text(), item(i).subtext().empty() ? driver->year : "").picture.valid())
+			wanted.emplace_back(driver);
+	}
+	if (wanted != m_t.wanted)
+	{
+		m_t.wanted = wanted;
+		std::string text;
+		for (game_driver const *const driver : wanted)
+			add(text, *driver);
+		myosd_want_covers(false, std::move(text));
+	}
+	if (m_t.wanted_items != m_available_items)
+	{
+		m_t.wanted_items = m_available_items;
+		std::string text;
+		for (int i = 0; m_available_items > i; ++i)
+		{
+			if (game_driver const *const driver = item_driver(i))
+				add(text, *driver);
+		}
+		myosd_want_covers(true, std::move(text));
+	}
+}
+
 // true if it wasn't done before
 bool menu_select_launch::tall_look_for_cover(game_driver const &driver, tall_box &box)
 {
@@ -1045,7 +1356,7 @@ bool menu_select_launch::tall_look_for_cover(game_driver const &driver, tall_box
 	{
 		emu_file file(folder.path, OPEN_FLAG_READ);
 		load_driver_image(bitmap, file, driver);
-		if (bitmap.valid() && !(folder.screens && tall_nearly_one_color(bitmap)))
+		if (bitmap.valid() && (folder.chosen || !(folder.screens && tall_nearly_one_color(bitmap))))
 		{
 			// (screens are shown in the shape of a display)
 			float const aspect(!folder.screens ? (float(bitmap.width()) / float(bitmap.height())) : (bitmap.width() > bitmap.height()) ? (4.0F / 3.0F) : 0.75F);
@@ -1080,7 +1391,7 @@ void menu_select_launch::place_tall()
 	float const below(m_t.note_beside ? (tabs_bottom + (0.35F * line)) : (m_t.note_top + ((TALL_NOTE + 0.45F) * line)));
 
 	// the card: over the systems, or beside them
-	m_t.card = show_right_panel() && (0 < m_available_items) && (0 > m_t.closed_for);
+	m_t.card = show_right_panel() && (0 < m_available_items) && (0 > m_t.closed_for) && !*m_t.choosing_looks;
 	m_t.card_left = m_t.pad;
 	m_t.card_right = wide ? std::clamp(0.001F * float(ui().options().picture_size(false)), 0.28F, 0.62F) : (1.0F - m_t.pad);
 	float const full((m_t.card_right - m_t.card_left) / x_aspect());
@@ -1213,6 +1524,7 @@ void menu_select_launch::draw_tall(u32 flags)
 		m_t.band = make_tall_texture(&menu_select_launch::tall_render_band);
 	}
 	m_t.hits.clear();
+	m_t.style = tall_cover_style();
 	m_available_items = item_count() - m_skip_main_items;
 	if (selected_index() < m_available_items)
 		m_prev_selected = nullptr;
@@ -1433,7 +1745,12 @@ void menu_select_launch::draw_tall_bar(u32 flags)
 		float const width(ui().get_string_width(target(), count, size));
 		int done, total;
 		bool const downloading(myosd_covers_progress(done, total) && (done < total));
-		std::string const other(downloading ? string_format(_("Downloading covers %1$d / %2$d"), done, total) : text[1]);
+		int found;
+		bool offline;
+		myosd_covers_found(found, offline);
+		std::string const other(
+				!downloading ? text[1] : offline ? std::string(_("cover", "The servers with covers don't answer, trying again")) :
+				string_format(_("cover", "Covers %1$d / %2$d, found %3$d"), done, total, found));
 		float from(m_t.pad + (0.25F * lx) + width + (0.7F * lx));
 		if (m_t.note_beside)
 		{
@@ -1644,6 +1961,15 @@ void menu_select_launch::draw_tall_items(u32 flags)
 					ui().draw_round_box(container(), x0 - (by * x_aspect()), y0 - by, x1 + (by * x_aspect()), y1 + by, tall_fade(UI_PRIMARY_COLOR, in * (0.09F + (0.13F * breath))), 0.35F + (0.13F * float(more)));
 				}
 			}
+			else if (TALL_BORDER == box.style)
+			{
+				// it shines
+				for (int more = 4; 0 < more; --more)
+				{
+					float const by(0.1F * line * float(more));
+					ui().draw_round_box(container(), x0 - (by * x_aspect()), y0 - by, x1 + (by * x_aspect()), y1 + by, rgb_t(u8(in * (12.0F + (10.0F * breath))), 0xff, 0x2f, 0xa8), 0.3F + (0.1F * float(more)));
+				}
+			}
 			else
 			{
 				// it stands on something
@@ -1658,7 +1984,7 @@ void menu_select_launch::draw_tall_items(u32 flags)
 			// turned a little with the phone, the finger and where it is on the page, the selected one to the front
 			{
 				float const forward((i == m_t.facing) ? turn : (i == m_t.last_facing) ? (1.0F - turn) : 0.0F);
-				float yaw((TALL_TURNED * (1.0F - (0.55F * forward))) + (0.8F * tilt_yaw)), pitch(0.8F * tilt_pitch);
+				float yaw((tall_turned(box.style) * (1.0F - (0.55F * forward))) + (0.8F * tilt_yaw)), pitch(0.8F * tilt_pitch);
 				pitch -= (0.5F * (y0 + y1) - (0.5F * (m_t.content_top + 1.0F))) * 0.16F / (1.0F - m_t.content_top);
 				if (1 < motion)
 				{
@@ -1671,6 +1997,8 @@ void menu_select_launch::draw_tall_items(u32 flags)
 					pitch += 0.22F * (m_base_pointer.second - (0.5F * (y0 + y1))) / (y1 - y0);
 				}
 				yaw += (1.0F - in) * 1.1F;
+				if (TALL_FLAT == box.style)
+					yaw = pitch = 0.0F;
 				int const n(i - m_t.first);
 				float const sheen(((1 < motion) && !coming) ? ((std::fmod(seconds, 6.5F) - (0.13F * float((n % m_t.columns) + (n / m_t.columns)))) / 1.1F) : 0.0F);
 				draw_tall_box(box, x0, y0, x1, y1, yaw, pitch, in, sheen);
@@ -2178,59 +2506,173 @@ void menu_select_launch::animate_tall_wall()
 	m_t.wall_since = std::chrono::steady_clock::now();
 }
 
-void menu_select_launch::tall_more()
+namespace {
+
+constexpr char const *COVER_SIZE_NAMES[] = { N_p("selmenu-tall", "Small"), N_p("selmenu-tall", "Medium"), N_p("selmenu-tall", "Large") };
+constexpr char const *COVER_STYLE_NAMES[] = { N_p("sheet", "Plain"), N_p("sheet", "Box"), N_p("sheet", "Cartridge"), N_p("sheet", "Picture Frame"), N_p("sheet", "Neon Border") };
+constexpr char const *DISPLAY_NAMES[] = { N_p("sheet", "Wall of Covers"), N_p("sheet", "Preview and Covers"), N_p("sheet", "Preview and List"), N_p("sheet", "List") };
+
+} // anonymous namespace
+
+std::string menu_select_launch::tall_count()
 {
-	std::vector<tall_actions::action> actions;
-	if (!m_is_swlist)
-		actions.emplace_back(_("lucky", "Lucky Draw"), [this] () { tall_lucky(); });
-	actions.emplace_back(
-			ui().options().list_wall() ? _("selmenu-tall", "Show as a List") : _("selmenu-tall", "Show as a Wall of Covers"),
-			[this] ()
+	return string_format(_("sheet", "%1$d games"), m_available_items);
+}
+
+// a whole page of covers or a list, with or without what is played above it
+void menu_select_launch::tall_displays()
+{
+	menu::stack_push<tall_choices>(
+			ui(), target(), _("sheet", "Show Games as"),
+			std::vector<tall_choices::choice>{
+					{ ICON_GRID, DISPLAY_NAMES[0], N_p("sheet", "Covers on the whole page. Tap one twice to play") },
+					{ ICON_PREVIEW_WALL, DISPLAY_NAMES[1], N_p("sheet", "The chosen game plays above, covers below") },
+					{ ICON_PREVIEW_ROWS, DISPLAY_NAMES[2], N_p("sheet", "The chosen game plays above, one line for each game below") },
+					{ ICON_ROWS, DISPLAY_NAMES[3], N_p("sheet", "One line for each game on the whole page") } },
+			[this] () { return ui().options().list_wall() ? (show_right_panel() ? 1 : 0) : (show_right_panel() ? 2 : 3); },
+			[this] (int chosen)
 			{
-				ui().options().set_value(OPTION_LIST_WALL, ui().options().list_wall() ? 0 : 1, OPTION_PRIORITY_CMDLINE);
-				ui().save_ui_options();
+				ui().options().set_value(OPTION_LIST_WALL, (2 > chosen) ? 1 : 0, OPTION_PRIORITY_CMDLINE);
+				bool const preview((1 == chosen) || (2 == chosen));
+				if (preview != show_right_panel())
+					m_panels_status ^= HIDE_RIGHT_PANEL;
+				m_t.closed_for = -1;
 				m_t.shown_selection = -1;
 				animate_tall_wall();
 			});
-	actions.emplace_back(show_right_panel() ? _("Hide the Preview") : _("Show the Preview"), [this] () { m_panels_status ^= HIDE_RIGHT_PANEL; });
-	if (!m_is_swlist && preview::available())
-		actions.emplace_back(_("cover-fill", "Find the Missing Covers"), [this] () { tall_fill_covers(); });
-	if (!m_is_swlist)
-	{
-		int done, total;
-		bool const downloading(myosd_covers_progress(done, total) && (done < total));
-		actions.emplace_back(downloading ? _("Stop Downloading Covers") : _("Download Covers"), [] () { myosd_request_covers(); });
-		actions.emplace_back(_("Export the List"), [this] () { inkey_export(); });
-		actions.emplace_back(_("Check ROMs"), [this] () { m_t.pending_key = IPT_UI_AUDIT; });
-	}
-	if (is_special_main_menu())
-	{
-		actions.emplace_back(_("App Options"), [] () { myosd_request_options(); });
-		actions.emplace_back(_("Exit"), [this] () { menu::stack_push<menu_confirm_exit_frontend>(ui(), target()); });
-	}
-	menu::stack_push<tall_actions>(ui(), target(), _("selmenu-tall", "More"), std::move(actions));
+}
+
+void menu_select_launch::tall_cover_sizes()
+{
+	menu::stack_push<tall_choices>(
+			ui(), target(), _("selmenu-tall", "Size of the Covers"),
+			std::vector<tall_choices::choice>{
+					{ ICON_GRID, N_p("sheet", "Small"), nullptr }, { ICON_IMAGE, N_p("sheet", "Medium"), nullptr }, { ICON_BOX, N_p("sheet", "Large"), nullptr } },
+			[this] () { return std::clamp(ui().options().cover_size(), 0, 2); },
+			[this] (int chosen)
+			{
+				ui().options().set_value(OPTION_COVER_SIZE, chosen, OPTION_PRIORITY_CMDLINE);
+				animate_tall_wall();
+			},
+			m_t.choosing_looks);
+}
+
+void menu_select_launch::tall_cover_styles()
+{
+	menu::stack_push<tall_choices>(
+			ui(), target(), _("sheet", "Style of the Covers"),
+			std::vector<tall_choices::choice>{
+					{ ICON_IMAGE, COVER_STYLE_NAMES[0], N_p("sheet", "Only the picture") },
+					{ ICON_BOX, COVER_STYLE_NAMES[1], N_p("sheet", "Like a real game box, with a thick side") },
+					{ ICON_SAVE, COVER_STYLE_NAMES[2], N_p("sheet", "On the label of a cartridge") },
+					{ ICON_CROP, COVER_STYLE_NAMES[3], N_p("sheet", "In a golden frame on the wall") },
+					{ ICON_GAMEPAD, COVER_STYLE_NAMES[4], N_p("sheet", "With a border in the colours of the arcade") } },
+			[this] () { return std::clamp(ui().options().cover_style(), 0, TALL_STYLES - 1); },
+			[this] (int chosen)
+			{
+				ui().options().set_value(OPTION_COVER_STYLE, chosen, OPTION_PRIORITY_CMDLINE);
+				animate_tall_wall();
+			},
+			m_t.choosing_looks);
+}
+
+void menu_select_launch::tall_more()
+{
+	menu::stack_push<tall_actions>(
+			ui(), target(), _("sheet", "Games"), tall_count(),
+			[this] ()
+			{
+				using action = tall_actions::action;
+				std::vector<action> actions;
+				bool const wall(ui().options().list_wall());
+				actions.emplace_back(action{
+						ICON_GRID, _("sheet", "Show Games as"), "",
+						_("sheet", DISPLAY_NAMES[wall ? (show_right_panel() ? 1 : 0) : (show_right_panel() ? 2 : 3)]),
+						[this] () { tall_displays(); } });
+				if (wall)
+				{
+					actions.emplace_back(action{ ICON_IMAGE, _("selmenu-tall", "Size of the Covers"), "", _("selmenu-tall", COVER_SIZE_NAMES[std::clamp(ui().options().cover_size(), 0, 2)]), [this] () { tall_cover_sizes(); } });
+					actions.emplace_back(action{ ICON_BOX, _("sheet", "Style of the Covers"), "", _("sheet", COVER_STYLE_NAMES[std::clamp(ui().options().cover_style(), 0, TALL_STYLES - 1)]), [this] () { tall_cover_styles(); } });
+				}
+				if (!m_is_swlist)
+				{
+					actions.emplace_back(action{
+							ICON_GLOBE, _("Download Covers"), _("sheet", "Looks for covers of all games as soon as it's on, those on the display first. The names of the games are sent to the servers with the covers"),
+							myosd_covers_on() ? _("On") : _("Off"), [this] () { m_t.wanted.clear(); m_t.wanted_items = -1; myosd_request_covers(); }, true });
+					if (preview::available())
+						actions.emplace_back(action{ ICON_WAND, _("cover-fill", "Find the Missing Covers"), _("sheet", "Plays every game without a cover for a moment and takes a picture of its title"), "", [this] () { tall_fill_covers(); } });
+					actions.emplace_back(action{ ICON_DICE, _("lucky", "Lucky Draw"), _("sheet", "Don't know what to play? Three machines, play what they stop at"), "", [this] () { tall_lucky(); } });
+				}
+				actions.emplace_back(action{ ICON_PALETTE, _("selmenu-tall", "Skins and Effects"), "", skin_name(ui().options().ui_skin()), [this] () { tall_skins(); } });
+				if (!m_is_swlist)
+				{
+					actions.emplace_back(action{ ICON_SHIELD, _("Check ROMs"), _("sheet", "Looks through all files again, needed after new games were added"), "", [this] () { m_t.pending_key = IPT_UI_AUDIT; } });
+					actions.emplace_back(action{ ICON_EXPORT, _("Export the List"), "", "", [this] () { inkey_export(); } });
+				}
+				if (is_special_main_menu())
+				{
+					actions.emplace_back(action{ ICON_GEAR, _("App Options"), _("sheet", "Buttons on the display, controllers, sound, folders"), "", [] () { myosd_request_options(); } });
+					actions.emplace_back(action{ ICON_EXIT, _("Exit"), "", "", [this] () { menu::stack_push<menu_confirm_exit_frontend>(ui(), target()); } });
+				}
+				return actions;
+			});
 }
 
 void menu_select_launch::tall_held(int index)
 {
 	set_focus(focused_menu::MAIN);
 	set_selected_index(index);
-	game_driver const *const driver(item_driver(index));
-	std::vector<tall_actions::action> actions;
-	actions.emplace_back(_("Enter Game"), [this] () { m_t.pending_key = IPT_UI_SELECT; });
-	actions.emplace_back(
-			(driver && mame_machine_manager::instance()->favorite().is_favorite_system(*driver)) ? _("Remove from Favorites") : _("Add to Favorites"),
-			[this] () { m_t.pending_key = IPT_UI_FAVORITES; });
-	actions.emplace_back(_("System Settings"), [this, index] () { show_config_menu(index); });
-	actions.emplace_back(
-			_("About This Game"),
-			[this] ()
+	game_driver const *const held(item_driver(index));
+	menu::stack_push<tall_actions>(
+			ui(), target(), item(index).text(), held ? string_format("%s \u00b7 %s", held->year, held->manufacturer) : std::string(),
+			[this, index] ()
 			{
-				m_right_panel = RP_INFOS;
-				if (!show_right_panel())
-					m_panels_status ^= HIDE_RIGHT_PANEL;
+				using action = tall_actions::action;
+				std::vector<action> actions;
+				game_driver const *const driver(item_driver(index));
+				bool const favorite(driver && mame_machine_manager::instance()->favorite().is_favorite_system(*driver));
+				actions.emplace_back(action{ ICON_PLAY, _("Enter Game"), "", "", [this] () { m_t.pending_key = IPT_UI_SELECT; } });
+				actions.emplace_back(action{ ICON_HEART, favorite ? _("Remove from Favorites") : _("Add to Favorites"), "", "", [this] () { m_t.pending_key = IPT_UI_FAVORITES; } });
+				actions.emplace_back(action{ ICON_GEAR, _("System Settings"), "", "", [this, index] () { show_config_menu(index); } });
+				if (driver && (m_cache.preview_driver == driver) && m_cache.preview_width)
+				{
+					actions.emplace_back(action{
+							ICON_CAMERA, _("cover", "Use the Preview as the Cover"), _("sheet", "Takes what is played right now. In a game, the menu has the same for the picture of the game"), "",
+							[this, driver] ()
+							{
+								bitmap_rgb32 const &shown(m_cache.preview_bitmap());
+								bitmap_rgb32 picture(m_cache.preview_width, m_cache.preview_height);
+								for (int y = 0; picture.height() > y; ++y)
+									std::copy_n(&shown.pix(y), picture.width(), &picture.pix(y));
+								bool const done(ui().picture_as_cover(&picture, driver->name));
+								tall_forget_cover(*driver);
+								machine().popmessage(done ? _("cover", "This is the cover of the game now") : _("cover", "The picture couldn't be saved"));
+							} });
+				}
+				if (driver)
+				{
+					std::string const own(util::path_concat(ui().own_covers_path(), std::string(driver->name) + ".png"));
+					if (osd_stat(own))
+					{
+						actions.emplace_back(action{
+								ICON_UNDO, _("cover", "Back to the Usual Cover"), "", "",
+								[this, driver, own] ()
+								{
+									osd_file::remove(own);
+									tall_forget_cover(*driver);
+								} });
+					}
+				}
+				actions.emplace_back(action{
+						ICON_INFO, _("About This Game"), "", "",
+						[this] ()
+						{
+							m_right_panel = RP_INFOS;
+							if (!show_right_panel())
+								m_panels_status ^= HIDE_RIGHT_PANEL;
+						} });
+				return actions;
 			});
-	menu::stack_push<tall_actions>(ui(), target(), item(index).text(), std::move(actions));
 }
 
 

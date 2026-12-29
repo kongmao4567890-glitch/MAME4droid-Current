@@ -19,11 +19,12 @@
  	float gutter_width() const { return m_gutter_width; }
  	float tb_border() const { return m_tb_border; }
  	float lr_border() const { return m_lr_border; }
-@@ -338,7 +341,13 @@
+@@ -338,7 +341,14 @@
  		return draw_text_box(begin, end, origx1, origx2, y1, y2, justify, wrap, scale, fgcolor, bgcolor, line_height());
  	}
  
-+	void show_over_sample(); // DAV HACK: outside a game, a picture stands for one behind this menu
++	void set_subheading(std::string_view text) { m_subheading = text; m_sheet.valid = false; } // DAV HACK: seen on sheets
++	void show_over_sample(bool above = false); // DAV HACK: outside a game, a picture stands for one behind this menu, or above it
  	void draw_background();
 +	void draw_background_top(float bottom); // DAV HACK: over what is partly scrolled out below it
 +	static rgb_t background_color_at(float x, float y) { return widgets_manager::backdrop_color(x, y); }
@@ -33,7 +34,7 @@
  
  	// draw additional menu content
  	virtual void recompute_metrics(uint32_t width, uint32_t height, float aspect);
-@@ -361,6 +370,9 @@
+@@ -361,6 +371,9 @@
  	virtual bool handle_events(uint32_t flags, event &ev);
  	virtual bool handle_keys(uint32_t flags, int &iptkey);
  	virtual bool custom_ui_back();
@@ -43,7 +44,78 @@
  	virtual std::tuple<int, bool, bool> custom_pointer_updated(bool changed, ui_event const &uievt);
  	virtual bool custom_mouse_scroll(int lines);
  
-@@ -550,6 +562,11 @@
+@@ -469,6 +482,10 @@
+ 
+ 		std::pair<bool, bool> use_pointer(render_target &target, render_container &container, ui_event const &event);
+ 
++		// DAV HACK: what is selected only shows to those who don't use fingers
++		bool by_keys() const { return m_by_keys; }
++		void set_by_keys(bool by_keys) { m_by_keys = by_keys; }
++
+ 	protected:
+ 		mame_ui_manager                 &m_ui;
+ 
+@@ -488,6 +505,7 @@
+ 		float                           m_pointer_x;
+ 		float                           m_pointer_y;
+ 		bool                            m_pointer_hit;
++		bool                            m_by_keys = false; // DAV HACK
+ 	};
+ 
+ 	// this is to satisfy the std::any requirement that objects be copyable
+@@ -505,6 +523,43 @@
+ 	std::pair<int, bool> update_drag_adjust(ui_event const &uievt);
+ 	std::pair<int, bool> check_touch_drag(ui_event const &uievt);
+ 
++	// DAV HACK: outside a game, menus are sheets that come up from the bottom, see sheet.ipp
++	struct sheet_row
++	{
++		enum { CARD, HEADING, BACK };
++		int kind = CARD, item = 0, icon = -1;
++		float y = 0.0F, height = 0.0F, block = 0.0F;
++		float text_left = 0.0F, right = 0.0F, value_left = 0.0F, arrow_left = 0.0F, arrow_right = 0.0F;
++		float title_height = 0.0F, value_height = 0.0F, note_height = 0.0F;
++		bool value_below = false, is_switch = false, arrows = false;
++		rgb_t color;
++		std::optional<text_layout> title, value, note;
++	};
++	struct sheet_state
++	{
++		enum class finger { NONE, OUTSIDE, PULL, PRESS, HOLD, ADJUST, SCROLL };
++		bool drawn = false, valid = false, stopped = false, repeated = false;
++		u32 generation = 0;
++		std::vector<sheet_row> rows;
++		std::optional<text_layout> title, subtitle;
++		float left = 0.0F, right = 1.0F, top = 0.0F, height = 0.0F, head = 0.0F, content = 0.0F, list_top = 0.0F, list_bottom = 0.0F;
++		float scroll = 0.0F, speed = 0.0F, velocity = 0.0F, pull = 0.0F, base = 0.0F;
++		float down_x = 0.0F, down_y = 0.0F, last_y = 0.0F;
++		int shown_selection = -1, line = -1, key = 0;
++		finger touch = finger::NONE;
++		std::chrono::steady_clock::time_point opened, moved, touched, repeat;
++	};
++	bool as_sheet() const;
++	float sheet_in() const;
++	bool sheet_moving() const;
++	void lay_out_sheet();
++	void draw_sheet(uint32_t flags);
++	std::pair<int, bool> close_sheet();
++	std::pair<int, bool> sheet_pointer(ui_event const &uievt);
++	bool repeat_sheet(event &ev);
++	void release_sheet();
++	// END DAV HACK
++
+ 	// drawing the menu
+ 	void do_draw_menu();
+ 	virtual void draw(uint32_t flags);
+@@ -544,12 +599,19 @@
+ 	std::unique_ptr<menu>   m_parent;               // pointer to parent menu in the stack
+ 
+ 	std::optional<std::string> m_heading;           // menu heading
++	std::string             m_subheading;           // DAV HACK
++	sheet_state             m_sheet;                // DAV HACK
+ 	std::vector<menu_item>  m_items;                // array of items
+ 	bool                    m_rebuilding;           // ensure items are only added during rebuild
+ 
  	std::pair<uint32_t, uint32_t> m_last_size;      // pixel size of UI container when metrics were computed
  	float                   m_last_aspect;          // aspect ratio of UI container when metrics were computed
  	float                   m_line_height;
@@ -55,7 +127,7 @@
  	float                   m_gutter_width;
  	float                   m_tb_border;
  	float                   m_lr_border;
-@@ -567,6 +584,9 @@
+@@ -567,6 +629,9 @@
  	bool                    m_show_down_arrow;      // are we showing the "scroll down" arrow?
  	bool                    m_items_drawn;          // have we drawn the items at least once?
  
@@ -65,11 +137,11 @@
  	track_pointer           m_pointer_state;        // tracking state for currently active pointer
  	std::pair<float, float> m_pointer_down;         // start location of tracked pointer action
  	std::pair<float, float> m_pointer_updated;      // location where pointer tracking was updated
-@@ -577,6 +597,7 @@
+@@ -577,6 +642,7 @@
  	uint32_t                m_process_flags;        // event processing options
  	int                     m_selected;             // which item is selected
  	bool                    m_special_main_menu;    // true if no real emulation running under the menu
-+	bool                    m_over_sample = false; // DAV HACK
++	bool                    m_over_sample = false, m_sample_above = false; // DAV HACK
  	bool                    m_one_shot;             // true for menus outside the normal stack
  	bool                    m_needs_prev_menu_item; // true to automatically create item to dismiss menu
  	bool                    m_active;               // whether the menu is currently visible and topmost

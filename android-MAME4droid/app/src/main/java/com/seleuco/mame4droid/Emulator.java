@@ -203,6 +203,8 @@ public class Emulator {
 	final static public int COVER_TILT_WANTED = 96;
 	// the core draws on all of the area and puts the picture where it was wanted
 	final static public int PICTURE_PLACED = 97;
+	// (a number that changes) the games there are, 0: on the display, 1: all
+	final static public int COVERS_WANTED = 98;
 
 	//set str
 	final static public int SAF_PATH = 1;
@@ -1116,6 +1118,8 @@ public class Emulator {
 				View emuView = mm.getEmuView();
 
 				isEmulating = true;
+				// (the app was resumed before that)
+				paused = false;
 				runT();
 
 				// Persist SAF cache changes made during the session (savestates,

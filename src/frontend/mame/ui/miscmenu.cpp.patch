@@ -849,7 +849,7 @@
 +	all_effects(mame_ui_manager &mui, render_target &target) : menu(mui, target)
 +	{
 +		set_heading(_("effect", "Filter"));
-+		show_over_sample();
++		show_over_sample(true);
 +	}
 +
 +private:
@@ -899,7 +899,7 @@
 +menu_effects::menu_effects(mame_ui_manager &mui, render_target &target) : menu(mui, target)
 +{
 +	set_heading(_("effect", "Display Filter"));
-+	show_over_sample();
++	show_over_sample(true);
 +}
 +
 +menu_effects::~menu_effects()

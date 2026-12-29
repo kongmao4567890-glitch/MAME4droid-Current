@@ -30,6 +30,7 @@
 #include <sys/stat.h>
 
 #include <atomic>
+#include <mutex>
 #include <chrono>
 #include <string>
 #include <chrono>
@@ -438,7 +439,10 @@ static void droid_pause(int doPause) {
 /* What the list of games gets from the phone: its colours, how it is held, and
  * how far looking for covers has come. */
 static std::atomic<bool> system_dark{false};
-static std::atomic<int> covers_progress[2]{};
+static std::atomic<int> covers_progress[5]{};    // looked for, of how many, found; no server answers; switched on
+static std::string wanted_covers[2]; // those on the display, and all
+static std::atomic<int> wanted_revision{0};
+static std::mutex wanted_mutex;
 static std::atomic<float> cover_yaw{0.0f}, cover_pitch{0.0f};
 static std::atomic<int64_t> cover_tilt_used{-1000};
 
@@ -454,6 +458,22 @@ bool myosd_covers_progress(int &done, int &total) {
     done = covers_progress[0];
     total = covers_progress[1];
     return total > 0;
+}
+
+void myosd_covers_found(int &found, bool &offline) {
+    found = covers_progress[2];
+    offline = covers_progress[3] != 0;
+}
+
+bool myosd_covers_on() {
+    return covers_progress[4] != 0;
+}
+
+void myosd_want_covers(bool all, std::string &&names) {
+    std::lock_guard<std::mutex> lock(wanted_mutex);
+    wanted_covers[all ? 1 : 0] = std::move(names);
+    if (all)
+        ++wanted_revision;
 }
 
 // the sensor runs as long as this is called
@@ -473,7 +493,7 @@ void myosd_droid_setMyValue(int key, int i, int value) {
             system_dark = value != 0;
             break;
         case com_seleuco_mame4droid_Emulator_COVERS_PROGRESS:
-            if (i == 0 || i == 1)
+            if (i >= 0 && i < 5)
                 covers_progress[i] = value;
             break;
         case com_seleuco_mame4droid_Emulator_BITMAP_FILTERING:
@@ -650,6 +670,8 @@ int myosd_droid_getMyValue(int key, int i) {
             pthread_mutex_unlock(&search_mutex);
             return requested;
         }
+        case com_seleuco_mame4droid_Emulator_COVERS_WANTED:
+            return wanted_revision;
         case com_seleuco_mame4droid_Emulator_PICTURE_PLACED:
             return myosd_picture_placed;
         case com_seleuco_mame4droid_Emulator_COVER_TILT_WANTED:
@@ -795,6 +817,14 @@ char *myosd_droid_getMyValueStr(int key, int i) {
             return (char*)myosd_netplay_selected_game.c_str();
         case com_seleuco_mame4droid_Emulator_MAME_VERSION:
             return (char*)myosd_get(MYOSD_MAME_VERSION_STRING);
+        case com_seleuco_mame4droid_Emulator_COVERS_WANTED: {
+            // (asked for by one thread at a time)
+            static std::string sent[2];
+            int const which = i ? 1 : 0;
+            std::lock_guard<std::mutex> lock(wanted_mutex);
+            sent[which] = wanted_covers[which];
+            return (char*)sent[which].c_str();
+        }
         case com_seleuco_mame4droid_Emulator_SEARCH_TEXT: {
             // only the app's UI thread asks for it
             static std::string shown;

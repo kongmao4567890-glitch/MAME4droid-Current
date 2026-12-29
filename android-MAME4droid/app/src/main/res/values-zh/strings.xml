@@ -651,7 +651,6 @@
 	<string name="pref_list_hide_controller_title">选游戏时隐藏虚拟按键</string>
 	<string name="pref_list_hide_controller_summary">游戏列表和菜单直接触摸操作，占满整个屏幕；进入游戏后虚拟按键自动出现</string>
     <string name="pref_download_covers_title">联网下载封面</string>
-    <string name="pref_download_covers_summary">给你的每个游戏找海报或标题画面，用在封面墙上，进度显示在列表上方。会把 ROM 文件名发给 Arcade Database（adb.arcadeitalia.net）的服务器</string>
-    <string name="covers_started">正在给所有游戏下载封面。会把 ROM 文件名发给 Arcade Database（adb.arcadeitalia.net）的服务器</string>
-    <string name="covers_no_connection">连不上封面服务器，下次启动再继续找</string>
+    <string name="pref_download_covers_summary">给你的每个游戏找海报或标题画面，用在封面墙上，进度显示在列表上方。会把 ROM 文件名发给 libretro（thumbnails.libretro.com、GitHub）和 Arcade Database（adb.arcadeitalia.net）的服务器</string>
+    <string name="covers_started">正在给所有游戏下载封面。会把 ROM 文件名发给 libretro（thumbnails.libretro.com、GitHub）和 Arcade Database（adb.arcadeitalia.net）的服务器</string>
 </resources>

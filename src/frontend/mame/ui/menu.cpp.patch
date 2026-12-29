@@ -1,6 +1,14 @@
 --- a/menu.cpp
 +++ b/menu.cpp
-@@ -436,6 +436,8 @@
+@@ -29,6 +29,7 @@
+ #include <cstdlib>
+ #include <limits>
+ #include <type_traits>
++#include <unordered_map>
+ 
+ 
+ namespace ui {
+@@ -436,6 +437,8 @@
  
  menu::~menu()
  {
@@ -9,20 +17,46 @@
  }
  
  
-@@ -594,8 +596,10 @@
+@@ -574,6 +577,9 @@
+ 
+ 
+ 
++#include "ui/sheet.ipp" // DAV HACK
++
++
+ /***************************************************************************
+     INTERNAL MENU PROCESSING
+ ***************************************************************************/
+@@ -594,8 +600,10 @@
  					parent->draw(PROCESS_NOINPUT);
  				return true;
  			};
 -	if (draw_parent(draw_parent, m_parent.get()))
 -		container().add_rect(0.0F, 0.0F, 1.0F, 1.0F, rgb_t(114, 0, 0, 0), PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
 +	if (m_over_sample)
-+		ui().draw_sample(target()); // DAV HACK
++		ui().draw_sample(target(), !m_sample_above ? 1.0F : m_sheet.drawn ? (1.0F - m_sheet.height) : 0.44F); // DAV HACK
 +	else if (draw_parent(draw_parent, m_parent.get()))
-+		container().add_rect(0.0F, 0.0F, 1.0F, 1.0F, rgb_t(150, 5, 3, 2), PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
++		container().add_rect(0.0F, 0.0F, 1.0F, 1.0F, rgb_t(as_sheet() ? u8(150.0F * (m_sheet.drawn ? sheet_in() : 0.0F)) : 150, 5, 3, 2), PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
  
  	// draw the menu proper
  	draw(m_process_flags);
-@@ -616,7 +620,7 @@
+@@ -608,6 +616,15 @@
+ 
+ void menu::draw(uint32_t flags)
+ {
++	// DAV HACK
++	if (as_sheet())
++	{
++		draw_sheet(flags);
++		return;
++	}
++	m_sheet.drawn = false;
++	// END DAV HACK
++
+ 	bool const customonly = (flags & PROCESS_CUSTOM_ONLY);
+ 	float const max_width = 1.0F - ((lr_border() + (x_aspect() * UI_LINE_WIDTH)) * 2.0F);
+ 
+@@ -616,7 +633,7 @@
  
  	// compute the width and height of the full menu
  	float visible_width = 0;
@@ -31,7 +65,7 @@
  	for (auto const &pitem : m_items)
  	{
  		// compute width of left hand side
-@@ -647,9 +651,21 @@
+@@ -647,9 +664,21 @@
  	float const top_extra_menu_height = m_customtop + (heading_layout ? (heading_layout->actual_height() + (tb_border() * 3.0F)) : 0.0F);
  	float const visible_extra_menu_height = top_extra_menu_height + m_custombottom;
  
@@ -54,7 +88,7 @@
  
  	// if we are too wide or too tall, clamp it down
  	visible_width = std::min(visible_width, max_width);
-@@ -658,8 +674,8 @@
+@@ -658,8 +687,8 @@
  	if (visible_main_menu_height + visible_extra_menu_height + 2.0F * tb_border() > 1.0F)
  		visible_main_menu_height = 1.0F - 2.0F * tb_border() - visible_extra_menu_height;
  
@@ -65,7 +99,7 @@
  
  	// compute top/left of inner menu area by centering
  	float const visible_left = (1.0F - visible_width) * 0.5F;
-@@ -674,21 +690,30 @@
+@@ -674,21 +703,30 @@
  	float const y2 = m_items_top + visible_main_menu_height + tb_border();
  	if (!customonly)
  	{
@@ -109,7 +143,7 @@
  	}
  
  	if ((m_selected >= (top_line + m_visible_lines)) || (m_selected < (top_line + 1)))
-@@ -738,6 +763,7 @@
+@@ -738,6 +776,7 @@
  		m_decrease_left = -1.0F;
  		m_increase_left = -1.0F;
  		m_items_drawn = true;
@@ -117,7 +151,7 @@
  		for (int linenum = 0; linenum < m_visible_lines; linenum++)
  		{
  			auto const itemnum = top_line + linenum;
-@@ -747,13 +773,16 @@
+@@ -747,13 +786,16 @@
  			rgb_t bgcolor = ui().colors().text_bg_color();
  			rgb_t fgcolor2 = ui().colors().subitem_color();
  			rgb_t fgcolor3 = ui().colors().clone_color();
@@ -136,7 +170,7 @@
  
  			// highlight if necessary
  			if (is_selected(itemnum))
-@@ -796,7 +825,7 @@
+@@ -796,7 +838,7 @@
  
  			// if we have some background hilighting to do, add a quad behind everything else
  			if (bgcolor != ui().colors().text_bg_color())
@@ -145,7 +179,7 @@
  
  			if (uparrow || downarrow)
  			{
-@@ -812,7 +841,7 @@
+@@ -812,7 +854,7 @@
  			else if (pitem.type() == menu_item_type::SEPARATOR)
  			{
  				// if we're just a divider, draw a line
@@ -154,7 +188,7 @@
  			}
  			else if (pitem.subtext().empty())
  			{
-@@ -821,15 +850,15 @@
+@@ -821,15 +863,15 @@
  				if (pitem.flags() & FLAG_UI_HEADING)
  				{
  					float heading_width = get_string_width(itemtext);
@@ -173,7 +207,7 @@
  						nullptr, nullptr,
  						line_height());
  			}
-@@ -844,7 +873,7 @@
+@@ -844,7 +886,7 @@
  				ui().draw_text_full(
  						target(),
  						itemtext,
@@ -182,7 +216,7 @@
  						text_layout::text_justify::LEFT, text_layout::word_wrapping::TRUNCATE,
  						mame_ui_manager::NORMAL, item_deemphasize ? fgcolor3 : fgcolor, bgcolor,
  						&item_width, nullptr,
-@@ -863,6 +892,16 @@
+@@ -863,6 +905,16 @@
  							effective_left + effective_width, line_y1 - (UI_LINE_WIDTH * 2.0F),
  							color);
  				}
@@ -199,7 +233,7 @@
  				else
  				{
  					std::string_view subitem_text(pitem.subtext());
-@@ -879,12 +918,8 @@
+@@ -879,12 +931,8 @@
  					}
  
  					// customize subitem text color
@@ -214,7 +248,7 @@
  
  					// draw the subitem right-justified
  					ui().draw_text_full(
-@@ -908,6 +943,11 @@
+@@ -908,6 +956,11 @@
  						m_adjust_top = t;
  						m_adjust_bottom = b;
  					}
@@ -226,7 +260,7 @@
  					if (pitem.flags() & FLAG_LEFT_ARROW)
  					{
  						float const l = effective_left + effective_width - subitem_width - gutter_width();
-@@ -935,7 +975,7 @@
+@@ -935,7 +988,7 @@
  		menu_item const &pitem = selected_item();
  		bool const subitem_deemphasize(pitem.flags() & FLAG_DEEMPHASIZE);
  		auto const linenum = m_selected - top_line;
@@ -235,7 +269,7 @@
  
  		// compute the multi-line target width/height
  		auto const [target_width, target_height] = get_text_dimensions(
-@@ -945,7 +985,7 @@
+@@ -945,7 +998,7 @@
  
  		// determine the target location
  		float const target_x = visible_left + visible_width - target_width - lr_border();
@@ -244,7 +278,7 @@
  		if (target_y + target_height + tb_border() > visible_main_menu_height)
  			target_y = line_y - target_height - tb_border();
  
-@@ -959,10 +999,11 @@
+@@ -959,10 +1012,11 @@
  		ui().draw_text_full(
  				target(),
  				pitem.subtext(),
@@ -258,7 +292,7 @@
  	}
  
  	// if there is something special to add, do it by calling the virtual method
-@@ -971,12 +1012,12 @@
+@@ -971,12 +1025,12 @@
  
  void menu::recompute_metrics(uint32_t width, uint32_t height, float aspect)
  {
@@ -273,17 +307,23 @@
  	m_lr_border = std::floor(ui().box_lr_border() * aspect * float(width)) / float(width);
  
  	m_lr_arrow_width = 0.4F * m_line_height * aspect;
-@@ -984,7 +1025,8 @@
+@@ -984,7 +1038,9 @@
  
  	// don't accept pointer input until the menu has been redrawn
  	m_items_drawn = false;
 -	m_pointer_state = track_pointer::IDLE;
++	m_sheet.valid = false; // DAV HACK
 +	if (!keeps_pointer()) // DAV HACK
 +		m_pointer_state = track_pointer::IDLE;
  }
  
  void menu::custom_render(uint32_t flags, void *selectedref, float top, float bottom, float origx1, float origy1, float origx2, float origy2)
-@@ -1113,8 +1155,8 @@
+@@ -1110,11 +1166,13 @@
+ 		}
+ 	}
+ 
++	need_update = repeat_sheet(ev) || need_update; // DAV HACK
++
  	// deal with repeating scroll arrows
  	if ((track_pointer::TRACK_LINE == m_pointer_state) && ((!m_pointer_line && m_show_up_arrow) || ((m_pointer_line == (m_visible_lines - 1)) && m_show_down_arrow)))
  	{
@@ -294,7 +334,37 @@
  		if (pointer_in_rect(m_items_left, linetop, m_items_right, linebottom))
  		{
  			if (std::chrono::steady_clock::now() >= m_pointer_repeat)
-@@ -1367,7 +1409,7 @@
+@@ -1224,6 +1282,11 @@
+ 		return std::make_pair(IPT_INVALID, false);
+ 	}
+ 
++	// DAV HACK
++	if (m_sheet.drawn)
++		return sheet_pointer(uievt);
++	// END DAV HACK
++
+ 	switch (m_pointer_state)
+ 	{
+ 	case track_pointer::IDLE:
+@@ -1310,7 +1373,8 @@
+ 		break; // nothing to do
+ 
+ 	case track_pointer::TRACK_LINE:
+-		std::tie(key, redraw) = update_line_click(uievt);
++		std::tie(key, redraw) = m_sheet.drawn ? sheet_pointer(uievt) : update_line_click(uievt); // DAV HACK
++		release_sheet();
+ 		break;
+ 
+ 	case track_pointer::SCROLL:
+@@ -1346,6 +1410,7 @@
+ 		std::tie(key, std::ignore, redraw) = custom_pointer_updated(false, uievt);
+ 	else if (track_pointer::TRACK_LINE == m_pointer_state)
+ 		redraw = true;
++	release_sheet(); // DAV HACK
+ 	m_pointer_state = track_pointer::IDLE;
+ 	return std::make_pair(key, redraw);
+ }
+@@ -1367,7 +1432,7 @@
  	if (!is_touch && (y >= m_adjust_top) && (y < m_adjust_bottom))
  	{
  		// work out which line/item it is
@@ -303,7 +373,7 @@
  		int const itemno(lineno + top_line);
  		assert(lineno >= 0);
  		assert(lineno < m_visible_lines);
-@@ -1389,12 +1431,12 @@
+@@ -1389,12 +1454,12 @@
  	}
  
  	// work out if we’re pointing at an item
@@ -318,7 +388,7 @@
  	assert(lineno >= 0);
  	assert(lineno < m_visible_lines);
  
-@@ -1474,8 +1516,8 @@
+@@ -1474,8 +1539,8 @@
  		// check for re-entry
  		bool redraw(false);
  		auto const [x, y] = pointer_location();
@@ -329,7 +399,7 @@
  		bool const reentered(reentered_rect(m_pointer_updated.first, m_pointer_updated.second, x, y, m_items_left, linetop, m_items_right, linebottom));
  		if (reentered)
  		{
-@@ -1529,14 +1571,35 @@
+@@ -1529,14 +1594,35 @@
  	if (0 >= uievt.pointer_clicks)
  	{
  		auto const [x, y] = pointer_location();
@@ -368,7 +438,7 @@
  
  	// activate regular items by simulating UI Select
  	if (!is_last_selected() || !m_needs_prev_menu_item)
-@@ -1562,7 +1625,7 @@
+@@ -1562,7 +1648,7 @@
  
  	// get target location
  	int const newtop(drag_scroll(
@@ -377,7 +447,7 @@
  			m_pointer_line, 0, int(m_items.size() - m_visible_lines)));
  	if (newtop == top_line)
  		return false;
-@@ -1928,6 +1991,7 @@
+@@ -1928,6 +2014,7 @@
  
  void menu::activate_menu(render_target &target)
  {
@@ -385,7 +455,7 @@
  	if (&target != m_target)
  	{
  		assert(target.ui_container());
-@@ -1949,7 +2013,7 @@
+@@ -1949,7 +2036,7 @@
  
  bool menu::check_metrics()
  {
@@ -394,7 +464,46 @@
  	float const aspect = machine().render().ui_aspect(target());
  	if ((uisize == m_last_size) && (std::fabs(1.0F - (aspect / m_last_aspect)) < 1e-6F))
  		return false;
-@@ -2140,7 +2204,10 @@
+@@ -1971,7 +2058,8 @@
+ 	if (!m_items.empty())
+ 		return false;
+ 
+-	m_rebuilding = true;
++	m_sheet.valid = false; // DAV HACK
++		m_rebuilding = true;
+ 	try
+ 	{
+ 		// add an item to return - this is a really hacky way of doing this
+@@ -2060,8 +2148,17 @@
+ 		case track_pointer::IDLE:
+ 		case track_pointer::IGNORED:
+ 			// handle keys if we don't already have an event and we aren't tracking a pointer action
+-			if ((IPT_INVALID == result->iptkey) && handle_keys(flags, result->iptkey))
+-				need_update = true;
++			// DAV HACK: remembers that there are keys
++			if (IPT_INVALID == result->iptkey)
++			{
++				bool const moved(handle_keys(flags, result->iptkey));
++				if (moved || (IPT_INVALID != result->iptkey))
++				{
++					need_update = need_update || moved || !m_global_state.by_keys();
++					m_global_state.set_by_keys(true);
++				}
++			}
++			// END DAV HACK
+ 			break;
+ 		default:
+ 			// ignore keys pressed while tracking a pointer action
+@@ -2100,7 +2197,7 @@
+ 		validate_selection(1);
+ 		return true;
+ 	}
+-	return need_update;
++	return need_update || sheet_moving(); // DAV HACK
+ }
+ 
+ 
+@@ -2140,7 +2237,10 @@
  
  void menu::highlight(float x0, float y0, float x1, float y1, rgb_t bgcolor)
  {
@@ -406,7 +515,7 @@
  }
  
  
-@@ -2154,6 +2221,56 @@
+@@ -2154,6 +2254,56 @@
  }
  
  
@@ -463,12 +572,13 @@
  //-------------------------------------------------
  //  extra_text_draw_box - generically adds header
  //  or footer text
-@@ -2181,13 +2298,31 @@
+@@ -2181,13 +2331,32 @@
  }
  
  
-+void menu::show_over_sample()
++void menu::show_over_sample(bool above)
 +{
++	m_sample_above = above;
 +	if (!m_over_sample && !ui().in_game())
 +	{
 +		m_over_sample = true;

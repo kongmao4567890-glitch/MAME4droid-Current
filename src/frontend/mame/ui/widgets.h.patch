@@ -1,22 +1,53 @@
 --- a/widgets.h
 +++ b/widgets.h
-@@ -34,6 +34,9 @@
+@@ -18,6 +18,9 @@
+ 
+ #include <memory>
+ #include <functional>
++#include <memory>
++#include <utility>
++#include <vector>
+ 
+ 
+ namespace ui {
+@@ -26,6 +29,16 @@
+ TYPE DEFINITIONS
+ ***************************************************************************/
+ 
++// DAV HACK: plain pictures for items of menus
++enum menu_icon : int
++{
++	ICON_GEAR, ICON_REFRESH, ICON_PALETTE, ICON_GAMEPAD, ICON_MONITOR, ICON_DICE, ICON_GRID, ICON_LIST, ICON_HEART, ICON_PLAY, ICON_FUNNEL, ICON_CLOCK, ICON_SHIELD, ICON_EXPORT, ICON_INFO, ICON_EXIT, // those of the toolbar
++	ICON_FIRST_OWN, ICON_IMAGE = ICON_FIRST_OWN, ICON_FOLDER, ICON_GLOBE, ICON_WAND, ICON_PUZZLE, ICON_PEN, ICON_SPEAKER, ICON_KEYBOARD, ICON_SLIDERS, ICON_MOVE, ICON_SPARKLES, ICON_LAYERS, ICON_CHIP, ICON_SAVE, ICON_EYE,
++	ICON_CHECK, ICON_LEFT, ICON_RIGHT, ICON_ROWS, ICON_PREVIEW_WALL, ICON_PREVIEW_ROWS, ICON_BOX, ICON_CROP, ICON_CAMERA, ICON_UNDO,
++	ICON_COUNT
++};
++// END DAV HACK
++
+ class widgets_manager
+ {
+ public:
+@@ -34,6 +47,11 @@
  	render_texture *hilight_texture() { return m_hilight_texture.get(); }
  	render_texture *hilight_main_texture() { return m_hilight_main_texture.get(); }
  	render_texture *arrow_texture() { return m_arrow_texture.get(); }
 +	/// The colour of the background at a place on the display, and all of it for a line of that many pixels.
 +	static rgb_t backdrop_color(float x, float y);
 +	render_texture *backdrop_texture(int line); // DAV HACK
++	/// White, of that many pixels in width and height.
++	render_texture *icon_texture(int icon, int size); // DAV HACK
  
  	class texture_destroyer
  	{
-@@ -54,7 +57,10 @@
+@@ -54,7 +72,12 @@
  	texture_ptr m_hilight_texture;
  	bitmap_ptr  m_hilight_main_bitmap;
  	texture_ptr m_hilight_main_texture;
 +	texture_ptr m_backdrop_texture; // DAV HACK
 +	int         m_backdrop_revision = -1, m_backdrop_line = 0;
  	texture_ptr m_arrow_texture;
++	std::vector<std::pair<bitmap_ptr, texture_ptr> > m_icons; // DAV HACK
++	int         m_icon_size = 0;
 +	render_manager &m_render;       // DAV HACK
  };
  

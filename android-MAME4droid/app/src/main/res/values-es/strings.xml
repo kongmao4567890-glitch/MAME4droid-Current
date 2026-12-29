@@ -629,7 +629,6 @@
 	<string name="pref_list_hide_controller_title">Ocultar el mando en la lista de juegos</string>
 	<string name="pref_list_hide_controller_summary">La lista de juegos y sus menús se tocan directamente y ocupan toda la pantalla; los controles virtuales aparecen al iniciar un juego</string>
     <string name="pref_download_covers_title">Descargar portadas</string>
-    <string name="pref_download_covers_summary">Busca un folleto o la pantalla de título de cada juego para el muro de portadas. El progreso se muestra sobre la lista. Los nombres de los archivos ROM se envían a Arcade Database (adb.arcadeitalia.net)</string>
-    <string name="covers_started">Descargando portadas de tus juegos. Los nombres de los archivos ROM se envían a Arcade Database (adb.arcadeitalia.net)</string>
-    <string name="covers_no_connection">No se puede conectar con Arcade Database, se volverá a intentar la próxima vez</string>
+    <string name="pref_download_covers_summary">Busca un folleto o la pantalla de título de cada juego para el muro de portadas. El progreso se muestra sobre la lista. Los nombres de los archivos ROM se envían a libretro (thumbnails.libretro.com, GitHub) / Arcade Database (adb.arcadeitalia.net)</string>
+    <string name="covers_started">Descargando portadas de tus juegos. Los nombres de los archivos ROM se envían a libretro (thumbnails.libretro.com, GitHub) / Arcade Database (adb.arcadeitalia.net)</string>
 </resources>

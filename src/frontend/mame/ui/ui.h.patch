@@ -120,7 +120,7 @@
  	ui::machine_info &machine_info() const { assert(m_machine_info); return *m_machine_info; }
  
  	// setters
-@@ -178,6 +251,50 @@
+@@ -178,6 +251,54 @@
  	// drawing boxes and text
  	void draw_outlined_box(render_container &container, float x0, float y0, float x1, float y1, rgb_t backcolor);
  	void draw_outlined_box(render_container &container, float x0, float y0, float x1, float y1, rgb_t fgcolor, rgb_t bgcolor);
@@ -162,7 +162,11 @@
 +	void set_picture_adjusting(bool adjusting) { m_picture_adjusting = adjusting; }
 +	bool in_game();
 +	void set_sample(bool shown);    // menus over a picture that stands for a game, to see what they do
-+	void draw_sample(render_target &target);
++	void draw_sample(render_target &target, float until);
++
++	// a cover that was chosen by hand for a system comes before all others
++	std::string own_covers_path();
++	bool picture_as_cover(bitmap_rgb32 const *picture = nullptr, char const *system = nullptr); // of the running system if there is none
 +	void draw_gradient_box(render_container &container, float x0, float y0, float x1, float y1, rgb_t left, rgb_t right, float radius = 10.0F);
 +	void draw_round_frame(render_container &container, float x0, float y0, float x1, float y1, rgb_t color, float radius = 0.38F, float width = 1.0F);
 +	void draw_shadow(render_container &container, float x0, float y0, float x1, float y1, float radius = 0.38F);
@@ -171,7 +175,7 @@
  	void draw_textured_box(render_container &container, float x0, float y0, float x1, float y1, rgb_t backcolor, rgb_t linecolor, render_texture *texture = nullptr, uint32_t flags = PRIMFLAG_BLENDMODE(BLENDMODE_ALPHA));
  	void draw_text(render_target &target, std::string_view buf, float x, float y);
  	void draw_text_full(render_target &target, std::string_view origs, float x, float y, float origwrapwidth, ui::text_layout::text_justify justify, ui::text_layout::word_wrapping wrap, draw_mode draw, rgb_t fgcolor, rgb_t bgcolor, float *totalwidth = nullptr, float *totalheight = nullptr);
-@@ -305,6 +422,7 @@
+@@ -305,6 +426,7 @@
  	osd_ticks_t             m_showfps_end;
  	bool                    m_show_profiler;
  	osd_ticks_t             m_popup_text_end;
@@ -179,7 +183,7 @@
  	osd_ticks_t             m_last_frame_update;
  	std::unique_ptr<uint8_t []> m_non_char_keys_down;
  
-@@ -312,7 +430,18 @@
+@@ -312,7 +434,18 @@
  	active_pointer_vector   m_active_pointers;
  	display_pointer_vector  m_display_pointers;
  	bitmap_argb32           m_mouse_bitmap;
@@ -198,7 +202,7 @@
  	bool                    m_pointers_changed;
  
  	ui_options              m_ui_options;
-@@ -348,6 +477,15 @@
+@@ -348,6 +481,15 @@
  	void decrease_frameskip();
  	void config_load_warnings(config_type cfg_type, config_level cfg_level, util::xml::data_node const *parentnode);
  	void config_save_warnings(config_type cfg_type, util::xml::data_node *parentnode);

@@ -95,7 +95,7 @@
  
  		bitmap_vector           m_toolbar_bitmaps;
  		texture_ptr_vector      m_toolbar_textures;
-@@ -291,10 +339,149 @@
+@@ -291,10 +339,165 @@
  	float right_arrows_bottom() const noexcept { return m_right_heading_top + (0.9F * line_height()); }
  	float left_divider_left() const noexcept { return lr_border() + m_left_panel_width; }
  	float left_divider_right() const noexcept { return lr_border() + m_left_panel_width + m_divider_width; }
@@ -125,13 +125,17 @@
 +
 +	// the list on a whole upright display, see seltall.ipp
 +	class tall_actions;
++	class tall_choices;
 +	class tall_looks;
 +	class lucky_draw;
 +	class cover_fill;
 +	using tall_texture = std::unique_ptr<render_texture, std::function<void (render_texture *)> >;
 +	tall_texture make_tall_texture(texture_scaler_func scaler, void *param = nullptr);
 +	static constexpr int TALL_RIM = 2;      // pixels around the front of a box
-+	static constexpr float TALL_TURNED = 0.42F;
++	enum tall_style : int { TALL_FLAT, TALL_BOX, TALL_CARTRIDGE, TALL_FRAME, TALL_BORDER, TALL_STYLES };
++	static float tall_turned(int style) { return (TALL_BOX == style) ? 0.42F : (TALL_CARTRIDGE == style) ? 0.30F : 0.0F; }
++	static float tall_depth(int style) { return (TALL_BOX == style) ? 0.19F : (TALL_CARTRIDGE == style) ? 0.15F : (TALL_FRAME == style) ? 0.06F : (TALL_BORDER == style) ? 0.03F : 0.0F; }
++	static float tall_roundness(int style) { return (TALL_FLAT == style) ? 0.045F : (TALL_CARTRIDGE == style) ? 0.05F : (TALL_BORDER == style) ? 0.035F : 0.0F; }
 +	struct tall_box
 +	{
 +		bitmap_argb32   picture;            // or none, for one made of the name
@@ -142,8 +146,11 @@
 +		tall_texture    front;
 +		bool            looked = false;     // for files of it
 +		int             used = 0;           // when it was last on the display
++		int             style = TALL_BOX;
 +	};
-+	static void tall_draw_front(bitmap_argb32 &front, tall_box const &box);
++	static void tall_draw_front(bitmap_argb32 &front, tall_box const &box, bool stripe);
++	static rgb_t tall_shell(tall_box const &box);
++	int tall_cover_style() const { return ui().options().list_wall() ? std::clamp<int>(ui().options().cover_style(), 0, TALL_STYLES - 1) : int(TALL_BOX); }
 +	static void tall_render_front(bitmap_argb32 &dest, bitmap_argb32 &source, const rectangle &sbounds, void *param);
 +	static void tall_render_glow(bitmap_argb32 &dest, bitmap_argb32 &source, const rectangle &sbounds, void *param);
 +	static void tall_render_band(bitmap_argb32 &dest, bitmap_argb32 &source, const rectangle &sbounds, void *param);
@@ -169,7 +176,13 @@
 +	};
 +	void tall_watch(game_driver const &driver, std::string_view name);
 +	void tall_keep_title(title_picker &picker, std::string_view name, bool show = true);
-+	struct tall_folder { std::string path; bool screens, own; };
++	struct tall_folder { std::string path; bool screens, own, chosen = false; };
++	void tall_forget_cover(game_driver const &driver);
++	void tall_displays();
++	void tall_cover_sizes();
++	void tall_cover_styles();
++	void tall_tell_wanted();
++	std::string tall_count();
 +	void tall_find_folders();
 +	struct tall_state
 +	{
@@ -191,6 +204,7 @@
 +		float base_size = 0.0F;
 +		int base_width = 0;
 +		bool covered = false;
++		std::shared_ptr<int> choosing_looks = std::make_shared<int>(0); // covers are seen above the sheet then
 +		int base_topline = 0;
 +		bool resizing = false;
 +		int pending_key = 0;
@@ -201,7 +215,9 @@
 +		std::string picker_name;
 +		std::future<void> saving;
 +		std::map<std::uintptr_t, tall_box> covers;
-+		int frame = 0, downloaded = -1;
++		int frame = 0, downloaded = -1, style = -1;
++		std::vector<game_driver const *> wanted;
++		int wanted_items = -1;
 +		game_driver const *pictured = nullptr;
 +		tall_texture glow, band;
 +		std::vector<tall_texture> old_textures;  // still on the display
@@ -247,7 +263,7 @@
  
  	void draw_divider(u32 flags, float x1, bool right);
  
-@@ -312,6 +499,12 @@
+@@ -312,6 +515,12 @@
  	virtual void show_config_menu(int index) = 0;
  
  	virtual bool accept_search() const { return true; }
@@ -260,7 +276,7 @@
  	void select_prev()
  	{
  		if (!m_prev_selected)
-@@ -340,6 +533,7 @@
+@@ -340,6 +549,7 @@
  	std::pair<bool, bool> next_info_view();
  	std::pair<bool, bool> previous_info_view();
  
@@ -268,7 +284,7 @@
  	void draw_toolbar(u32 flags, float x1, float y1, float x2, float y2);
  	void draw_star(float x0, float y0);
  	void draw_icon(int linenum, void *selectedref, float x1, float y1);
-@@ -367,6 +561,22 @@
+@@ -367,6 +577,22 @@
  	std::tuple<int, bool, bool> update_right_switch(bool changed, ui_event const &uievt);
  	std::tuple<int, bool, bool> update_right_drag(bool changed, ui_event const &uievt);
  	std::tuple<int, bool, bool> update_toolbar_track(bool changed, ui_event const &uievt);
@@ -291,7 +307,7 @@
  	std::tuple<int, bool, bool> update_divider_track(bool changed, ui_event const &uievt);
  
  	bool main_force_visible_selection();
-@@ -412,6 +622,42 @@
+@@ -412,6 +638,42 @@
  		return false;
  	}
  

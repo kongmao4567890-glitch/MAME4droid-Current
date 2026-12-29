@@ -16,7 +16,7 @@
  	INPUT_OPTIONS,
  	SETTINGS_DIP_SWITCHES,
  	SETTINGS_DRIVER_CONFIG,
-@@ -63,6 +65,12 @@
+@@ -63,6 +65,13 @@
  	VIDEO_TARGETS,
  	CROSSHAIR,
  	CHEAT,
@@ -24,12 +24,13 @@
 +	RAPID_FIRE,
 +	EFFECTS,
 +	PICTURE,
++	COVER,
 +	SAVE_PROGRESS,
 +	LOAD_PROGRESS,
  	PLUGINS,
  	BIOS_SELECTION,
  	BARCODE_READ,
-@@ -114,6 +122,22 @@
+@@ -114,6 +123,23 @@
  {
  	m_phase = machine().phase();
  
@@ -46,13 +47,14 @@
 +		item_append(_("menu-main", "Cheat Options"), 0, (void *)CHEAT);
 +	item_append(_("picture", "Picture Size and Place"), 0, (void *)PICTURE);
 +	item_append(_("effect", "Display Filter"), 0, (void *)EFFECTS);
++	item_append(_("cover", "Use This Picture as the Cover"), 0, (void *)COVER);
 +	item_append(_("IPS Patches"), 0, (void *)IPS);
 +	item_append(menu_item_type::SEPARATOR);
 +	// END DAV HACK
  	item_append(_("menu-main", "Input Settings"), 0, (void *)INPUT_OPTIONS);
  
  	if (ui().machine_info().has_dips())
-@@ -171,9 +195,6 @@
+@@ -171,9 +197,6 @@
  	if (machine().crosshair().get_usage())
  		item_append(_("menu-main", "Crosshair Options"), 0, (void *)CROSSHAIR);
  
@@ -62,7 +64,7 @@
  	if (machine_phase::RESET <= m_phase)
  	{
  		if (machine().options().plugins() && !mame_machine_manager::instance()->lua()->get_menu().empty())
-@@ -221,6 +242,10 @@
+@@ -221,6 +244,10 @@
  	{
  		switch (uintptr_t(ev->itemref))
  		{
@@ -73,12 +75,16 @@
  		case INPUT_OPTIONS:
  			menu::stack_push<menu_input_options>(ui(), target());
  			break;
-@@ -289,6 +314,31 @@
+@@ -289,6 +316,35 @@
  			menu::stack_push<menu_cheat>(ui(), target());
  			break;
  
 +		case IPS: // DAV HACK
 +			menu::stack_push<menu_ips>(ui(), target(), machine().system());
++			break;
++
++		case COVER:
++			machine().popmessage(ui().picture_as_cover() ? _("cover", "This is the cover of the game now") : _("cover", "The picture couldn't be saved"));
 +			break;
 +
 +		case PICTURE:

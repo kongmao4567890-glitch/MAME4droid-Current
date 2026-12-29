@@ -21,15 +21,13 @@ package com.seleuco.mame4droid.helpers;
 
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.os.SystemClock;
 import android.util.Log;
 
 import com.seleuco.mame4droid.Emulator;
 import com.seleuco.mame4droid.MAME4droid;
 import com.seleuco.mame4droid.R;
 import com.seleuco.mame4droid.widgets.WarnWidget;
-
-import org.json.JSONArray;
-import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -42,31 +40,46 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
-import java.util.TreeSet;
 
 /**
- * Looks for the flyers of the games on the Arcade Database, or their title screens, for the wall
- * of covers. Only when it was switched on, since the names of the games are sent there. One after
- * another, not while a game is played, and none is looked for twice.
+ * Looks for the flyers of the games, or their title screens, for the wall of covers. Only when it
+ * was switched on, since the names of the games are sent to the servers. What is on the display
+ * comes first, then all others. Not while a game is played, and none is looked for twice.
  */
 public class CoverHelper {
 
 	private static final String TAG = "COVERS";
-	private static final String QUERY = "https://adb.arcadeitalia.net/service_scraper.php?ajax=query_mame_media&game_name=";
-	private static final String USER_AGENT = "MAME4droid/1.0";
+	private static final String USER_AGENT = "Mozilla/5.0 (Android)";
 	private static final int TIMEOUT = 12000;
 	private static final int WIDTH = 420;
-	private static final String FOLDER = "flyers", MISSING = "scrape/no_covers.txt";
+	private static final int THREADS = 3;
+	private static final int FAILURES = 3, REST = 45000;    // in a row, until a server is left alone for a while
+	private static final String FOLDER = "flyers", MISSING = "scrape/no_covers2.txt";
 
-	private static Thread thread;
-	private static volatile boolean stopped;
+	// two places with the same pictures, by the full name of a game, and one that goes by the short one
+	private static final int GITHUB = 0, LIBRETRO = 1, ARCADE_DATABASE = 2;
+	private static final String[] SERVERS = {
+			"https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/",
+			"https://thumbnails.libretro.com/MAME/",
+			"https://adb.arcadeitalia.net/media/mame/machines/" };
+	private static final int[] failures = new int[SERVERS.length];
+	private static final long[] restsUntil = new long[SERVERS.length];
+
+	private static class Game {
+		String name, title, parent, parentTitle;
+	}
+
+	private static List<Thread> threads = new ArrayList<>();
+	private static volatile int run;        // changes when it's stopped
 
 	private final MAME4droid mm;
+	private String dir;
+	private final Set<String> have = new HashSet<>(), missing = new HashSet<>(), begun = new HashSet<>();
+	private List<Game> all = new ArrayList<>();
+	private int revision = -1, position, done, total, found;
 
 	public CoverHelper(MAME4droid mm) {
 		this.mm = mm;
@@ -74,143 +87,295 @@ public class CoverHelper {
 
 	/** From the menu of the list: on or off. */
 	public synchronized void toggle() {
-		boolean on = !mm.getPrefsHelper().isDownloadingCovers() || !isRunning();
+		boolean on = !mm.getPrefsHelper().isDownloadingCovers();
 		mm.getPrefsHelper().setDownloadingCovers(on);
+		stop();
 		if (on) {
 			new WarnWidget.WarnWidgetHelper(mm, mm.getString(R.string.covers_started), 6, android.graphics.Color.GREEN, false);
 			// ask for those again that weren't found
 			new File(mm.getPrefsHelper().getInstallationDIR() + MISSING).delete();
 			start();
-		} else {
-			stop();
 		}
-	}
-
-	private static boolean isRunning() {
-		return thread != null && thread.isAlive();
 	}
 
 	/** When the list starts, if it is switched on. */
 	public synchronized void start() {
-		if (isRunning() || !mm.getPrefsHelper().isDownloadingCovers())
+		boolean on = mm.getPrefsHelper().isDownloadingCovers();
+		Emulator.setValue(Emulator.COVERS_PROGRESS, 4, on ? 1 : 0);
+		if (!on || !threads.isEmpty())
 			return;
-		stopped = false;
-		thread = new Thread(this::run, "covers");
-		thread.setPriority(Thread.MIN_PRIORITY);
-		thread.start();
+		final int number = ++run;
+		have.clear();
+		missing.clear();
+		begun.clear();
+		all = new ArrayList<>();
+		revision = -1;
+		position = done = total = found = 0;
+		for (int i = 0; i < SERVERS.length; i++) {
+			failures[i] = 0;
+			restsUntil[i] = 0;
+		}
+		for (int i = 0; i < THREADS; i++) {
+			final boolean first = i == 0;
+			Thread thread = new Thread(() -> {
+				if (!first || prepare())
+					work(number, first);
+			}, "covers" + i);
+			thread.setPriority(Thread.MIN_PRIORITY);
+			threads.add(thread);
+			thread.start();
+		}
 	}
 
 	public synchronized void stop() {
-		stopped = true;
-		if (thread != null)
+		run++;
+		for (Thread thread : threads)
 			thread.interrupt();
-		showProgress(0, 0);
+		threads = new ArrayList<>();
+		for (int i = 0; i < 5; i++)
+			Emulator.setValue(Emulator.COVERS_PROGRESS, i, 0);
 	}
 
-	private static void showProgress(int done, int total) {
-		Emulator.setValue(Emulator.COVERS_PROGRESS, 0, done);
-		Emulator.setValue(Emulator.COVERS_PROGRESS, 1, total);
-	}
+	private static final Object ready = new Object();
+	private boolean prepared;
 
-	private Set<String> games(String dir) {
-		Set<String> names = new TreeSet<>();
-		List<String> files = new ArrayList<>();
-		String[] own = new File(dir + "roms").list();
-		if (own != null)
-			files.addAll(Arrays.asList(own));
-		List<String> picked = mm.getSAFHelper().getRomsFileNames();
-		if (picked != null)
-			files.addAll(picked);
-		for (String file : files) {
-			String name = file.toLowerCase(Locale.ROOT);
-			if ((name.endsWith(".zip") || name.endsWith(".7z")) && name.matches("[a-z0-9_]+\\.[a-z0-9]+"))
-				names.add(name.substring(0, name.lastIndexOf('.')));
-		}
-		return names;
-	}
-
-	private void run() {
-		String dir = mm.getPrefsHelper().getInstallationDIR();
+	private boolean prepare() {
+		dir = mm.getPrefsHelper().getInstallationDIR();
 		File folder = new File(dir + FOLDER), missingFile = new File(dir + MISSING);
-		Set<String> missing = new HashSet<>();
-		try {
-			Files.createDirectories(folder.toPath());
-			Files.createDirectories(missingFile.getParentFile().toPath());
-			if (missingFile.exists())
-				missing.addAll(Files.readAllLines(missingFile.toPath(), StandardCharsets.UTF_8));
-		} catch (IOException e) {
-			Log.e(TAG, e.toString());
-			return;
-		}
-
-		List<String> wanted = new ArrayList<>();
-		for (String name : games(dir)) {
-			if (!missing.contains(name) && !new File(folder, name + ".jpg").exists() && !new File(folder, name + ".png").exists())
-				wanted.add(name);
-		}
-		int done = 0, failed = 0;
-		for (String name : wanted) {
-			showProgress(done, wanted.size());
+		boolean good = true;
+		synchronized (ready) {
 			try {
-				// (no traffic while a game is played, that may be over the net too)
-				while (!stopped && (Emulator.isPlaying() || Emulator.isPaused()))
-					Thread.sleep(1000);
-				if (stopped || (folder.getFreeSpace() < 200L * 1024 * 1024))
-					break;
-				if (!find(name, new File(folder, name + ".jpg"))) {
-					missing.add(name);
-					Files.write(missingFile.toPath(), missing, StandardCharsets.UTF_8);
+				Files.createDirectories(folder.toPath());
+				Files.createDirectories(missingFile.getParentFile().toPath());
+				if (missingFile.exists())
+					missing.addAll(Files.readAllLines(missingFile.toPath(), StandardCharsets.UTF_8));
+				String[] files = folder.list();
+				for (String file : files != null ? files : new String[0]) {
+					if (file.endsWith(".jpg") || file.endsWith(".png"))
+						have.add(file.substring(0, file.length() - 4));
 				}
-				failed = 0;
-				Thread.sleep(150);
-			} catch (InterruptedException e) {
-				break;
 			} catch (IOException e) {
-				// the net or the site is away: not for ever
-				Log.d(TAG, name + ": " + e);
-				if (++failed >= 5) {
-					new WarnWidget.WarnWidgetHelper(mm, mm.getString(R.string.covers_no_connection), 4, android.graphics.Color.YELLOW, false);
+				Log.e(TAG, e.toString());
+				good = false;
+			}
+			prepared = good;
+			ready.notifyAll();
+		}
+		return good;
+	}
+
+	private static List<Game> parse(String text) {
+		List<Game> games = new ArrayList<>();
+		if (text == null)
+			return games;
+		for (String line : text.split("\n")) {
+			String[] parts = line.split("\t", -1);
+			if (parts.length < 3 || !parts[0].matches("[a-z0-9_]+"))
+				continue;
+			Game game = new Game();
+			game.name = parts[0];
+			game.title = parts[1];
+			game.parent = parts.length > 3 ? parts[2] : "";
+			game.parentTitle = parts.length > 3 ? parts[3] : "";
+			games.add(game);
+		}
+		return games;
+	}
+
+	private boolean isWanted(Game game) {
+		return !have.contains(game.name) && !missing.contains(game.name) && !begun.contains(game.name);
+	}
+
+	/** Null if there is none at the moment. */
+	private Game next() {
+		synchronized (ready) {
+			// (what the list has may change)
+			int now = Emulator.getValue(Emulator.COVERS_WANTED);
+			if (now != revision) {
+				revision = now;
+				all = parse(Emulator.getValueStr(Emulator.COVERS_WANTED, 1));
+				position = 0;
+				done = 0;
+				total = 0;
+				for (Game game : all) {
+					if (isWanted(game))
+						total++;
+				}
+			}
+			Game next = null;
+			for (Game game : parse(Emulator.getValueStr(Emulator.COVERS_WANTED, 0))) {
+				if (isWanted(game)) {
+					next = game;
 					break;
 				}
 			}
-			done++;
+			while (next == null && position < all.size()) {
+				Game game = all.get(position++);
+				if (isWanted(game))
+					next = game;
+			}
+			if (next != null)
+				begun.add(next.name);
+			return next;
 		}
-		showProgress(done, stopped ? 0 : done);
 	}
 
-	/** Its own flyer, the one of the game it is a version of, or what it shows. False if there is none. */
-	private static boolean find(String name, File target) throws IOException {
-		JSONObject game = query(name);
-		if (game == null)
-			return false;
-		if (load(game.optString("url_image_flyer"), target))
+	private void work(int number, boolean first) {
+		try {
+			synchronized (ready) {
+				while (!prepared && !first)
+					ready.wait(500);
+			}
+			File folder = new File(dir + FOLDER);
+			while (number == run) {
+				// (no traffic while a game is played, that may be over the net too)
+				if (Emulator.isPlaying() || Emulator.isPaused()) {
+					Thread.sleep(1000);
+					continue;
+				}
+				if (folder.getFreeSpace() < 200L * 1024 * 1024)
+					break;
+				if (allRest()) {
+					Emulator.setValue(Emulator.COVERS_PROGRESS, 3, 1);
+					Thread.sleep(1000);
+					continue;
+				}
+				Emulator.setValue(Emulator.COVERS_PROGRESS, 3, 0);
+				Game game = next();
+				if (game == null) {
+					showProgress(number);
+					Thread.sleep(1500);
+					continue;
+				}
+				showProgress(number);
+				Boolean result = find(game, new File(folder, game.name + ".jpg"), number);
+				if (number != run)
+					break;
+				synchronized (ready) {
+					if (result == null && allRest()) {
+						// there is no connection: once more later
+						begun.remove(game.name);
+						position = 0;
+						continue;
+					}
+					done = Math.min(done + 1, total);
+					if (result == null) {
+						// one of the servers didn't answer: it is asked again the next time
+						Log.d(TAG, game.name + ": not sure");
+					} else if (result) {
+						have.add(game.name);
+						found++;
+					} else {
+						missing.add(game.name);
+						Files.write(new File(dir + MISSING).toPath(), missing, StandardCharsets.UTF_8);
+					}
+				}
+				showProgress(number);
+				Thread.sleep(60);
+			}
+		} catch (InterruptedException e) {
+			// stopped
+		} catch (IOException e) {
+			Log.e(TAG, e.toString());
+		}
+	}
+
+	private void showProgress(int number) {
+		synchronized (ready) {
+			if (number != run)
+				return;
+			boolean more = position < all.size() || done < total;
+			Emulator.setValue(Emulator.COVERS_PROGRESS, 0, done);
+			Emulator.setValue(Emulator.COVERS_PROGRESS, 1, more ? total : done);
+			Emulator.setValue(Emulator.COVERS_PROGRESS, 2, found);
+		}
+	}
+
+	private static boolean allRest() {
+		synchronized (failures) {
+			long now = SystemClock.elapsedRealtime();
+			for (long until : restsUntil) {
+				if (until <= now)
+					return false;
+			}
 			return true;
-		String original = game.optString("cloneof");
-		if (!original.isEmpty()) {
-			JSONObject parent = query(original);
-			if (parent != null && load(parent.optString("url_image_flyer"), target))
+		}
+	}
+
+	private static String titleFile(String folder, String title) throws IOException {
+		return folder + URLEncoder.encode(title.replaceAll("[&*/:`<>?\\\\|\"]", "_"), "UTF-8").replace("+", "%20") + ".png";
+	}
+
+	/**
+	 * Its own flyer, the one of the game it is a version of, or its title screen. False if there is
+	 * none, null if a server that may have one didn't answer.
+	 */
+	private static Boolean find(Game game, File target, int number) throws IOException {
+		boolean unsure = false;
+		boolean parent = !game.parent.isEmpty();
+		for (int step = 0; step < 6; step++) {
+			if ((step == 1 || step == 3) && !parent)
+				continue;
+			Boolean result;
+			switch (step) {
+				case 0: result = picture(titleFile("Named_Boxarts/", game.title), target, number); break;
+				case 1: result = picture(titleFile("Named_Boxarts/", game.parentTitle), target, number); break;
+				case 2: result = load(ARCADE_DATABASE, game.name + "/flyer", target, number); break;
+				case 3: result = load(ARCADE_DATABASE, game.parent + "/flyer", target, number); break;
+				case 4: result = picture(titleFile("Named_Titles/", game.title), target, number); break;
+				default: result = load(ARCADE_DATABASE, game.name + "/title", target, number); break;
+			}
+			if (number != run)
+				return null;
+			if (result == null)
+				unsure = true;
+			else if (result)
 				return true;
 		}
-		return load(game.optString("url_image_title"), target) || load(game.optString("url_image_ingame"), target);
+		return unsure ? null : Boolean.FALSE;
 	}
 
-	private static JSONObject query(String name) throws IOException {
-		byte[] answer = get(QUERY + URLEncoder.encode(name, "UTF-8"));
-		if (answer == null)
-			return null;
+	/** Either of the two with the same pictures. */
+	private static Boolean picture(String path, File target, int number) throws IOException {
+		Boolean result = load(GITHUB, path, target, number);
+		return result != null ? result : load(LIBRETRO, path, target, number);
+	}
+
+	private static Boolean load(int server, String path, File target, int number) {
+		synchronized (failures) {
+			if (restsUntil[server] > SystemClock.elapsedRealtime())
+				return null;
+		}
 		try {
-			JSONArray result = new JSONObject(new String(answer, StandardCharsets.UTF_8)).optJSONArray("result");
-			return (result == null || result.length() == 0) ? null : result.getJSONObject(0);
-		} catch (org.json.JSONException e) {
+			byte[] data = get(SERVERS[server] + path, number);
+			// (a link in the repository comes as the name it points to)
+			for (int hops = 0; hops < 2 && data != null && data.length > 4 && data.length < 300 && !isPicture(data); hops++) {
+				String to = new String(data, StandardCharsets.UTF_8).trim();
+				if (!to.endsWith(".png") || to.contains("/"))
+					break;
+				data = get(SERVERS[server] + path.substring(0, path.lastIndexOf('/') + 1) + URLEncoder.encode(to, "UTF-8").replace("+", "%20"), number);
+			}
+			// (something else than a picture: a login page of the network's)
+			if (data != null && !isPicture(data))
+				throw new IOException("no picture");
+			synchronized (failures) {
+				failures[server] = 0;
+			}
+			return data != null && save(data, target);
+		} catch (IOException e) {
+			Log.d(TAG, path + ": " + e);
+			synchronized (failures) {
+				if (number == run && ++failures[server] >= FAILURES) {
+					failures[server] = 0;
+					restsUntil[server] = SystemClock.elapsedRealtime() + REST;
+				}
+			}
 			return null;
 		}
 	}
 
-	private static boolean load(String url, File target) throws IOException {
-		if (!url.startsWith("https://"))
-			return false;
-		byte[] data = get(url);
-		return data != null && save(data, target);
+	private static boolean isPicture(byte[] data) {
+		return data.length > 8 && (((data[0] & 0xff) == 0x89 && data[1] == 'P') || ((data[0] & 0xff) == 0xff && (data[1] & 0xff) == 0xd8) || (data[0] == 'R' && data[1] == 'I') || data[0] == 'G');
 	}
 
 	/** As large as it is shown, so that the list needn't read megabytes. */
@@ -237,7 +402,7 @@ public class CoverHelper {
 	}
 
 	/** Null if there is nothing at that address. */
-	private static byte[] get(String address) throws IOException {
+	private static byte[] get(String address, int number) throws IOException {
 		HttpURLConnection connection = (HttpURLConnection) new URL(address).openConnection();
 		try {
 			connection.setRequestProperty("User-Agent", USER_AGENT);
@@ -254,7 +419,7 @@ public class CoverHelper {
 				int n;
 				while ((n = in.read(buffer)) != -1) {
 					out.write(buffer, 0, n);
-					if (stopped || out.size() > 24 * 1024 * 1024)
+					if (number != run || out.size() > 24 * 1024 * 1024)
 						throw new IOException("stopped");
 				}
 				return out.toByteArray();
